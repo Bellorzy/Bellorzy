@@ -50,12 +50,12 @@ export function tellAdminsOfForm(form: keyof typeof FORMS, name: string, from?: 
   }, async () => !(await checkRateLimit("mail:forms", FORM_EMAILS_A_DAY, 24 * 60 * 60_000)));
 }
 
-/** An admin gave someone a task. Nobody is emailed about a task they gave themselves. */
-export function tellAssignee(assigneeId: string, byId: string, notice: Notice) {
-  if (assigneeId === byId) return;
+/** Emails one team member about something an admin did. Nobody is emailed about their own clicks. */
+export function tellMember(memberId: string, byId: string, notice: Notice) {
+  if (memberId === byId) return;
   after(async () => {
     const db = await getDb();
-    const [to] = await db.select({ email: schema.adminUsers.email }).from(schema.adminUsers).where(and(eq(schema.adminUsers.id, assigneeId), eq(schema.adminUsers.active, true))).limit(1);
+    const [to] = await db.select({ email: schema.adminUsers.email }).from(schema.adminUsers).where(and(eq(schema.adminUsers.id, memberId), eq(schema.adminUsers.active, true))).limit(1);
     if (to) await sendNotice([to.email], notice);
   });
 }

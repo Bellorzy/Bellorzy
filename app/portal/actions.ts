@@ -19,7 +19,7 @@ import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type App
 import { getDb, schema } from "@/lib/db";
 import { sendNotice, sendPortalCode } from "@/lib/email";
 import { clientIp } from "@/lib/http";
-import { tellAdmins, tellAssignee } from "@/lib/notify";
+import { tellAdmins, tellMember } from "@/lib/notify";
 import { createPortalCode, findTeamMember, finishPortalLogin, usePortalCode } from "@/lib/portal-login";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
@@ -149,6 +149,30 @@ export async function deactivateMember(fd: FormData) {
   revalidatePath("/portal/members");
 }
 
+/**
+ * For someone who lost their phone. Turns their authenticator off and signs them out everywhere, in case the phone was stolen.
+ * They still need their email or Google account to get back in, and they are told, so nobody can do this to them quietly.
+ */
+export async function resetAuthenticator(fd: FormData) {
+  const me = await requireAdmin();
+  const id = str(fd, "id");
+  if (id === me.id) redirect("/portal/members?error=self");
+  const db = await getDb();
+  const [row] = await db.update(schema.adminUsers).set({ totpSecret: null, totpEnabled: false })
+    .where(and(eq(schema.adminUsers.id, id), eq(schema.adminUsers.totpEnabled, true))).returning({ name: schema.adminUsers.name });
+  if (row) {
+    await db.delete(schema.sessions).where(eq(schema.sessions.userId, id));
+    await logActivity("auth.2fa", `${me.name} reset ${row.name}'s authenticator`, { actorId: me.id });
+    tellMember(id, me.id, {
+      subject: "Your authenticator was reset", heading: "Your authenticator was reset",
+      body: `${me.name} turned off the authenticator on your Team Portal account and signed you out. Sign in with your email or Google, then set it up again under Your account. If you didn't ask for this, tell another admin now.`,
+      button: "Sign in", path: "/portal/login",
+    });
+  }
+  revalidatePath("/portal", "layout");
+  redirect(`/portal/members${row ? "?reset=1" : ""}`);
+}
+
 export async function startTotpSetup() {
   const me = await requireUser();
   // Turning 2FA off needs the disable form, so an open session alone can't reset it.
@@ -207,7 +231,7 @@ export async function createTask(fd: FormData) {
   const [who] = await db.select({ name: schema.adminUsers.name }).from(schema.adminUsers).where(eq(schema.adminUsers.id, assigneeId)).limit(1);
   await logActivity("task.created", `${me.name} assigned "${title}" to ${who?.name ?? "someone"}`, { actorId: me.id, refId: t.id });
   const due = str(fd, "dueOn");
-  tellAssignee(assigneeId, me.id, {
+  tellMember(assigneeId, me.id, {
     subject: `New task: ${title}`, heading: title,
     body: `${me.name} gave you this task.${due ? ` It's due on ${new Date(`${due}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "UTC" })}.` : ""}${str(fd, "description") ? ` ${str(fd, "description").slice(0, 600)}` : ""}`,
     button: "See your tasks", path: "/portal/tasks",

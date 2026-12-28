@@ -227,7 +227,7 @@ export const dashboardCounts = cache(async (meId: string) => {
 export async function listMembers() {
   const db = await getDb();
   const rows = await db
-    .select({ id: schema.adminUsers.id, email: schema.adminUsers.email, name: schema.adminUsers.name, role: schema.adminUsers.role, designation: schema.adminUsers.designation, active: schema.adminUsers.active, lastLoginAt: schema.adminUsers.lastLoginAt, passwordHash: schema.adminUsers.passwordHash, createdAt: schema.adminUsers.createdAt })
+    .select({ id: schema.adminUsers.id, email: schema.adminUsers.email, name: schema.adminUsers.name, role: schema.adminUsers.role, designation: schema.adminUsers.designation, active: schema.adminUsers.active, totpEnabled: schema.adminUsers.totpEnabled, lastLoginAt: schema.adminUsers.lastLoginAt, passwordHash: schema.adminUsers.passwordHash, createdAt: schema.adminUsers.createdAt })
     .from(schema.adminUsers)
     .orderBy(asc(schema.adminUsers.createdAt));
   return rows.map(({ passwordHash, ...r }) => ({ ...r, pending: !passwordHash }));

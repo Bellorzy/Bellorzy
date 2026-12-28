@@ -35,6 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="gate-lead">Enter the 6-digit code from your authenticator app.</p>
         {error && <p className="gate-error" role="alert">{ERRORS[error] ?? "Couldn't verify that code."}</p>}
         <CodeForm key={attempt} action={verifyTwoFa} label="Authenticator code" button="Sign in" />
+        <p className="gate-foot">Lost your phone? Ask an admin to reset your authenticator.</p>
         <form action={cancelTwoFa} className="gate-more"><button className="gate-link">Use a different account</button></form>
       </Gate>
     );
