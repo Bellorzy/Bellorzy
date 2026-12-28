@@ -7,11 +7,16 @@ const EYES = [
   { x: 265, y: 214, d: owl.eyeLeft },
   { x: 378, y: 214, d: owl.eyeRight },
 ];
+export const owlLook = (x: number, y: number) => dispatchEvent(new CustomEvent("owl-look", { detail: [x, y] }));
+
 const REACH_X = 17;
 const REACH_Y = 13;
 
-/** The owl. Its pupils follow the mouse, a finger, or whatever has keyboard focus. */
-export default function Owl({ className }: { className?: string }) {
+/**
+ * The owl. Its pupils follow the mouse, a finger, or whatever has keyboard focus.
+ * Other code can point them somewhere with `owlLook(x, y)`. `lamps` adds round eyes, for when the rest of it is dark.
+ */
+export default function Owl({ className, lamps }: { className?: string; lamps?: boolean }) {
   const svg = useRef<SVGSVGElement>(null);
   const pupils = useRef<(SVGGElement | null)[]>([]);
 
@@ -46,6 +51,7 @@ export default function Owl({ className }: { className?: string }) {
       if (!frame) frame = requestAnimationFrame(step);
     };
     const onPointer = (e: PointerEvent) => look(e.clientX, e.clientY);
+    const onLook = (e: Event) => { const [x, y] = (e as CustomEvent<[number, number]>).detail; look(x, y); };
     const onFocus = (e: FocusEvent) => {
       const el = e.target as Element;
       if (!el.matches?.(":focus-visible")) return;
@@ -56,10 +62,12 @@ export default function Owl({ className }: { className?: string }) {
     addEventListener("pointermove", onPointer, { passive: true });
     addEventListener("pointerdown", onPointer, { passive: true });
     addEventListener("focusin", onFocus);
+    addEventListener("owl-look", onLook);
     return () => {
       removeEventListener("pointermove", onPointer);
       removeEventListener("pointerdown", onPointer);
       removeEventListener("focusin", onFocus);
+      removeEventListener("owl-look", onLook);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -69,11 +77,14 @@ export default function Owl({ className }: { className?: string }) {
       <path className="owl-base" fillRule="evenodd" d={owl.base} />
       <path className="owl-body" fillRule="evenodd" d={owl.body} />
       <path className="owl-wing" fillRule="evenodd" d={owl.wing} />
-      {/* The white artwork has holes where the pupils sit. Fill them so the pupils can move. */}
-      {EYES.map((eye) => <path key={eye.x} className="owl-white" d={eye.d} />)}
       {EYES.map((eye, i) => (
-        <g key={eye.x} ref={(el) => { pupils.current[i] = el; }}>
-          <path className="owl-eye" fillRule="evenodd" d={eye.d} />
+        <g key={eye.x} className={i ? "owl-socket is-right" : "owl-socket is-left"}>
+          {lamps && <circle className="owl-lamp" cx={eye.x + 2} cy={eye.y + 2} r="42" />}
+          {/* The white artwork has holes where the pupils sit. Fill them so the pupils can move. */}
+          <path className="owl-white" d={eye.d} />
+          <g ref={(el) => { pupils.current[i] = el; }}>
+            <path className="owl-eye" fillRule="evenodd" d={eye.d} />
+          </g>
         </g>
       ))}
       <path className="owl-beak" fillRule="evenodd" d={owl.beak} />
