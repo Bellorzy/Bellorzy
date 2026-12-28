@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   // PGlite (embedded Postgres used when DATABASE_URL is unset) ships WASM; keep it out of the server bundle.
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Photos are resized for each screen and sent in the smallest format the browser supports.
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 2678400 },
   async headers() {
     return [
       {

@@ -23,9 +23,12 @@ async function create(): Promise<DB> {
   const url = process.env.DATABASE_URL;
   if (url) {
     // prepare:false keeps it compatible with transaction poolers (Supabase/Neon pooled URLs).
-    const client = postgres(url, { prepare: false, max: Number(process.env.DB_POOL_MAX ?? 5) });
+    // max_pipeline:1 sends one query at a time per connection. Several at once can hang in Supabase's transaction pooler.
+    const client = postgres(url, { prepare: false, max_pipeline: 1, max: Number(process.env.DB_POOL_MAX ?? 5) });
     return drizzlePostgres(client, { schema });
   }
+  // Builds load many pages in parallel, but only one process can open the embedded database. They use the seed content instead.
+  if (process.env.NEXT_PHASE === "phase-production-build") throw new Error("DATABASE_URL is not set");
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");

@@ -4,7 +4,8 @@ import Page from "@/components/Page";
 import { getProjects } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Projects", description: "Open-source work and projects built by the Bellorzy community." };
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
 
 export default async function ProjectsPage() {
   const all = await getProjects();

@@ -6,7 +6,8 @@ import { HostForm } from "@/components/site/HostForm";
 import { getEvents } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Events", description: "Workshops and hackathons run by Bellorzy, and the events we partner on." };
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
 
 const offers = [
   ["Workshops", "Git and GitHub, web development or AI tools. Hands-on, with laptops open."],

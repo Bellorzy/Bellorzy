@@ -9,6 +9,7 @@ const CATS = [["all", "All"], ["tshirts", "T-shirts"], ["hoodies", "Hoodies"], [
 export function Shop({ products }: { products: Product[] }) {
   const [cat, setCat] = useState<string>("all");
   const shown = products.filter((p) => cat === "all" || p.category === cat);
+  if (products.length === 0) return <p className="lead">The shop isn&apos;t open yet. Check back soon.</p>;
   return (
     <>
       <div className="x-shop-bar">

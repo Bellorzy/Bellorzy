@@ -9,6 +9,9 @@ import { hit } from "./http";
 export async function checkRateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
   const now = new Date();
   const nextReset = new Date(now.getTime() + windowMs);
+  // A Date inside sql`` isn't converted for hosted Postgres, so pass ISO text with a cast.
+  const nowSql = sql`${now.toISOString()}::timestamptz`;
+  const nextSql = sql`${nextReset.toISOString()}::timestamptz`;
   try {
     const db = await getDb();
     const [row] = await db
@@ -17,8 +20,8 @@ export async function checkRateLimit(key: string, limit: number, windowMs: numbe
       .onConflictDoUpdate({
         target: schema.rateLimits.key,
         set: {
-          count: sql`CASE WHEN ${schema.rateLimits.resetAt} <= ${now} THEN 1 ELSE ${schema.rateLimits.count} + 1 END`,
-          resetAt: sql`CASE WHEN ${schema.rateLimits.resetAt} <= ${now} THEN ${nextReset} ELSE ${schema.rateLimits.resetAt} END`,
+          count: sql`CASE WHEN ${schema.rateLimits.resetAt} <= ${nowSql} THEN 1 ELSE ${schema.rateLimits.count} + 1 END`,
+          resetAt: sql`CASE WHEN ${schema.rateLimits.resetAt} <= ${nowSql} THEN ${nextSql} ELSE ${schema.rateLimits.resetAt} END`,
         },
       })
       .returning({ count: schema.rateLimits.count });

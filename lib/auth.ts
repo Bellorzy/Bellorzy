@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, scrypt as _scrypt, timingSafeEqual
 import { and, eq, gt, isNotNull, lt, or } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { getDb, schema } from "./db";
 
 const SCRYPT_N = 32768;
@@ -166,8 +167,8 @@ export async function destroySession() {
   jar.delete(SESSION_COOKIE);
 }
 
-/** The signed-in team member, or null. */
-export async function getUser(): Promise<AdminUser | null> {
+/** The signed-in team member, or null. Looked up once per page load, however many components ask. */
+export const getUser = cache(async (): Promise<AdminUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const db = await getDb();
@@ -185,7 +186,7 @@ export async function getUser(): Promise<AdminUser | null> {
     .where(and(eq(schema.sessions.id, sha256(token)), gt(schema.sessions.expiresAt, new Date()), eq(schema.adminUsers.active, true)))
     .limit(1);
   return row ? { ...row, role: row.role === "admin" ? "admin" : "member" } : null;
-}
+});
 
 export async function requireUser(): Promise<AdminUser> {
   const user = await getUser();

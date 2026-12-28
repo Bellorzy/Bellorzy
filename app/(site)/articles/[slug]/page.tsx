@@ -4,10 +4,14 @@ import { notFound } from "next/navigation";
 import Page from "@/components/Page";
 import { Byline } from "@/components/site/Byline";
 import { Markdown } from "@/components/site/Markdown";
-import { getArticle } from "@/lib/data";
+import { getArticle, getArticles } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return (await getArticles()).map((x) => ({ slug: x.slug }));
+}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await getArticle((await params).slug);
   return a ? { title: a.title, description: a.subtitle || undefined, openGraph: { type: "article", images: [a.coverUrl || "/og-image.png"] } } : {};

@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const onest = localFont({ src: "./Onest-Variable.ttf", weight: "100 900", variable: "--font-onest" });
+const onest = localFont({ src: "./Onest-Variable.woff2", weight: "100 900", variable: "--font-onest" });
 const description = "A student-run tech community, open to every college in India.";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const viewport: Viewport = { themeColor: "#1FA2FF" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={onest.variable}>
+    <html lang="en" className={onest.variable} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );
