@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { codeEmail, noticeEmail, OWL } from "@/lib/code-email";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { site as brand } from "@/lib/site";
 /**
  * Notification emails via Resend (https://resend.com) — plain HTTPS, no SDK.
@@ -84,27 +85,37 @@ export function portalEmailReady(): boolean {
 /**
  * The 6-digit Team Portal sign-in code.
  * Uses Gmail when GMAIL_USER and GMAIL_APP_PASSWORD are set (until a domain is verified in Resend), otherwise Resend.
- * Only the codes and the team notices below go through Gmail. They go only to people on the team list, so strangers can't use up the account.
+ * Gmail only writes to the team, and to visitors about things they made while logged in. Nothing a stranger types into a form can make it write to someone.
  */
 export async function sendPortalCode(to: string, name: string, code: string): Promise<boolean> {
   const { subject, html, text } = codeEmail(name, code);
-  const sent = await deliverToTeam([to], subject, html, text);
+  const sent = await deliver([to], subject, html, text);
   // Codes are secrets: print them only on a developer's own machine.
   if (!sent && process.env.NODE_ENV !== "production") console.info(`\n[portal] Sign-in code for ${to}: ${code}\n`);
   return sent;
 }
 
-/** Tells team members that something is waiting for them, or was decided. One email to everyone listed. */
-export async function notifyMembers(to: string[], notice: { subject: string; heading: string; body: string; button: string; path: string }): Promise<boolean> {
+/**
+ * Gmail lets a personal account write to about 500 people a day, and the sign-in codes use the same account.
+ * Notices stop at 300, so they can never keep the team from signing in.
+ */
+const NOTICES_A_DAY = 300;
+
+/** One short email with a button, to everyone listed. */
+export async function sendNotice(to: string[], notice: { subject: string; heading: string; body: string; button: string; path: string }): Promise<boolean> {
   if (to.length === 0) return false;
+  if (await checkRateLimit("mail:notices", NOTICES_A_DAY, 24 * 60 * 60_000, to.length)) {
+    console.warn(`[email] Daily limit for notices reached, so "${notice.subject}" was not sent`);
+    return false;
+  }
   const { path, ...rest } = notice;
   const { subject, html, text } = noticeEmail({ ...rest, url: `${process.env.SITE_URL || "http://localhost:3000"}${path}` });
-  const sent = await deliverToTeam(to, subject, html, text);
+  const sent = await deliver(to, subject, html, text);
   if (!sent) console.warn(`[email] Not sent: "${subject}"`);
   return sent;
 }
 
-async function deliverToTeam(to: string[], subject: string, html: string, text: string): Promise<boolean> {
+async function deliver(to: string[], subject: string, html: string, text: string): Promise<boolean> {
   const user = process.env.GMAIL_USER?.trim();
   const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, ""); // Google shows it in groups of four
   const key = process.env.RESEND_API_KEY;

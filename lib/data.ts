@@ -265,7 +265,7 @@ export async function reviewQueue() {
 export async function publishedForPortal() {
   const db = await getDb();
   const [posts, projects] = await Promise.all([
-    db.select({ id: schema.articles.id, slug: schema.articles.slug, title: schema.articles.title, subtitle: schema.articles.subtitle, authorName: schema.articles.authorName, status: schema.articles.status, publishedAt: schema.articles.publishedAt })
+    db.select({ id: schema.articles.id, slug: schema.articles.slug, title: schema.articles.title, subtitle: schema.articles.subtitle, authorName: schema.articles.authorName, status: schema.articles.status, publishedAt: schema.articles.publishedAt, authorId: schema.articles.authorId, teamAuthorId: schema.articles.teamAuthorId })
       .from(schema.articles).where(inArray(schema.articles.status, ["published", "hidden"])).orderBy(desc(schema.articles.publishedAt)).limit(500),
     db.select().from(schema.projects).where(inArray(schema.projects.status, ["approved", "hidden"])).orderBy(desc(schema.projects.publishedAt)).limit(500),
   ]);

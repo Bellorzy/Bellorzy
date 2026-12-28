@@ -17,19 +17,18 @@ export function Status({ action, id, ...rest }: { action: Action; id: string; op
   return <form action={action} className="adm-status" aria-label="Status"><input type="hidden" name="id" value={id} /><Choices {...rest} /></form>;
 }
 
-export function Save({ children, busy = "Saving…", className = "adm-btn", ...rest }: { children: React.ReactNode; busy?: string; className?: string; name?: string; value?: string }) {
+export function Save({ children, busy = "Saving…", className = "adm-btn", ...rest }: { children: React.ReactNode; busy?: string; className?: string; name?: string; value?: string; formAction?: Action }) {
   const { pending } = useFormStatus();
   return <button {...rest} className={className} disabled={pending}>{pending ? busy : children}</button>;
 }
 
 /** Asks once more, in place, before doing something that can't be undone with a click. */
-export function Confirm({ action, id, kind, ask, yes }: { action: Action; id: string; kind?: string; ask: string; yes: string }) {
+export function Confirm({ action, id, ask, yes }: { action: Action; id: string; ask: string; yes: string }) {
   const [sure, setSure] = useState(false);
   if (!sure) return <button type="button" className="adm-link adm-danger" onClick={() => setSure(true)}>{ask}</button>;
   return (
     <form action={action} className="adm-confirm">
       <input type="hidden" name="id" value={id} />
-      {kind && <input type="hidden" name="kind" value={kind} />}
       <Save busy="Working…" className="adm-btn adm-btn-sm is-danger">{yes}</Save>
       <button type="button" className="adm-link" onClick={() => setSure(false)}>Keep</button>
     </form>
