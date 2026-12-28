@@ -2,8 +2,8 @@ import { site } from "@/lib/site";
 import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { createAmbassadorApplication } from "@/lib/data";
-import { notifyTeam } from "@/lib/email";
 import { invalid, json, rateLimited } from "@/lib/http";
+import { tellAdminsOfForm } from "@/lib/notify";
 import { ambassadorSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
@@ -16,8 +16,8 @@ export async function POST(req: Request) {
     const row = await createAmbassadorApplication(d);
     after(async () => {
       await logActivity("ambassador.new", `Ambassador application: ${d.name} (${d.college})`, { refId: row?.id });
-      await notifyTeam(`Ambassador application: ${d.name}`, [["Name", d.name], ["Email", d.email], ["Phone", d.phone], ["College", d.college], ["City / year", `${d.city || "—"} · ${d.year || "—"}`], ["Why", d.why], ["Links", d.links || "—"]], d.email);
     });
+    tellAdminsOfForm("ambassador", d.name, d.college);
     return json({ ok: true }, 201);
   } catch (err) {
     console.error("[ambassador]", err);

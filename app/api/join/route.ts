@@ -2,8 +2,8 @@ import { site } from "@/lib/site";
 import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { createApplication } from "@/lib/data";
-import { notifyTeam } from "@/lib/email";
 import { invalid, json, rateLimited } from "@/lib/http";
+import { tellAdminsOfForm } from "@/lib/notify";
 import { applicationSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
@@ -16,10 +16,8 @@ export async function POST(req: Request) {
     const row = await createApplication(data);
     after(async () => {
       await logActivity("application.new", `${data.name} applied${data.roles.length ? ` (${data.roles.join(", ")})` : ""}`, { refId: row?.id });
-      await notifyTeam(`New core-team application: ${data.name}`, [
-        ["Name", data.name], ["Email", data.email], ["College", data.college ?? ""], ["Roles", data.roles.join(", ")], ["Why", data.message ?? ""],
-      ], data.email);
     });
+    tellAdminsOfForm("team", data.name, data.college ?? undefined);
     return json({ ok: true, id: row?.id }, 201);
   } catch (err) {
     console.error("[join]", err);
