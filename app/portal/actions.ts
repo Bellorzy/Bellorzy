@@ -349,7 +349,7 @@ export async function setAmbassadorStatus(fd: FormData) {
 }
 
 export async function setOrderStatus(fd: FormData) {
-  const me = await requireUser();
+  const me = await requireAdmin();
   const status = oneOf(ORDER_STATUSES, str(fd, "status"), "paid");
   const db = await getDb();
   const [o] = await db.update(schema.orders).set({ status }).where(eq(schema.orders.id, str(fd, "id"))).returning({ number: schema.orders.number });

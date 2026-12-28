@@ -1,4 +1,4 @@
-import { desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, ne, notLike } from "drizzle-orm";
 import { getDb, schema } from "./db";
 
 export type ActivityType =
@@ -20,14 +20,17 @@ export async function logActivity(type: ActivityType, summary: string, opts: { a
   }
 }
 
-/** What the team has done lately. Sign-ins are left out: they drown everything else. */
-export async function recentActivity(limit = 60) {
+/**
+ * What the team has done lately. Sign-ins are left out: they drown everything else.
+ * Order entries name the buyer, so only admins get them.
+ */
+export async function recentActivity(limit: number, withOrders: boolean) {
   const db = await getDb();
   return db
     .select({ id: schema.activity.id, type: schema.activity.type, summary: schema.activity.summary, createdAt: schema.activity.createdAt, actor: schema.adminUsers.name })
     .from(schema.activity)
     .leftJoin(schema.adminUsers, eq(schema.activity.actorId, schema.adminUsers.id))
-    .where(ne(schema.activity.type, "auth.login"))
+    .where(and(ne(schema.activity.type, "auth.login"), withOrders ? undefined : notLike(schema.activity.type, "order.%")))
     .orderBy(desc(schema.activity.createdAt))
     .limit(limit);
 }

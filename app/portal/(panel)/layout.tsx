@@ -14,12 +14,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     [["/portal", "Overview"], ["/portal/tasks", "Tasks", c?.myTasks]],
     [["/portal/review", "Review", (c?.pendingArticles ?? 0) + (c?.pendingProjects ?? 0)], ["/portal/write", "Write a post"], ["/portal/events", "Events", c?.newEventReq]],
     [["/portal/ambassadors", "Ambassadors", c?.newAmb], ["/portal/applications", "Applications", c?.newApps], ["/portal/messages", "Messages", c?.openMsgs]],
-    [["/portal/orders", "Orders", c?.paidOrders], ...only([["/portal/merch", "Products"]])],
+    only([["/portal/orders", "Orders", c?.paidOrders], ["/portal/merch", "Products"]]),
     [...only([["/portal/members", "Members"], ["/portal/site", "Site numbers"]]), ["/portal/account", "Your account"]],
   ];
   return (
     <div className="adm-shell">
-      <Side groups={groups}>
+      <Side groups={groups.filter((g) => g.length > 0)}>
         <div className="adm-me">
           <p><b>{me.name}</b>{me.designation ?? (admin ? "Admin" : "Member")}</p>
           <div>

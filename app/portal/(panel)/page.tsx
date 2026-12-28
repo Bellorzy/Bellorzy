@@ -11,7 +11,7 @@ import { full, when } from "./when";
 export default async function Overview({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const me = await requireUser();
   const { error } = await searchParams;
-  const [c, feed, mine, members] = await Promise.all([dashboardCounts(me.id), recentActivity(10), listTasks({ assigneeId: me.id }), listMembers()]);
+  const [c, feed, mine, members] = await Promise.all([dashboardCounts(me.id), recentActivity(10, me.role === "admin"), listTasks({ assigneeId: me.id }), listMembers()]);
   const waiting = ([
     [c.myTasks, "task for you", "tasks for you", "/portal/tasks"],
     [c.pendingArticles, "article to review", "articles to review", "/portal/review"],
@@ -20,7 +20,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     [c.newAmb, "new ambassador application", "new ambassador applications", "/portal/ambassadors?status=applied"],
     [c.newApps, "new team application", "new team applications", "/portal/applications?status=new"],
     [c.openMsgs, "message to answer", "messages to answer", "/portal/messages"],
-    [c.paidOrders, "order to ship", "orders to ship", "/portal/orders?status=paid"],
+    [me.role === "admin" ? c.paidOrders : 0, "order to ship", "orders to ship", "/portal/orders?status=paid"],
   ] as const).filter(([n]) => n > 0);
   const quiet = waiting.length === 0;
   const seen = members.filter((m) => m.active && m.lastLoginAt).sort((a, b) => +new Date(b.lastLoginAt!) - +new Date(a.lastLoginAt!));

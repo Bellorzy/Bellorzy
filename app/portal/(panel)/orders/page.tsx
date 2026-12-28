@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { listOrders } from "@/lib/data";
 import { ORDER_STATUSES } from "@/lib/statuses";
 import { setOrderStatus } from "../../actions";
@@ -10,7 +10,7 @@ const rs = (p: number) => "₹" + (p / 100).toLocaleString("en-IN");
 const LABELS: Record<string, string> = { paid: "To ship", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled", failed: "Failed" };
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requireUser();
+  await requireAdmin(); // orders hold customers' addresses and phone numbers
   const { status } = await searchParams;
   const all = await listOrders();
   const rows = status ? all.filter((o) => o.status === status) : all;
