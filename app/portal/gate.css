@@ -1,4 +1,4 @@
-/* Signing in to the Team Portal: a dark page where only the owl's eyes show, until it recognises you. */
+/* Signing in. For visitors (/login) it is daytime. For the team it is a dark page where only the owl's eyes show, until it recognises you. */
 .gate { --ink: #fff; --soft: var(--haze); --page: var(--midnight); --rule: #4a5a94; position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; background: var(--page); color: var(--ink); font-size: 18px; line-height: 1.5; transition: background-color .7s, color .7s; }
 .gate.is-day { --ink: var(--midnight); --soft: var(--midnight); --page: var(--azure); --rule: var(--midnight); }
 .adm .gate :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
@@ -40,6 +40,16 @@
 .adm .gate .gate-link:hover { text-decoration-color: var(--ember); }
 .adm .gate a.gate-google { display: inline-flex; align-items: center; gap: 14px; margin-top: 32px; padding: 13px 24px; border: 2px solid var(--rule); border-radius: 10px; color: var(--ink); font-size: 18px; font-weight: 600; line-height: 1.5; text-decoration: none; transition: border-color .2s; }
 .adm .gate a.gate-google:hover { border-color: var(--ink); }
+.adm .gate a.gate-google.is-main { margin-top: 40px; padding: 18px 30px; border-color: #fff; background: #fff; font-size: 20px; }
+.adm .gate a.gate-google.is-main:hover { border-color: var(--midnight); }
+.gate-google.is-main svg { width: 26px; height: 26px; }
+.gate-foot { margin-top: 32px; font-size: 17px; }
+.gate-email { margin-top: 24px; width: min(420px, 100%); }
+.adm .gate-email summary::before, .adm .gate-email[open] summary::before { content: none; }
+.gate-fields { display: grid; gap: 18px; justify-items: start; width: min(420px, 100%); margin-top: 24px; }
+.gate-fields :is(.gate-button, .gate-more, .gate-error, .gate-note) { margin-top: 0; }
+.adm .gate-fields label { width: 100%; }
+.adm .gate-fields input { margin-top: 6px; padding: 12px 14px; border: 2px solid var(--rule); border-radius: 10px; background: #fff; color: var(--midnight); font: 500 18px/1.4 var(--f-d); }
 .gate-google svg { flex: none; width: 22px; height: 22px; }
 @media (max-width: 560px) { .adm .gate a.gate-google { justify-content: center; width: 100%; } }
 

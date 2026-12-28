@@ -153,9 +153,6 @@ fieldset.x-fld { border: 0; padding: 0; }
 .x-chip small { font-size: 15px; opacity: 0.75; }
 .x-editor textarea { min-height: 440px; font: 17px/1.6 ui-monospace, Consolas, monospace; }
 .x-preview .x-prose { padding-top: 0; }
-.x-g-btn { display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 24px; border: 2px solid var(--midnight); border-radius: 10px; font-weight: 600; text-decoration: none; }
-.x-g-btn:hover { background: var(--mist); }
-.x-g-btn svg { width: 22px; height: 22px; }
 @media (max-width: 640px) { .x-row2 { grid-template-columns: 1fr; } }
 
 /* Account and orders */

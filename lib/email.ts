@@ -8,6 +8,9 @@ import { site as brand } from "@/lib/site";
  */
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** Resend can only write to anyone once our own domain is verified there and EMAIL_FROM uses it. */
+export const visitorEmailReady = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+
 export async function notifyTeam(subject: string, rows: [string, string][], replyTo?: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.NOTIFY_EMAIL || brand.email;
