@@ -89,11 +89,13 @@ export function getArticles(): Promise<ArticleRow[]> {
 }
 
 export async function getArticle(slug: string): Promise<ArticleRow | null> {
+  // On a hosted database, a missing post was hidden or deleted, so there is no copy to fall back to.
+  const fallback = slug === seedArticleRow.slug && !process.env.DATABASE_URL ? seedArticleRow : null;
   return safely("article", async () => {
     const db = await getDb();
     const [row] = await db.select().from(schema.articles).where(and(eq(schema.articles.slug, slug), eq(schema.articles.status, "published"))).limit(1);
-    return row ?? (slug === seedArticleRow.slug ? seedArticleRow : null);
-  }, slug === seedArticleRow.slug ? seedArticleRow : null);
+    return row ?? null;
+  }, fallback);
 }
 
 /* ---------------- merch ---------------- */
@@ -257,6 +259,25 @@ export async function reviewQueue() {
     db.select({ event: schema.events, by: schema.adminUsers.name }).from(schema.events).leftJoin(schema.adminUsers, eq(schema.events.submittedById, schema.adminUsers.id)).where(eq(schema.events.review, "pending")).orderBy(asc(schema.events.createdAt)),
   ]);
   return { articles, projects, events: events.map(({ event, by }) => ({ ...event, by: by ?? "a former member" })) };
+}
+
+/** Everything that is on the site or was taken off it, newest first. */
+export async function publishedForPortal() {
+  const db = await getDb();
+  const [posts, projects] = await Promise.all([
+    db.select({ id: schema.articles.id, slug: schema.articles.slug, title: schema.articles.title, subtitle: schema.articles.subtitle, authorName: schema.articles.authorName, status: schema.articles.status, publishedAt: schema.articles.publishedAt })
+      .from(schema.articles).where(inArray(schema.articles.status, ["published", "hidden"])).orderBy(desc(schema.articles.publishedAt)).limit(500),
+    db.select().from(schema.projects).where(inArray(schema.projects.status, ["approved", "hidden"])).orderBy(desc(schema.projects.publishedAt)).limit(500),
+  ]);
+  return { posts, projects };
+}
+
+/** A post an admin can edit: one that has been published. */
+export async function publishedPost(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return undefined;
+  const db = await getDb();
+  const [row] = await db.select().from(schema.articles).where(and(eq(schema.articles.id, id), inArray(schema.articles.status, ["published", "hidden"]))).limit(1);
+  return row;
 }
 
 /** What one team member has sent in, newest first. */

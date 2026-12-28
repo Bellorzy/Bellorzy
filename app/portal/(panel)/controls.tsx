@@ -17,7 +17,7 @@ export function Status({ action, id, ...rest }: { action: Action; id: string; op
   return <form action={action} className="adm-status" aria-label="Status"><input type="hidden" name="id" value={id} /><Choices {...rest} /></form>;
 }
 
-export function Save({ children, busy = "Saving…", className = "adm-btn", ...rest }: { children: React.ReactNode; busy?: string; className?: string; name?: string; value?: string }) {
+export function Save({ children, busy = "Saving…", className = "adm-btn", ...rest }: { children: React.ReactNode; busy?: string; className?: string; name?: string; value?: string; formAction?: Action }) {
   const { pending } = useFormStatus();
   return <button {...rest} className={className} disabled={pending}>{pending ? busy : children}</button>;
 }

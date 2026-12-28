@@ -2,8 +2,8 @@ import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { readMinutes, uniqueSlug } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
-import { notifyTeam } from "@/lib/email";
 import { invalid, json, rateLimited } from "@/lib/http";
+import { tellAdmins } from "@/lib/notify";
 import { getSiteUser } from "@/lib/user-auth";
 import { articleSchema } from "@/lib/validation";
 
@@ -23,8 +23,8 @@ export async function POST(req: Request) {
     }).returning({ id: schema.articles.id });
     after(async () => {
       await logActivity("article.submitted", `${user.name} submitted the article "${d.title}"`, { refId: row.id });
-      await notifyTeam(`Article to review: ${d.title}`, [["By", `${user.name} · ${user.email}`], ["Subtitle", d.subtitle || "—"], ["Length", `${readMinutes(d.body)} min read`], ["Review", "Team Portal → Review queue"]], user.email);
     });
+    tellAdmins(user.name, "post", d.title);
     return json({ ok: true, slug }, 201);
   } catch (err) {
     console.error("[submit/article]", err);

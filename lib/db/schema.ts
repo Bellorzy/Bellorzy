@@ -95,7 +95,7 @@ export const projects = pgTable("projects", {
   official: boolean("official").notNull().default(false),
   authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
   authorName: text("author_name").notNull(),
-  status: text("status").notNull().default("pending"), // pending | approved | rejected
+  status: text("status").notNull().default("pending"), // pending | approved | rejected | hidden
   reviewNote: text("review_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   publishedAt: timestamp("published_at", { withTimezone: true }),
@@ -117,7 +117,7 @@ export const articles = pgTable(
     authorAvatar: text("author_avatar"),
     byTeam: boolean("by_team").notNull().default(false),
     teamAuthorId: uuid("team_author_id").references(() => adminUsers.id, { onDelete: "set null" }), // the team member who wrote it
-    status: text("status").notNull().default("pending"), // draft | pending | published | rejected
+    status: text("status").notNull().default("pending"), // draft | pending | published | rejected | hidden
     reviewNote: text("review_note"),
     readMinutes: integer("read_minutes").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

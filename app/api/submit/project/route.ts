@@ -2,8 +2,8 @@ import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import { uniqueSlug } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
-import { notifyTeam } from "@/lib/email";
 import { invalid, json, rateLimited } from "@/lib/http";
+import { tellAdmins } from "@/lib/notify";
 import { getSiteUser } from "@/lib/user-auth";
 import { projectSchema } from "@/lib/validation";
 
@@ -23,8 +23,8 @@ export async function POST(req: Request) {
     }).returning({ id: schema.projects.id });
     after(async () => {
       await logActivity("project.submitted", `${user.name} submitted the project "${d.title}"`, { refId: row.id });
-      await notifyTeam(`Project to review: ${d.title}`, [["By", `${user.name} · ${user.email}`], ["Tagline", d.tagline], ["Repo", d.repoUrl || "—"], ["Review", "Team Portal → Review queue"]], user.email);
     });
+    tellAdmins(user.name, "project", d.title);
     return json({ ok: true, slug }, 201);
   } catch (err) {
     console.error("[submit/project]", err);

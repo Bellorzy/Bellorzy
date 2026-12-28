@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -17,8 +17,9 @@ import {
 } from "@/lib/auth";
 import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type ApplicationStatus } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
-import { notifyMembers, sendPortalCode, sendUserEmail } from "@/lib/email";
+import { sendNotice, sendPortalCode } from "@/lib/email";
 import { clientIp } from "@/lib/http";
+import { tellAdmins, tellAssignee } from "@/lib/notify";
 import { createPortalCode, findTeamMember, finishPortalLogin, usePortalCode } from "@/lib/portal-login";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
@@ -128,16 +129,11 @@ export async function addMember(fd: FormData) {
     .insert(schema.adminUsers)
     .values({ email, name, role, active: true })
     .onConflictDoUpdate({ target: schema.adminUsers.email, set: { name, role, active: true } });
-  const h = await headers();
-  const origin = process.env.SITE_URL || `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-  const sent = await sendUserEmail(
-    email,
-    "You're on the Bellorzy Team Portal",
-    `Welcome to the team, ${name.split(" ")[0]}`,
-    `${me.name} added you to the Bellorzy Team Portal. Sign in with this email address. You don't need a password.`,
-    "Open the Team Portal",
-    `${origin}/portal/login`,
-  );
+  const sent = await sendNotice([email], {
+    subject: "You're on the Bellorzy Team Portal", heading: `Welcome to the team, ${name.split(" ")[0]}`,
+    body: `${me.name} added you to the Bellorzy Team Portal. Sign in with this email address, using Google or a code we email you.`,
+    button: "Open the Team Portal", path: "/portal/login",
+  });
   await logActivity("member.invited", `${me.name} added ${name} as ${role}`, { actorId: me.id });
   redirect(`/portal/members?added=${sent ? "sent" : "nomail"}`);
 }
@@ -210,6 +206,12 @@ export async function createTask(fd: FormData) {
   }).returning({ id: schema.tasks.id });
   const [who] = await db.select({ name: schema.adminUsers.name }).from(schema.adminUsers).where(eq(schema.adminUsers.id, assigneeId)).limit(1);
   await logActivity("task.created", `${me.name} assigned "${title}" to ${who?.name ?? "someone"}`, { actorId: me.id, refId: t.id });
+  const due = str(fd, "dueOn");
+  tellAssignee(assigneeId, me.id, {
+    subject: `New task: ${title}`, heading: title,
+    body: `${me.name} gave you this task.${due ? ` It's due on ${new Date(`${due}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "UTC" })}.` : ""}${str(fd, "description") ? ` ${str(fd, "description").slice(0, 600)}` : ""}`,
+    button: "See your tasks", path: "/portal/tasks",
+  });
   revalidatePath("/portal", "layout");
 }
 
@@ -231,21 +233,6 @@ export async function deleteTask(fd: FormData) {
   revalidatePath("/portal", "layout");
 }
 
-/** Emails every admin that a member sent something in. Runs after the response, so nobody waits for the mail server. */
-function tellAdmins(me: { name: string }, kind: "post" | "event", title: string) {
-  after(async () => {
-    const db = await getDb();
-    const admins = await db.select({ email: schema.adminUsers.email }).from(schema.adminUsers).where(and(eq(schema.adminUsers.role, "admin"), eq(schema.adminUsers.active, true)));
-    await notifyMembers(admins.map((a) => a.email), {
-      subject: `${me.name} sent in ${kind === "event" ? "an event" : "a post"}: ${title}`,
-      heading: title,
-      body: `${me.name} sent in ${kind === "event" ? "this event" : "this post"}. It goes live once an admin approves it.`,
-      button: "Review it",
-      path: `/portal/review${kind === "event" ? "#events" : ""}`,
-    });
-  });
-}
-
 export async function reviewSubmission(fd: FormData) {
   const me = await requireAdmin();
   const kind = oneOf(["article", "project", "event"] as const, str(fd, "kind"), "article");
@@ -254,33 +241,19 @@ export async function reviewSubmission(fd: FormData) {
   if (!approve && !note) redirect("/portal/review?error=note");
   const id = str(fd, "id");
   const db = await getDb();
-  let done: { title: string; memberId: string | null } | undefined;
+  let done: { title: string } | undefined;
   // Only things still waiting can be decided, so two admins can't overrule each other by accident.
   if (kind === "event") {
     [done] = await db.update(schema.events).set({ review: approve ? "approved" : "rejected", reviewNote: note, published: approve })
-      .where(and(eq(schema.events.id, id), eq(schema.events.review, "pending"))).returning({ title: schema.events.title, memberId: schema.events.submittedById });
+      .where(and(eq(schema.events.id, id), eq(schema.events.review, "pending"))).returning({ title: schema.events.title });
   } else if (kind === "article") {
     [done] = await db.update(schema.articles).set({ status: approve ? "published" : "rejected", reviewNote: note, publishedAt: approve ? new Date() : null })
-      .where(and(eq(schema.articles.id, id), eq(schema.articles.status, "pending"))).returning({ title: schema.articles.title, memberId: schema.articles.teamAuthorId });
+      .where(and(eq(schema.articles.id, id), eq(schema.articles.status, "pending"))).returning({ title: schema.articles.title });
   } else {
-    const [p] = await db.update(schema.projects).set({ status: approve ? "approved" : "rejected", reviewNote: note, publishedAt: approve ? new Date() : null })
+    [done] = await db.update(schema.projects).set({ status: approve ? "approved" : "rejected", reviewNote: note, publishedAt: approve ? new Date() : null })
       .where(and(eq(schema.projects.id, id), eq(schema.projects.status, "pending"))).returning({ title: schema.projects.title });
-    done = p && { ...p, memberId: null };
   }
-  if (done) {
-    const { title, memberId } = done;
-    await logActivity("review.decision", `${me.name} ${approve ? "approved" : "sent back"} the ${kind === "article" ? "post" : kind} "${title}"`, { actorId: me.id });
-    if (memberId) after(async () => {
-      const [m] = await db.select({ email: schema.adminUsers.email }).from(schema.adminUsers).where(and(eq(schema.adminUsers.id, memberId), eq(schema.adminUsers.active, true))).limit(1);
-      if (m) await notifyMembers([m.email], {
-        subject: approve ? `It's live: ${title}` : `Please change something: ${title}`,
-        heading: title,
-        body: approve ? `${me.name} approved it. It's on the site now.${note ? ` They said: ${note}` : ""}` : `${me.name} sent it back with this note: ${note}`,
-        button: approve ? "See it in the portal" : "Fix it",
-        path: "/portal",
-      });
-    });
-  }
+  if (done) await logActivity("review.decision", `${me.name} ${approve ? "approved" : "sent back"} the ${kind === "article" ? "post" : kind} "${done.title}"`, { actorId: me.id });
   revalidatePath("/", "layout");
 }
 
@@ -298,6 +271,14 @@ export async function publishTeamArticle(fd: FormData) {
     title, subtitle: str(fd, "subtitle").slice(0, 200), body, coverUrl: webLink(str(fd, "coverUrl")),
     tags: str(fd, "tags").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 5), readMinutes: readMinutes(body),
   };
+  if (me.role === "admin" && editId) {
+    // The address and the author's name stay the same, so shared links keep working.
+    const [row] = await db.update(schema.articles).set({ ...values, updatedAt: new Date() })
+      .where(and(eq(schema.articles.id, editId), inArray(schema.articles.status, ["published", "hidden"]))).returning({ id: schema.articles.id });
+    if (row) await logActivity("content.updated", `${me.name} edited the post "${title}"`, { actorId: me.id });
+    revalidatePath("/", "layout");
+    redirect(`/portal/published${row ? "?done=saved" : ""}`);
+  }
   if (me.role === "admin") {
     const slug = await uniqueSlug("articles", title);
     await db.insert(schema.articles).values({ ...values, slug, authorName: me.name, byTeam: true, teamAuthorId: me.id, status: "published", publishedAt: new Date() });
@@ -308,15 +289,58 @@ export async function publishTeamArticle(fd: FormData) {
   if (await checkRateLimit(`member_submit:${me.id}`, 20, 60 * 60_000)) redirect(`${here}slow`);
   if (editId) {
     const [row] = await db.update(schema.articles).set({ ...values, status: "pending", reviewNote: null, updatedAt: new Date() })
-      .where(and(eq(schema.articles.id, editId), eq(schema.articles.teamAuthorId, me.id), ne(schema.articles.status, "published"))).returning({ id: schema.articles.id });
+      .where(and(eq(schema.articles.id, editId), eq(schema.articles.teamAuthorId, me.id), inArray(schema.articles.status, ["pending", "rejected"]))).returning({ id: schema.articles.id });
     if (!row) redirect("/portal/write");
   } else {
     await db.insert(schema.articles).values({ ...values, slug: await uniqueSlug("articles", title), authorName: me.name, byTeam: true, teamAuthorId: me.id, status: "pending" });
   }
   await logActivity("article.submitted", `${me.name} sent in the post "${title}"`, { actorId: me.id });
-  tellAdmins(me, "post", title);
+  tellAdmins(me.name, "post", title);
   revalidatePath("/portal", "layout");
   redirect("/portal?sent=1");
+}
+
+const PUBLISHED = {
+  article: { table: schema.articles, live: "published", word: "post" },
+  project: { table: schema.projects, live: "approved", word: "project" },
+} as const;
+
+/** Takes a published post or project off the site, or puts it back. */
+export async function setShown(fd: FormData) {
+  const me = await requireAdmin();
+  const { table, live, word } = PUBLISHED[oneOf(["article", "project"] as const, str(fd, "kind"), "article")];
+  const show = str(fd, "show") === "1";
+  const db = await getDb();
+  const [row] = await db.update(table).set({ status: show ? live : "hidden" })
+    .where(and(eq(table.id, str(fd, "id")), eq(table.status, show ? "hidden" : live))).returning({ title: table.title });
+  if (row) await logActivity("content.updated", `${me.name} ${show ? "put back" : "hid"} the ${word} "${row.title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect(`/portal/published?done=${show ? "shown" : "hidden"}`);
+}
+
+export async function deletePublished(fd: FormData) {
+  const me = await requireAdmin();
+  const { table, live, word } = PUBLISHED[oneOf(["article", "project"] as const, str(fd, "kind"), "article")];
+  const db = await getDb();
+  const [row] = await db.delete(table).where(and(eq(table.id, str(fd, "id")), inArray(table.status, [live, "hidden"]))).returning({ title: table.title });
+  if (row) await logActivity("content.updated", `${me.name} deleted the ${word} "${row.title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/published?done=deleted");
+}
+
+export async function saveProject(fd: FormData) {
+  const me = await requireAdmin();
+  const title = str(fd, "title").slice(0, 120);
+  const tagline = str(fd, "tagline").slice(0, 200);
+  if (title.length < 2 || tagline.length < 2) redirect("/portal/published?error=project");
+  const db = await getDb();
+  const [row] = await db.update(schema.projects).set({
+    title, tagline, description: str(fd, "description"), url: webLink(str(fd, "url")), repoUrl: webLink(str(fd, "repoUrl")),
+    tags: str(fd, "tags").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 8),
+  }).where(and(eq(schema.projects.id, str(fd, "id")), inArray(schema.projects.status, ["approved", "hidden"]))).returning({ id: schema.projects.id });
+  if (row) await logActivity("content.updated", `${me.name} edited the project "${title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/published?done=saved");
 }
 
 /** Only ordinary web addresses. */
@@ -363,7 +387,7 @@ export async function submitEvent(fd: FormData) {
     await db.insert(schema.events).values({ id: await freeEventId(values.title), ...values, submittedById: me.id });
   }
   await logActivity("event.submitted", `${me.name} sent in the event "${values.title}"`, { actorId: me.id });
-  tellAdmins(me, "event", values.title);
+  tellAdmins(me.name, "event", values.title);
   revalidatePath("/portal", "layout");
   redirect("/portal?sent=1");
 }

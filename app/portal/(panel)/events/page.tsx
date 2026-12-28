@@ -18,7 +18,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
     const editing = mine.events.find((e) => e.id === sp.edit && e.review !== "approved");
     return (
       <>
-        <Head title={editing ? "Change your event" : "Send in an event"}>An admin checks it, then it goes on the Events page. We email you what they decide.</Head>
+        <Head title={editing ? "Change your event" : "Send in an event"}>An admin checks it, then it goes on the Events page. You&apos;ll see what they decide on your Overview.</Head>
         {sp.error && <p className="adm-alert">{ERRORS[sp.error] ?? "That didn't work. Try again."}</p>}
         {editing?.reviewNote && <p className="adm-alert">The admin said: {editing.reviewNote}</p>}
         <div className="adm-slab"><EventForm key={editing?.id ?? "new"} e={editing} send /></div>
