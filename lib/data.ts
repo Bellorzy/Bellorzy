@@ -1,17 +1,27 @@
-import { and, asc, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, ne, sql, type SQL } from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
+import { cache } from "react";
 import { getDb, schema } from "./db";
 import { seedArticle, seedEvents, seedProducts, seedProjects, seedStats, seedTeam } from "./seed-data";
 import type { EventItem, Product, SiteStats, TeamMember } from "./types";
 
-/** Public reads never take the site down: on error the seed content is served. */
+/**
+ * Public reads never take the site down.
+ * Live site: the error is passed on, so Next.js keeps serving the last good copy of the page.
+ * Local development and builds: the seed content is served.
+ */
 async function safely<T>(label: string, read: () => Promise<T | null>, fallback: T): Promise<T> {
   try {
     return (await read()) ?? fallback;
   } catch (err) {
+    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") throw err;
     console.warn(`[data] ${label}: using seed content (${(err as Error).message})`);
     return fallback;
   }
 }
+
+/** An empty table shows the seed content only in the local database. On a hosted one, empty means the team hid or removed it all. */
+const orSeed = <T,>(rows: T[]): T[] | null => (rows.length || process.env.DATABASE_URL ? rows : null);
 
 const toEvent = (r: typeof schema.events.$inferSelect): EventItem => ({
   id: r.id, title: r.title, kind: r.kind === "partner" ? "partner" : "own", status: r.status === "upcoming" ? "upcoming" : "past",
@@ -23,7 +33,7 @@ export function getEvents(): Promise<EventItem[]> {
   return safely("events", async () => {
     const db = await getDb();
     const rows = await db.select().from(schema.events).where(eq(schema.events.published, true)).orderBy(asc(schema.events.sortOrder), desc(schema.events.startsOn));
-    return rows.length ? rows.map(toEvent) : null;
+    return orSeed(rows.map(toEvent));
   }, seedEvents);
 }
 
@@ -58,7 +68,7 @@ export function getProjects(): Promise<ProjectRow[]> {
   return safely("projects", async () => {
     const db = await getDb();
     const rows = await db.select().from(schema.projects).where(eq(schema.projects.status, "approved")).orderBy(desc(schema.projects.official), desc(schema.projects.publishedAt));
-    return rows.length ? rows : null;
+    return orSeed(rows);
   }, seedProjectRows);
 }
 
@@ -74,7 +84,7 @@ export function getArticles(): Promise<ArticleRow[]> {
   return safely("articles", async () => {
     const db = await getDb();
     const rows = await db.select().from(schema.articles).where(eq(schema.articles.status, "published")).orderBy(desc(schema.articles.publishedAt)).limit(100);
-    return rows.length ? rows : null;
+    return orSeed(rows);
   }, [seedArticleRow]);
 }
 
@@ -96,7 +106,7 @@ export function getProducts(): Promise<Product[]> {
   return safely("products", async () => {
     const db = await getDb();
     const rows = await db.select().from(schema.products).where(eq(schema.products.active, true)).orderBy(asc(schema.products.sortOrder));
-    return rows.length ? rows.map(toProduct) : null;
+    return orSeed(rows.map(toProduct));
   }, seedProducts);
 }
 
@@ -182,22 +192,23 @@ export async function setMessageHandled(id: string, handled: boolean) {
   return row;
 }
 
-export async function dashboardCounts(meId: string) {
+/** All the numbers in the portal sidebar and overview, in one query. Shared by the layout and the page within a request. */
+export const dashboardCounts = cache(async (meId: string) => {
   const db = await getDb();
-  const n = async (q: Promise<{ n: number }[]>) => (await q)[0]?.n ?? 0;
-  const [myTasks, newApps, pendingArticles, pendingProjects, newEventReq, newAmb, paidOrders, openMsgs, members] = await Promise.all([
-    n(db.select({ n: count() }).from(schema.tasks).where(and(eq(schema.tasks.assigneeId, meId), ne(schema.tasks.status, "done")))),
-    n(db.select({ n: count() }).from(schema.applications).where(eq(schema.applications.status, "new"))),
-    n(db.select({ n: count() }).from(schema.articles).where(eq(schema.articles.status, "pending"))),
-    n(db.select({ n: count() }).from(schema.projects).where(eq(schema.projects.status, "pending"))),
-    n(db.select({ n: count() }).from(schema.eventRequests).where(eq(schema.eventRequests.status, "new"))),
-    n(db.select({ n: count() }).from(schema.ambassadorApplications).where(eq(schema.ambassadorApplications.status, "applied"))),
-    n(db.select({ n: count() }).from(schema.orders).where(eq(schema.orders.status, "paid"))),
-    n(db.select({ n: count() }).from(schema.messages).where(eq(schema.messages.handled, false))),
-    n(db.select({ n: count() }).from(schema.adminUsers).where(eq(schema.adminUsers.active, true))),
-  ]);
-  return { myTasks, newApps, pendingArticles, pendingProjects, newEventReq, newAmb, paidOrders, openMsgs, members };
-}
+  const n = (table: PgTable, where: SQL | undefined) => sql<number>`(select count(*)::int from ${table} where ${where})`;
+  const [row] = await db.select({
+    myTasks: n(schema.tasks, and(eq(schema.tasks.assigneeId, meId), ne(schema.tasks.status, "done"))),
+    newApps: n(schema.applications, eq(schema.applications.status, "new")),
+    pendingArticles: n(schema.articles, eq(schema.articles.status, "pending")),
+    pendingProjects: n(schema.projects, eq(schema.projects.status, "pending")),
+    newEventReq: n(schema.eventRequests, eq(schema.eventRequests.status, "new")),
+    newAmb: n(schema.ambassadorApplications, eq(schema.ambassadorApplications.status, "applied")),
+    paidOrders: n(schema.orders, eq(schema.orders.status, "paid")),
+    openMsgs: n(schema.messages, eq(schema.messages.handled, false)),
+    members: n(schema.adminUsers, eq(schema.adminUsers.active, true)),
+  }).from(sql`(select 1) as one`);
+  return row;
+});
 
 export async function listMembers() {
   const db = await getDb();

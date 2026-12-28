@@ -3,10 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Page from "@/components/Page";
 import { Markdown } from "@/components/site/Markdown";
-import { getProject } from "@/lib/data";
+import { getProject, getProjects } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return (await getProjects()).map((x) => ({ slug: x.slug }));
+}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProject((await params).slug);
   return p ? { title: p.title, description: p.tagline } : {};

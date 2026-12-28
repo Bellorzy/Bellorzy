@@ -6,7 +6,11 @@ import { EventRows } from "@/components/site/EventRows";
 import { getEvent, getEvents } from "@/lib/data";
 
 type Props = { params: Promise<{ id: string }> };
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return (await getEvents()).map((x) => ({ id: x.id }));
+}
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = await getEvent((await params).id);
   return e ? { title: e.title, description: e.summary } : {};

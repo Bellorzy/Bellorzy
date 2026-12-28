@@ -7,7 +7,8 @@ import { EventRows } from "@/components/site/EventRows";
 import { getEvents } from "@/lib/data";
 import { site } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
 
 export default async function Home() {
   const events = await getEvents();

@@ -19,7 +19,8 @@ Sign-in is at `/portal/login`, with an emailed 6-digit code or Google. Only emai
 2. Stop the site, then run `npm run team:sync -- --only`.
 
 `--only` also removes access for anyone not in the file. Admins can add and remove people in the portal under Members.
-Without `RESEND_API_KEY`, sign-in codes are printed in the terminal running `npm run dev`.
+Codes are emailed through Gmail (`GMAIL_USER`, `GMAIL_APP_PASSWORD`) or Resend (`RESEND_API_KEY`). With neither, they are
+printed in the terminal running `npm run dev`.
 For Google, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The portal uses the same redirect address as the site.
 
 ## Where things are
@@ -30,6 +31,13 @@ For Google, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The portal uses t
 - Pages: `app/(site)/`. Portal: `app/portal/`. Forms and payments: `app/api/`
 - Homepage styles: `app/(site)/home.css`. Other pages: `app/(site)/site.css`
 - Database tables: `lib/db/schema.ts`
+
+## Speed
+
+- Public pages are stored ready-made and refreshed every 5 minutes. Saving something in the portal refreshes them at once.
+  A change made directly in the database can take up to 5 minutes to show.
+- `vercel.json` runs the site in Mumbai (`bom1`), next to the database. If the database moves, change the region too.
+- `npm run dev` is always slower than the live site. To feel the real speed, run `npm run build`, then `npm start`.
 
 ## Before going live
 

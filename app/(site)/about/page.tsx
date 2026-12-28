@@ -4,7 +4,8 @@ import { Terminal } from "@/components/site/Terminal";
 import { getEvents, getStats, getTeam } from "@/lib/data";
 
 export const metadata: Metadata = { title: "About", description: "What Bellorzy is, who runs it and what we believe." };
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
 
 export default async function AboutPage() {
   const [stats, events, team] = await Promise.all([getStats(), getEvents(), getTeam()]);

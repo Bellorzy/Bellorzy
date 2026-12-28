@@ -2,7 +2,7 @@ import Page from "@/components/Page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { site } from "@/lib/site";
-import { getProduct } from "@/lib/data";
+import { getProduct, getProducts } from "@/lib/data";
 import { AddToCart } from "@/components/site/Shop";
 
 const rs = (p: number) => "₹" + (p / 100).toLocaleString("en-IN");
@@ -12,7 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return p ? { title: p.name, description: p.description } : {};
 }
 
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return (await getProducts()).map((x) => ({ id: x.id }));
+}
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const p = await getProduct((await params).id);

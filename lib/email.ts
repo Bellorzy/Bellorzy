@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { site as brand } from "@/lib/site";
 /**
  * Notification emails via Resend (https://resend.com) — plain HTTPS, no SDK.
@@ -71,32 +72,55 @@ export async function sendUserEmail(
   }
 }
 
-/** The 6-digit Team Portal sign-in code. */
+/** Can Team Portal codes be emailed? True with either the Gmail or the Resend settings. */
+export function portalEmailReady(): boolean {
+  return Boolean((process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) || process.env.RESEND_API_KEY);
+}
+
+/**
+ * The 6-digit Team Portal sign-in code.
+ * Uses Gmail when GMAIL_USER and GMAIL_APP_PASSWORD are set (until a domain is verified in Resend), otherwise Resend.
+ * Only this email goes through Gmail: it is sent only to people on the team list, so strangers can't use up the account.
+ */
 export async function sendPortalCode(to: string, code: string): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    // Codes are secrets: print them only on a developer's own machine.
-    if (process.env.NODE_ENV !== "production") console.info(`\n[portal] Sign-in code for ${to}: ${code}\n`);
-    else console.warn("[email] RESEND_API_KEY not set, so the portal sign-in code was not sent");
-    return false;
-  }
+  const subject = "Your Bellorzy Team Portal code";
   const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;line-height:1.5;color:#0a1230">
     <h2 style="margin:0 0 12px">Your Team Portal code</h2>
     <p style="margin:0 0 16px;font-size:36px;font-weight:700;letter-spacing:6px">${esc(code)}</p>
     <p style="margin:0 0 20px">It works once and expires in 10 minutes. Never share it. Nobody at Bellorzy will ask you for it.</p>
     <p style="font-size:13px;color:#4a5478">If you didn't ask for this code, you can ignore this email.</p>
   </div>`;
+  const text = `Your Bellorzy Team Portal code is ${code}. It works once and expires in 10 minutes. Never share it.`;
+  const sent = await deliverPortalCode(to, subject, html, text);
+  // Codes are secrets: print them only on a developer's own machine.
+  if (!sent && process.env.NODE_ENV !== "production") console.info(`\n[portal] Sign-in code for ${to}: ${code}\n`);
+  return sent;
+}
+
+async function deliverPortalCode(to: string, subject: string, html: string, text: string): Promise<boolean> {
+  const user = process.env.GMAIL_USER?.trim();
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, ""); // Google shows it in groups of four
+  const key = process.env.RESEND_API_KEY;
   try {
+    if (user && pass) {
+      const gmail = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10_000 });
+      await gmail.sendMail({ from: { name: "Bellorzy", address: user }, to, subject, html, text });
+      return true;
+    }
+    if (!key) {
+      console.warn("[email] No email settings, so the portal sign-in code was not sent");
+      return false;
+    }
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM || "Bellorzy <onboarding@resend.dev>", to: [to], subject: "Your Bellorzy Team Portal code", html }),
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || "Bellorzy <onboarding@resend.dev>", to: [to], subject, html, text }),
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) console.warn("[email] Resend said", res.status, await res.text());
     return res.ok;
   } catch (err) {
-    console.warn("[email]", (err as Error).message);
+    console.warn("[email] The portal code was not sent:", (err as Error).message);
     return false;
   }
 }

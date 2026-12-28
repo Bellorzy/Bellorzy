@@ -1,3 +1,4 @@
+import { portalEmailReady } from "@/lib/email";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPendingTwoFa, getUser } from "@/lib/auth";
@@ -47,7 +48,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
 
   const email = step === "code" ? (await cookies()).get("bz_portal_email")?.value : undefined;
-  const local = process.env.NODE_ENV !== "production" && !process.env.RESEND_API_KEY;
+  const local = process.env.NODE_ENV !== "production" && !portalEmailReady();
 
   if (email) {
     return (

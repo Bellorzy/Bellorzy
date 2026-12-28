@@ -5,7 +5,8 @@ import { Byline } from "@/components/site/Byline";
 import { getArticles } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Articles", description: "Writing from the Bellorzy team and community." };
-export const dynamic = "force-dynamic";
+// Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
+export const revalidate = 300;
 
 export default async function ArticlesPage() {
   const articles = await getArticles();
