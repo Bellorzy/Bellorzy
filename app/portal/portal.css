@@ -90,6 +90,15 @@
 .adm-feed li { display: flex; justify-content: space-between; gap: 24px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .adm-feed time { flex: none; color: var(--mute); font-size: 15px; }
 .adm-two .adm-mute { margin-top: 14px; }
+.adm-start { margin-top: 18px; }
+.adm-sent { margin-top: 12px; }
+.adm-sent li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.adm-sent b { font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.adm-sent span { padding: 3px 10px; border-radius: 7px; background: var(--slab); font-size: 15px; font-weight: 500; }
+.adm-sent .is-live { background: #d5f3e6; color: #0a4a37; }
+.adm-sent .is-rejected { background: var(--ember); }
+.adm-sent p { grid-column: 1 / -1; color: var(--mute); }
+.adm-sent .adm-note { max-width: 40em; margin-top: 6px; color: var(--fg); overflow-wrap: anywhere; }
 
 /* Filters */
 .adm-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; margin-top: 36px; }
@@ -135,6 +144,7 @@
 
 /* Tasks */
 .adm-new-task { grid-template-columns: 1fr 1fr 1fr; }
+.adm-new-task.is-own { grid-template-columns: 1fr 1fr; }
 .adm-new-task .wide { grid-column: 1 / -1; }
 .adm-new-task textarea { margin-top: 10px; }
 .adm-task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--line); }
@@ -164,7 +174,7 @@
 .adm-form .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; align-items: end; }
 .adm-fold > .adm-form { margin-bottom: 24px; padding: 24px; border-radius: 16px; background: var(--slab); }
 .adm label.adm-check { display: flex; align-items: center; gap: 10px; padding: 11px 0; color: var(--fg); }
-.adm-new-member { grid-template-columns: 1fr 1.3fr 200px auto; }
+.adm-new-member { grid-template-columns: 1fr 1.2fr 1fr auto; }
 .adm-gone { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 17px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
 .adm-form > .adm-danger { justify-self: start; }
 .adm-gone b { display: block; }

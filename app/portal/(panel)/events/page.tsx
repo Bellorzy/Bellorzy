@@ -1,51 +1,38 @@
 import { requireUser } from "@/lib/auth";
-import { allEventsForPortal } from "@/lib/data";
+import { allEventsForPortal, myTeamSubmissions } from "@/lib/data";
 import { REQUEST_STATUSES } from "@/lib/statuses";
-import { saveEvent, setRequestStatus } from "../../actions";
-import { Save, Status } from "../controls";
+import { setRequestStatus } from "../../actions";
+import { Status } from "../controls";
+import { EventForm } from "../EventForm";
+import { Sent } from "../Sent";
 import { Empty, Entry, Head, Mail } from "../ui";
 
 export const metadata = { title: "Events" };
-type Ev = Awaited<ReturnType<typeof allEventsForPortal>>["events"][number];
+const ERRORS: Record<string, string> = { title: "Give the event a title.", slow: "That's a lot of submissions. Try again in an hour." };
 
-function EventForm({ e }: { e?: Ev }) {
-  return (
-    <form action={saveEvent} className="adm-form">
-      {e && <input type="hidden" name="id" value={e.id} />}
-      <div className="row">
-        <label>Title<input name="title" defaultValue={e?.title} required /></label>
-        <label>Hosted by<select name="kind" defaultValue={e?.kind ?? "own"}><option value="own">Us</option><option value="partner">A partner</option></select></label>
-        <label>Status<select name="status" defaultValue={e?.status ?? "upcoming"}><option value="upcoming">Upcoming</option><option value="past">Past</option></select></label>
-      </div>
-      <div className="row">
-        <label>Date shown<input name="dateLabel" defaultValue={e?.dateLabel} placeholder="10 Oct 2026" /></label>
-        <label>Date, for sorting<input name="startsOn" type="date" defaultValue={e?.startsOn ?? ""} /></label>
-        <label>Location<input name="location" defaultValue={e?.location} /></label>
-        <label>Format<input name="format" defaultValue={e?.format} placeholder="Workshop, 3 hrs" /></label>
-      </div>
-      <label>One-line summary<input name="summary" defaultValue={e?.summary} maxLength={200} /></label>
-      <label>Description<textarea name="description" defaultValue={e?.description} /></label>
-      <label>Up to 3 facts, one per line: big | small<textarea name="facts" defaultValue={e?.facts.map((f) => f.join(" | ")).join("\n")} placeholder={"50+ | participants\n6 hrs | 12 – 6 PM"} /></label>
-      <div className="row">
-        <label>Registration / event link<input name="link" type="url" defaultValue={e?.link ?? ""} /></label>
-        <label>Order, lowest first<input name="sortOrder" type="number" defaultValue={e?.sortOrder ?? 0} /></label>
-        <label className="adm-check"><input type="checkbox" name="published" defaultChecked={e?.published ?? true} /> Show on the site</label>
-      </div>
-      <div><Save>{e ? "Save changes" : "Create event"}</Save></div>
-    </form>
-  );
-}
-
-export default async function Events({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  await requireUser();
+export default async function Events({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; edit?: string }> }) {
+  const me = await requireUser();
   const sp = await searchParams;
+  if (me.role !== "admin") {
+    const mine = await myTeamSubmissions(me.id);
+    const editing = mine.events.find((e) => e.id === sp.edit && e.review !== "approved");
+    return (
+      <>
+        <Head title={editing ? "Change your event" : "Send in an event"}>An admin checks it, then it goes on the Events page. We email you what they decide.</Head>
+        {sp.error && <p className="adm-alert">{ERRORS[sp.error] ?? "That didn't work. Try again."}</p>}
+        {editing?.reviewNote && <p className="adm-alert">The admin said: {editing.reviewNote}</p>}
+        <div className="adm-slab"><EventForm key={editing?.id ?? "new"} e={editing} send /></div>
+        {!editing && mine.events.length > 0 && <section className="adm-section"><h2>Events you sent in</h2><Sent posts={[]} events={mine.events} /></section>}
+      </>
+    );
+  }
   const { events, requests } = await allEventsForPortal();
   const LABELS = { new: "New", talking: "Talking", confirmed: "Confirmed", declined: "Declined" };
   return (
     <>
       <Head title="Events">What shows on the Events page, and people who want to host one with us.</Head>
       {sp.saved && <p className="adm-ok">Saved. The site is up to date.</p>}
-      {sp.error && <p className="adm-alert">Give the event a title.</p>}
+      {sp.error && <p className="adm-alert">{ERRORS[sp.error] ?? "That didn't work. Try again."}</p>}
       {requests.length > 0 && (
         <section className="adm-section" id="requests">
           <h2>Requests to host</h2>

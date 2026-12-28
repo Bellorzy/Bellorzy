@@ -9,17 +9,21 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const me = await requireUser();
   const c = await dashboardCounts(me.id).catch(() => null);
   const admin = me.role === "admin";
-  const only = (items: NavItem[]) => (admin ? items : []);
-  const groups: NavItem[][] = [
+  // Members get their own work. Everything about other people, orders and the site is for admins.
+  const groups: NavItem[][] = admin ? [
     [["/portal", "Overview"], ["/portal/tasks", "Tasks", c?.myTasks]],
-    [["/portal/review", "Review", (c?.pendingArticles ?? 0) + (c?.pendingProjects ?? 0)], ["/portal/write", "Write a post"], ["/portal/events", "Events", c?.newEventReq]],
+    [["/portal/review", "Review", (c?.pendingArticles ?? 0) + (c?.pendingProjects ?? 0) + (c?.pendingEvents ?? 0)], ["/portal/write", "Write a post"], ["/portal/events", "Events", c?.newEventReq]],
     [["/portal/ambassadors", "Ambassadors", c?.newAmb], ["/portal/applications", "Applications", c?.newApps], ["/portal/messages", "Messages", c?.openMsgs]],
-    only([["/portal/orders", "Orders", c?.paidOrders], ["/portal/merch", "Products"]]),
-    [...only([["/portal/members", "Members"], ["/portal/site", "Site numbers"]]), ["/portal/account", "Your account"]],
+    [["/portal/orders", "Orders", c?.paidOrders], ["/portal/merch", "Products"]],
+    [["/portal/members", "Members"], ["/portal/site", "Site numbers"], ["/portal/account", "Your account"]],
+  ] : [
+    [["/portal", "Overview"], ["/portal/tasks", "Tasks", c?.myTasks]],
+    [["/portal/write", "Write a post"], ["/portal/events", "Send in an event"]],
+    [["/portal/account", "Your account"]],
   ];
   return (
     <div className="adm-shell">
-      <Side groups={groups.filter((g) => g.length > 0)}>
+      <Side groups={groups}>
         <div className="adm-me">
           <p><b>{me.name}</b>{me.designation ?? (admin ? "Admin" : "Member")}</p>
           <div>

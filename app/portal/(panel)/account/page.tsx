@@ -34,7 +34,7 @@ export default async function Account({
 
   return (
     <>
-      <Head title="Your account">{me.name}, {me.email}. {me.role === "admin" ? "You're an admin, so you can change everything." : "An admin can change your designation."}</Head>
+      <Head title="Your account">{me.name}, {me.email}. {me.role === "admin" ? "You're an admin, so you can change everything." : "You can see your own work here. An admin can change your designation."}</Head>
 
       <section className="adm-section adm-setting">
         <div>

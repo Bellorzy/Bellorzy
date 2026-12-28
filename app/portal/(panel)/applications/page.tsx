@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { APPLICATION_STATUSES, listApplications } from "@/lib/data";
 import { updateApplicationStatus } from "../../actions";
 import { Status } from "../controls";
@@ -8,7 +8,7 @@ export const metadata = { title: "Applications" };
 const LABELS = { new: "New", reviewing: "Reviewing", accepted: "Accepted", declined: "Declined" };
 
 export default async function Applications({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requireUser();
+  await requireAdmin();
   const { status } = await searchParams;
   const all = await listApplications();
   const rows = status ? all.filter((r) => r.status === status) : all;

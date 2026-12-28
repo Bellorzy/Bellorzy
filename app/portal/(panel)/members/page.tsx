@@ -24,7 +24,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
       <form action={addMember} className="adm-slab adm-new-member">
         <label>Name<input name="name" required minLength={2} autoComplete="off" /></label>
         <label>Email<input name="email" type="email" required autoComplete="off" /></label>
-        <label>Can do<select name="role" defaultValue="member"><option value="member">Team work</option><option value="admin">Everything (admin)</option></select></label>
+        <label>Can do<select name="role" defaultValue="member"><option value="member">Own tasks, posts and events</option><option value="admin">Everything, as an admin</option></select></label>
         <Save busy="Adding…">Add person</Save>
       </form>
       {groups.map(([name, list]) => list.length > 0 && (
@@ -37,7 +37,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
                 <form action={setDesignation} className="row">
                   <input type="hidden" name="id" value={m.id} />
                   <label>Designation<input name="designation" defaultValue={m.designation ?? ""} maxLength={80} placeholder="Events lead" /></label>
-                  {m.id === me.id ? <input type="hidden" name="role" value={m.role} /> : <label>Can do<select name="role" defaultValue={m.role}><option value="member">Team work</option><option value="admin">Everything (admin)</option></select></label>}
+                  {m.id === me.id ? <input type="hidden" name="role" value={m.role} /> : <label>Can do<select name="role" defaultValue={m.role}><option value="member">Own tasks, posts and events</option><option value="admin">Everything, as an admin</option></select></label>}
                   <Save>Save</Save>
                 </form>
                 {m.id !== me.id && <Confirm action={deactivateMember} id={m.id} ask="Remove access" yes={`Remove ${m.name.split(" ")[0]}`} />}

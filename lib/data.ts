@@ -142,6 +142,17 @@ export async function createAmbassadorApplication(input: typeof schema.ambassado
 export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 70) || "post";
 
+/** An event id that is not taken, so a new event can never replace an old one. */
+export async function freeEventId(title: string) {
+  const db = await getDb();
+  const base = slugify(title);
+  for (let i = 1; ; i++) {
+    const id = i === 1 ? base : `${base}-${i}`;
+    const [hit] = await db.select({ id: schema.events.id }).from(schema.events).where(eq(schema.events.id, id)).limit(1);
+    if (!hit) return id;
+  }
+}
+
 export async function uniqueSlug(table: "articles" | "projects", base: string) {
   const db = await getDb();
   const t = table === "articles" ? schema.articles : schema.projects;
@@ -200,6 +211,7 @@ export const dashboardCounts = cache(async (meId: string) => {
     myTasks: n(schema.tasks, and(eq(schema.tasks.assigneeId, meId), ne(schema.tasks.status, "done"))),
     newApps: n(schema.applications, eq(schema.applications.status, "new")),
     pendingArticles: n(schema.articles, eq(schema.articles.status, "pending")),
+    pendingEvents: n(schema.events, eq(schema.events.review, "pending")),
     pendingProjects: n(schema.projects, eq(schema.projects.status, "pending")),
     newEventReq: n(schema.eventRequests, eq(schema.eventRequests.status, "new")),
     newAmb: n(schema.ambassadorApplications, eq(schema.ambassadorApplications.status, "applied")),
@@ -234,22 +246,33 @@ export async function listTasks(filter: { assigneeId?: string; includeDone?: boo
 }
 
 function schemaCols<T extends typeof schema.tasks>(t: T) {
-  return { id: t.id, title: t.title, description: t.description, assigneeId: t.assigneeId, dueOn: t.dueOn, priority: t.priority, status: t.status, createdAt: t.createdAt, doneAt: t.doneAt };
+  return { id: t.id, title: t.title, description: t.description, assigneeId: t.assigneeId, createdById: t.createdById, dueOn: t.dueOn, priority: t.priority, status: t.status, createdAt: t.createdAt, doneAt: t.doneAt };
 }
 
 export async function reviewQueue() {
   const db = await getDb();
-  const [articles, projects] = await Promise.all([
+  const [articles, projects, events] = await Promise.all([
     db.select().from(schema.articles).where(inArray(schema.articles.status, ["pending"])).orderBy(asc(schema.articles.createdAt)),
     db.select().from(schema.projects).where(inArray(schema.projects.status, ["pending"])).orderBy(asc(schema.projects.createdAt)),
+    db.select({ event: schema.events, by: schema.adminUsers.name }).from(schema.events).leftJoin(schema.adminUsers, eq(schema.events.submittedById, schema.adminUsers.id)).where(eq(schema.events.review, "pending")).orderBy(asc(schema.events.createdAt)),
   ]);
-  return { articles, projects };
+  return { articles, projects, events: events.map(({ event, by }) => ({ ...event, by: by ?? "a former member" })) };
+}
+
+/** What one team member has sent in, newest first. */
+export async function myTeamSubmissions(meId: string) {
+  const db = await getDb();
+  const [posts, events] = await Promise.all([
+    db.select().from(schema.articles).where(eq(schema.articles.teamAuthorId, meId)).orderBy(desc(schema.articles.createdAt)).limit(50),
+    db.select().from(schema.events).where(eq(schema.events.submittedById, meId)).orderBy(desc(schema.events.createdAt)).limit(50),
+  ]);
+  return { posts, events };
 }
 
 export async function allEventsForPortal() {
   const db = await getDb();
   const [events, requests] = await Promise.all([
-    db.select().from(schema.events).orderBy(asc(schema.events.sortOrder)),
+    db.select().from(schema.events).where(eq(schema.events.review, "approved")).orderBy(asc(schema.events.sortOrder)),
     db.select().from(schema.eventRequests).orderBy(desc(schema.eventRequests.createdAt)).limit(300),
   ]);
   return { events, requests };

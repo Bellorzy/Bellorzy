@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { listMessages } from "@/lib/data";
 import { toggleMessage } from "../../actions";
 import { Save } from "../controls";
@@ -7,7 +7,7 @@ import { Empty, Entry, Head, Mail } from "../ui";
 export const metadata = { title: "Messages" };
 
 export default async function Messages() {
-  await requireUser();
+  await requireAdmin();
   const rows = await listMessages();
   return (
     <>

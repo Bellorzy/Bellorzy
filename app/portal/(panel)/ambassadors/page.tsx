@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { listAmbassadorApps } from "@/lib/data";
 import { AMB_STATUSES } from "@/lib/statuses";
 import { setAmbassadorStatus } from "../../actions";
@@ -9,7 +9,7 @@ export const metadata = { title: "Ambassadors" };
 const LABELS = { applied: "Applied", interview: "Interview", onboarding: "Onboarding", ambassador: "Ambassador", declined: "Declined" };
 
 export default async function Ambassadors({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requireUser();
+  await requireAdmin();
   const { status } = await searchParams;
   const all = await listAmbassadorApps();
   const rows = status ? all.filter((r) => r.status === status) : all;
