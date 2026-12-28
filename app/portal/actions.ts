@@ -49,7 +49,7 @@ export async function requestCode(fd: FormData) {
   if (!user) redirect("/portal/login?error=unknown");
   // Sent after the response, so nobody waits for the mail server.
   after(async () => {
-    await sendPortalCode(user.email, await createPortalCode(user.id));
+    await sendPortalCode(user.email, user.name, await createPortalCode(user.id));
   });
   redirect("/portal/login?step=code");
 }
