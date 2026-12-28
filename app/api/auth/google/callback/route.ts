@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   const next = safeNext(jar.get("bz_oauth_next")?.value);
   jar.delete("bz_oauth_state");
   jar.delete("bz_oauth_next");
-  const fail = (why: string) => NextResponse.redirect(new URL(`/signin?error=${why}&next=${encodeURIComponent(next)}`, url));
+  const fail = (why: string) => NextResponse.redirect(new URL(`/login?error=${why}&next=${encodeURIComponent(next)}`, url));
   const code = url.searchParams.get("code");
   if (!code || !expected || url.searchParams.get("state") !== expected) return fail("state");
   try {

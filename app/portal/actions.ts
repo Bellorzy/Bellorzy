@@ -5,10 +5,26 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/lib/activity";
-import { createInvite, createSession, destroySession, findInvite, hashPassword, passwordProblem, requireAdmin, requireUser, verifyPassword } from "@/lib/auth";
+import {
+  clearPendingTwoFa,
+  createInvite,
+  createSession,
+  destroySession,
+  findInvite,
+  getPendingTwoFa,
+  hashPassword,
+  passwordProblem,
+  requireAdmin,
+  requireUser,
+  revokeAllAdminSessions,
+  setPendingTwoFa,
+  verifyPassword,
+} from "@/lib/auth";
 import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type ApplicationStatus } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
-import { clientIp, hit } from "@/lib/http";
+import { clientIp } from "@/lib/http";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { generateTotpSecret, verifyTotp } from "@/lib/totp";
 import { AMB_STATUSES, ORDER_STATUSES, PRIORITIES, REQUEST_STATUSES, TASK_STATUSES } from "@/lib/statuses";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -17,17 +33,53 @@ export async function login(fd: FormData) {
   const email = str(fd, "email").toLowerCase();
   const password = String(fd.get("password") ?? "");
   const ip = clientIp(await headers());
-  if (hit(`login:${ip}`, 10, 15 * 60_000) || hit(`login:${email}`, 8, 15 * 60_000)) redirect("/portal/login?error=slow");
+  if ((await checkRateLimit(`portal_login:ip:${ip}`, 10, 15 * 60_000)) || (await checkRateLimit(`portal_login:email:${email}`, 8, 15 * 60_000))) {
+    redirect("/portal/login?error=slow");
+  }
   const db = await getDb();
   const [user] = await db.select().from(schema.adminUsers).where(and(eq(schema.adminUsers.email, email), eq(schema.adminUsers.active, true))).limit(1);
   if (!user || !(await verifyPassword(password, user.passwordHash))) redirect("/portal/login?error=wrong");
+  if (user.totpEnabled && user.totpSecret) {
+    await setPendingTwoFa(user.id);
+    redirect("/portal/login?step=2fa");
+  }
   await createSession(user.id);
   await db.update(schema.adminUsers).set({ lastLoginAt: new Date() }).where(eq(schema.adminUsers.id, user.id));
   await logActivity("auth.login", `${user.name} signed in`, { actorId: user.id });
   redirect("/portal");
 }
 
+export async function verifyTwoFa(fd: FormData) {
+  const userId = await getPendingTwoFa();
+  if (!userId) redirect("/portal/login?error=wrong");
+  const ip = clientIp(await headers());
+  if ((await checkRateLimit(`portal_2fa:ip:${ip}`, 10, 15 * 60_000)) || (await checkRateLimit(`portal_2fa:user:${userId}`, 6, 15 * 60_000))) {
+    redirect("/portal/login?step=2fa&error=slow");
+  }
+  const code = str(fd, "code");
+  const db = await getDb();
+  const [user] = await db
+    .select()
+    .from(schema.adminUsers)
+    .where(and(eq(schema.adminUsers.id, userId), eq(schema.adminUsers.active, true)))
+    .limit(1);
+  if (!user || !user.totpEnabled || !user.totpSecret || !verifyTotp(user.totpSecret, code)) {
+    redirect("/portal/login?step=2fa&error=code");
+  }
+  await clearPendingTwoFa();
+  await createSession(user.id);
+  await db.update(schema.adminUsers).set({ lastLoginAt: new Date() }).where(eq(schema.adminUsers.id, user.id));
+  await logActivity("auth.login", `${user.name} signed in with 2FA`, { actorId: user.id });
+  redirect("/portal");
+}
+
+export async function cancelTwoFa() {
+  await clearPendingTwoFa();
+  redirect("/portal/login");
+}
+
 export async function logout() {
+  await clearPendingTwoFa();
   await destroySession();
   redirect("/portal/login");
 }
@@ -101,8 +153,50 @@ export async function changePassword(fd: FormData) {
   const [row] = await db.select({ hash: schema.adminUsers.passwordHash }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
   if (!(await verifyPassword(current, row?.hash ?? null))) redirect("/portal/account?error=current");
   await db.update(schema.adminUsers).set({ passwordHash: await hashPassword(next) }).where(eq(schema.adminUsers.id, me.id));
+  // Revoke all previous sessions and issue a fresh rotated session after a password change.
+  await revokeAllAdminSessions(me.id);
+  await createSession(me.id);
   await logActivity("auth.password", `${me.name} changed their password`, { actorId: me.id });
   redirect("/portal/account?ok=1");
+}
+
+export async function startTotpSetup() {
+  const me = await requireUser();
+  const secret = generateTotpSecret();
+  const db = await getDb();
+  await db.update(schema.adminUsers).set({ totpSecret: secret, totpEnabled: false }).where(eq(schema.adminUsers.id, me.id));
+  revalidatePath("/portal/account");
+  redirect("/portal/account?setup2fa=1");
+}
+
+export async function enableTotp(fd: FormData) {
+  const me = await requireUser();
+  const code = str(fd, "code");
+  const db = await getDb();
+  const [row] = await db
+    .select({ secret: schema.adminUsers.totpSecret })
+    .from(schema.adminUsers)
+    .where(eq(schema.adminUsers.id, me.id))
+    .limit(1);
+  if (!row?.secret || !verifyTotp(row.secret, code)) {
+    redirect("/portal/account?setup2fa=1&error=totp");
+  }
+  await db.update(schema.adminUsers).set({ totpEnabled: true }).where(eq(schema.adminUsers.id, me.id));
+  await revokeAllAdminSessions(me.id);
+  await createSession(me.id);
+  await logActivity("auth.2fa", `${me.name} enabled 2FA`, { actorId: me.id });
+  redirect("/portal/account?ok2fa=1");
+}
+
+export async function disableTotp(fd: FormData) {
+  const me = await requireUser();
+  const current = String(fd.get("current") ?? "");
+  const db = await getDb();
+  const [row] = await db.select({ hash: schema.adminUsers.passwordHash }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
+  if (!(await verifyPassword(current, row?.hash ?? null))) redirect("/portal/account?error=current");
+  await db.update(schema.adminUsers).set({ totpSecret: null, totpEnabled: false }).where(eq(schema.adminUsers.id, me.id));
+  await logActivity("auth.2fa", `${me.name} disabled 2FA`, { actorId: me.id });
+  redirect("/portal/account?ok2fa=off");
 }
 
 /* ───────────── Team Portal: work ───────────── */
@@ -235,8 +329,13 @@ export async function saveProduct(fd: FormData) {
 
 export async function setDesignation(fd: FormData) {
   const me = await requireAdmin();
+  const id = str(fd, "id");
+  const role = str(fd, "role") === "admin" ? "admin" : "member";
   const db = await getDb();
-  await db.update(schema.adminUsers).set({ designation: str(fd, "designation").slice(0, 80) || null, role: str(fd, "role") === "admin" ? "admin" : "member" }).where(eq(schema.adminUsers.id, str(fd, "id")));
+  await db.update(schema.adminUsers).set({ designation: str(fd, "designation").slice(0, 80) || null, role }).where(eq(schema.adminUsers.id, id));
+  // Rotate sessions on privilege change so updated permissions take effect immediately.
+  await revokeAllAdminSessions(id);
+  if (id === me.id) await createSession(me.id);
   await logActivity("content.updated", `${me.name} updated a member's designation`, { actorId: me.id });
   revalidatePath("/portal", "layout");
 }

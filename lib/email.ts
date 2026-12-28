@@ -35,3 +35,38 @@ export async function notifyTeam(subject: string, rows: [string, string][], repl
     return false;
   }
 }
+
+/** Sends a transactional email (e.g. email verification, password reset) to a community user. */
+export async function sendUserEmail(
+  to: string,
+  subject: string,
+  heading: string,
+  bodyText: string,
+  actionLabel: string,
+  actionUrl: string,
+): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    console.info(`[email] RESEND_API_KEY not set — "${subject}" for ${to}: ${actionUrl}`);
+    return false;
+  }
+  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;line-height:1.5;color:#0a1230">
+    <h2 style="margin:0 0 12px">${esc(heading)}</h2>
+    <p style="margin:0 0 20px">${esc(bodyText)}</p>
+    <p style="margin:0 0 20px"><a href="${esc(actionUrl)}" style="display:inline-block;padding:12px 22px;border-radius:8px;background:#0a1230;color:#fff;text-decoration:none;font-weight:600">${esc(actionLabel)}</a></p>
+    <p style="font-size:13px;color:#4a5478">If you didn't request this, you can safely ignore this email.</p>
+  </div>`;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || "Bellorzy <onboarding@resend.dev>", to: [to], subject, html }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) console.warn("[email] Resend said", res.status, await res.text());
+    return res.ok;
+  } catch (err) {
+    console.warn("[email]", (err as Error).message);
+    return false;
+  }
+}

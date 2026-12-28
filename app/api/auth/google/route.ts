@@ -5,7 +5,7 @@ import { googleConfigured, safeNext } from "@/lib/user-auth";
 /** Step 1: send the visitor to Google with a one-time state value (checked on return). */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  if (!googleConfigured()) return NextResponse.redirect(new URL("/signin?error=not-configured", url));
+  if (!googleConfigured()) return NextResponse.redirect(new URL("/login?error=not-configured", url));
   const state = newToken();
   const origin = process.env.SITE_URL || url.origin;
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");

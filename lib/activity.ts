@@ -4,7 +4,7 @@ import { getDb, schema } from "./db";
 export type ActivityType =
   | "application.new" | "application.status"
   | "message.new" | "message.handled"
-  | "auth.login" | "auth.password"
+  | "auth.login" | "auth.password" | "auth.2fa"
   | "member.invited" | "member.joined" | "member.deactivated"
   | "event.request" | "ambassador.new" | "ambassador.status"
   | "project.submitted" | "article.submitted" | "review.decision"

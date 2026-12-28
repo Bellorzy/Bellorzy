@@ -1,4 +1,4 @@
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { newToken, sha256 } from "./auth";
@@ -32,25 +32,93 @@ export async function getSiteUser(): Promise<SiteUser | null> {
 
 export async function requireSiteUser(next: string): Promise<SiteUser> {
   const u = await getSiteUser();
-  if (!u) redirect(`/signin?next=${encodeURIComponent(next)}`);
+  if (!u) redirect(`/login?next=${encodeURIComponent(next)}`);
   return u;
 }
 
-/** Creates or updates the user from a verified Google profile and starts a session. */
+/** Issues a new user session cookie and rotates (deletes) any previous session token. */
+export async function createUserSession(userId: string) {
+  const jar = await cookies();
+  const prevToken = jar.get(USER_COOKIE)?.value;
+  const token = newToken();
+  const expiresAt = new Date(Date.now() + DAYS * 864e5);
+  const db = await getDb();
+  if (prevToken) {
+    await db.delete(schema.userSessions).where(eq(schema.userSessions.id, sha256(prevToken)));
+  }
+  await db.insert(schema.userSessions).values({ id: sha256(token), userId, expiresAt });
+  jar.set(USER_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: expiresAt,
+  });
+}
+
+/** Creates a single-use, expiring auth token (only its SHA-256 hash is stored). */
+export async function createAuthToken(userId: string, purpose: "verify_email" | "reset_password", ttlMinutes: number): Promise<string> {
+  const db = await getDb();
+  // Invalidate any previous unused tokens for the same user + purpose.
+  await db
+    .update(schema.authTokens)
+    .set({ usedAt: new Date() })
+    .where(and(eq(schema.authTokens.userId, userId), eq(schema.authTokens.purpose, purpose), isNull(schema.authTokens.usedAt)));
+  const raw = newToken();
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60_000);
+  await db.insert(schema.authTokens).values({ id: sha256(raw), userId, purpose, expiresAt });
+  return raw;
+}
+
+/** Atomically consumes a single-use, unexpired token; returns userId or null. */
+export async function consumeAuthToken(raw: string, purpose: "verify_email" | "reset_password"): Promise<string | null> {
+  if (!raw) return null;
+  const now = new Date();
+  const db = await getDb();
+  const [row] = await db
+    .update(schema.authTokens)
+    .set({ usedAt: now })
+    .where(
+      and(
+        eq(schema.authTokens.id, sha256(raw)),
+        eq(schema.authTokens.purpose, purpose),
+        isNull(schema.authTokens.usedAt),
+        gt(schema.authTokens.expiresAt, now),
+      ),
+    )
+    .returning({ userId: schema.authTokens.userId });
+  return row?.userId ?? null;
+}
+
+/** Creates or updates the user from a verified Google profile and starts a rotated session. */
 export async function signInUser(profile: { sub?: string; email: string; name: string; picture?: string | null }) {
   const db = await getDb();
   const email = profile.email.toLowerCase();
-  const values = { email, name: profile.name || email.split("@")[0], avatarUrl: profile.picture ?? null, googleSub: profile.sub ?? null };
+  const now = new Date();
+  const values = {
+    email,
+    name: profile.name || email.split("@")[0],
+    avatarUrl: profile.picture ?? null,
+    googleSub: profile.sub ?? null,
+    emailVerified: true,
+    emailVerifiedAt: now,
+  };
   const [user] = await db
     .insert(schema.users)
     .values(values)
-    .onConflictDoUpdate({ target: schema.users.email, set: { name: values.name, avatarUrl: values.avatarUrl, ...(values.googleSub ? { googleSub: values.googleSub } : {}) } })
+    .onConflictDoUpdate({
+      target: schema.users.email,
+      set: {
+        name: values.name,
+        avatarUrl: values.avatarUrl,
+        emailVerified: true,
+        emailVerifiedAt: now,
+        ...(values.googleSub ? { googleSub: values.googleSub } : {}),
+      },
+    })
     .returning({ id: schema.users.id, banned: schema.users.banned });
   if (user.banned) throw new Error("This account is suspended.");
-  const token = newToken();
-  const expiresAt = new Date(Date.now() + DAYS * 864e5);
-  await db.insert(schema.userSessions).values({ id: sha256(token), userId: user.id, expiresAt });
-  (await cookies()).set(USER_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires: expiresAt });
+  await createUserSession(user.id);
   return user.id;
 }
 
