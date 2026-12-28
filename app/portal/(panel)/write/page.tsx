@@ -14,7 +14,7 @@ export default async function Write({ searchParams }: { searchParams: Promise<{ 
   const a = !edit ? undefined : admin ? await publishedPost(edit) : (await myTeamSubmissions(me.id)).posts.find((p) => p.id === edit && (p.status === "pending" || p.status === "rejected"));
   return (
     <>
-      <Head title={a ? (admin ? "Edit post" : "Change your post") : "Write a post"}>{admin && a ? `By ${a.authorName}. ${a.status === "hidden" ? "It's hidden, so nobody sees your changes until you show it again." : "Your changes go live straight away."}` : admin ? `It goes live straight away under your name, ${me.name}, marked as from the team.` : "An admin reads it, then it goes live under your name. We email you what they decide."}</Head>
+      <Head title={a ? (admin ? "Edit post" : "Change your post") : "Write a post"}>{admin && a ? `By ${a.authorName}. ${a.status === "hidden" ? "It's hidden, so nobody sees your changes until you show it again." : "Your changes go live straight away."}` : admin ? `It goes live straight away under your name, ${me.name}, marked as from the team.` : "An admin reads it, then it goes live under your name. You'll see what they decide on your Overview."}</Head>
       {error === "short" && <p className="adm-alert">The title needs at least 6 characters, and the post at least 300.</p>}
       {error === "slow" && <p className="adm-alert">That&apos;s a lot of submissions. Try again in an hour.</p>}
       {!admin && a?.reviewNote && <p className="adm-alert">The admin said: {a.reviewNote}</p>}

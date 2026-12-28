@@ -69,7 +69,7 @@ async function MemberOverview({ me, sent }: { me: Me; sent: boolean }) {
         [posts.length, "post to fix and send again", "posts to fix and send again", posts.length === 1 ? `/portal/write?edit=${posts[0].id}` : "#sent"],
         [events.length, "event to fix and send again", "events to fix and send again", events.length === 1 ? `/portal/events?edit=${encodeURIComponent(events[0].id)}` : "#sent"],
       ]} />
-      {sent && <p className="adm-ok">Sent to the admins. We&apos;ll email you what they decide.</p>}
+      {sent && <p className="adm-ok">Sent to the admins. You&apos;ll see here what they decide.</p>}
       <div className="adm-two">
         <MyTasks tasks={tasks} me={me.id} />
         <section id="sent">

@@ -170,7 +170,6 @@
 .adm-fold > summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .adm-fold.is-person summary > span { overflow-wrap: anywhere; } .is-person summary b { display: block; }
 .adm-manage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.adm-manage label { flex: 1 0 100%; max-width: 640px; }
 .adm-form + .adm-manage { padding-top: 20px; border-top: 1px solid var(--line); }
 .adm-fold.is-new > summary { display: flex; justify-content: space-between; font-size: 19px; font-weight: 600; color: var(--a1); }
 .adm-fold img, .adm-fold i { display: block; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--slab); }

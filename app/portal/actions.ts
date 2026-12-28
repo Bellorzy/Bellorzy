@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -19,7 +19,7 @@ import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type App
 import { getDb, schema } from "@/lib/db";
 import { sendNotice, sendPortalCode } from "@/lib/email";
 import { clientIp } from "@/lib/http";
-import { tellAdmins, tellOwner, type Owner } from "@/lib/notify";
+import { tellAdmins, tellAssignee } from "@/lib/notify";
 import { createPortalCode, findTeamMember, finishPortalLogin, usePortalCode } from "@/lib/portal-login";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
@@ -207,7 +207,7 @@ export async function createTask(fd: FormData) {
   const [who] = await db.select({ name: schema.adminUsers.name }).from(schema.adminUsers).where(eq(schema.adminUsers.id, assigneeId)).limit(1);
   await logActivity("task.created", `${me.name} assigned "${title}" to ${who?.name ?? "someone"}`, { actorId: me.id, refId: t.id });
   const due = str(fd, "dueOn");
-  tellOwner({ teamId: assigneeId }, me.id, {
+  tellAssignee(assigneeId, me.id, {
     subject: `New task: ${title}`, heading: title,
     body: `${me.name} gave you this task.${due ? ` It's due on ${new Date(`${due}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "UTC" })}.` : ""}${str(fd, "description") ? ` ${str(fd, "description").slice(0, 600)}` : ""}`,
     button: "See your tasks", path: "/portal/tasks",
@@ -241,29 +241,19 @@ export async function reviewSubmission(fd: FormData) {
   if (!approve && !note) redirect("/portal/review?error=note");
   const id = str(fd, "id");
   const db = await getDb();
-  let done: (Owner & { title: string; path: string }) | undefined;
+  let done: { title: string } | undefined;
   // Only things still waiting can be decided, so two admins can't overrule each other by accident.
   if (kind === "event") {
-    const [e] = await db.update(schema.events).set({ review: approve ? "approved" : "rejected", reviewNote: note, published: approve })
-      .where(and(eq(schema.events.id, id), eq(schema.events.review, "pending"))).returning({ id: schema.events.id, title: schema.events.title, teamId: schema.events.submittedById });
-    done = e && { ...e, path: `/events/${e.id}` };
+    [done] = await db.update(schema.events).set({ review: approve ? "approved" : "rejected", reviewNote: note, published: approve })
+      .where(and(eq(schema.events.id, id), eq(schema.events.review, "pending"))).returning({ title: schema.events.title });
   } else if (kind === "article") {
-    const [a] = await db.update(schema.articles).set({ status: approve ? "published" : "rejected", reviewNote: note, publishedAt: approve ? new Date() : null })
-      .where(and(eq(schema.articles.id, id), eq(schema.articles.status, "pending"))).returning({ slug: schema.articles.slug, title: schema.articles.title, teamId: schema.articles.teamAuthorId, userId: schema.articles.authorId });
-    done = a && { ...a, path: `/articles/${a.slug}` };
+    [done] = await db.update(schema.articles).set({ status: approve ? "published" : "rejected", reviewNote: note, publishedAt: approve ? new Date() : null })
+      .where(and(eq(schema.articles.id, id), eq(schema.articles.status, "pending"))).returning({ title: schema.articles.title });
   } else {
-    const [p] = await db.update(schema.projects).set({ status: approve ? "approved" : "rejected", reviewNote: note, publishedAt: approve ? new Date() : null })
-      .where(and(eq(schema.projects.id, id), eq(schema.projects.status, "pending"))).returning({ slug: schema.projects.slug, title: schema.projects.title, userId: schema.projects.authorId });
-    done = p && { ...p, path: `/projects/${p.slug}` };
+    [done] = await db.update(schema.projects).set({ status: approve ? "approved" : "rejected", reviewNote: note, publishedAt: approve ? new Date() : null })
+      .where(and(eq(schema.projects.id, id), eq(schema.projects.status, "pending"))).returning({ title: schema.projects.title });
   }
-  if (done) {
-    const { title, path } = done;
-    const word = kind === "article" ? "post" : kind;
-    await logActivity("review.decision", `${me.name} ${approve ? "approved" : "sent back"} the ${word} "${title}"`, { actorId: me.id });
-    tellOwner(done, me.id, approve
-      ? { subject: `It's live: ${title}`, heading: title, body: `${me.name} approved your ${word}. It's on the site now.${note ? ` They said: ${note}` : ""}`, button: "See it", path }
-      : { subject: `Please change something: ${title}`, heading: title, body: `${me.name} sent your ${word} back with this note: ${note}` });
-  }
+  if (done) await logActivity("review.decision", `${me.name} ${approve ? "approved" : "sent back"} the ${kind === "article" ? "post" : kind} "${done.title}"`, { actorId: me.id });
   revalidatePath("/", "layout");
 }
 
@@ -315,10 +305,6 @@ const PUBLISHED = {
   project: { table: schema.projects, live: "approved", word: "project" },
 } as const;
 
-/** Visitors' things have an account, and the team's posts have a team member. */
-const ownerOf = (t: typeof schema.articles | typeof schema.projects) => ({ userId: t.authorId, teamId: "teamAuthorId" in t ? t.teamAuthorId : sql<string | null>`null` });
-const because = (fd: FormData) => { const note = str(fd, "note").slice(0, 600); return note ? ` They said: ${note}` : ""; };
-
 /** Takes a published post or project off the site, or puts it back. */
 export async function setShown(fd: FormData) {
   const me = await requireAdmin();
@@ -326,8 +312,7 @@ export async function setShown(fd: FormData) {
   const show = str(fd, "show") === "1";
   const db = await getDb();
   const [row] = await db.update(table).set({ status: show ? live : "hidden" })
-    .where(and(eq(table.id, str(fd, "id")), eq(table.status, show ? "hidden" : live))).returning({ title: table.title, ...ownerOf(table) });
-  if (row && !show) tellOwner(row, me.id, { subject: `Taken off the site: ${row.title}`, heading: row.title, body: `${me.name} took your ${word} off the site.${because(fd)}` });
+    .where(and(eq(table.id, str(fd, "id")), eq(table.status, show ? "hidden" : live))).returning({ title: table.title });
   if (row) await logActivity("content.updated", `${me.name} ${show ? "put back" : "hid"} the ${word} "${row.title}"`, { actorId: me.id });
   revalidatePath("/", "layout");
   redirect(`/portal/published?done=${show ? "shown" : "hidden"}`);
@@ -337,8 +322,7 @@ export async function deletePublished(fd: FormData) {
   const me = await requireAdmin();
   const { table, live, word } = PUBLISHED[oneOf(["article", "project"] as const, str(fd, "kind"), "article")];
   const db = await getDb();
-  const [row] = await db.delete(table).where(and(eq(table.id, str(fd, "id")), inArray(table.status, [live, "hidden"]))).returning({ title: table.title, ...ownerOf(table) });
-  if (row) tellOwner(row, me.id, { subject: `Deleted: ${row.title}`, heading: row.title, body: `${me.name} deleted your ${word} from the site.${because(fd)}` });
+  const [row] = await db.delete(table).where(and(eq(table.id, str(fd, "id")), inArray(table.status, [live, "hidden"]))).returning({ title: table.title });
   if (row) await logActivity("content.updated", `${me.name} deleted the ${word} "${row.title}"`, { actorId: me.id });
   revalidatePath("/", "layout");
   redirect("/portal/published?done=deleted");
@@ -378,11 +362,7 @@ export async function saveEvent(fd: FormData) {
   if (values.title.length < 2) redirect("/portal/events?error=title");
   const id = str(fd, "id");
   const db = await getDb();
-  if (id) {
-    const [before] = await db.select({ published: schema.events.published }).from(schema.events).where(eq(schema.events.id, id)).limit(1);
-    const [e] = await db.update(schema.events).set(values).where(eq(schema.events.id, id)).returning({ teamId: schema.events.submittedById });
-    if (e && before?.published && !values.published) tellOwner(e, me.id, { subject: `Taken off the site: ${values.title}`, heading: values.title, body: `${me.name} took your event off the site.` });
-  }
+  if (id) await db.update(schema.events).set(values).where(eq(schema.events.id, id));
   else await db.insert(schema.events).values({ id: await freeEventId(values.title), ...values });
   await logActivity("content.updated", `${me.name} saved the event "${values.title}"`, { actorId: me.id });
   revalidatePath("/", "layout");

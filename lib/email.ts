@@ -85,7 +85,7 @@ export function portalEmailReady(): boolean {
 /**
  * The 6-digit Team Portal sign-in code.
  * Uses Gmail when GMAIL_USER and GMAIL_APP_PASSWORD are set (until a domain is verified in Resend), otherwise Resend.
- * Gmail only writes to the team, and to visitors about things they made while logged in. Nothing a stranger types into a form can make it write to someone.
+ * Gmail only ever writes to people on the team list.
  */
 export async function sendPortalCode(to: string, name: string, code: string): Promise<boolean> {
   const { subject, html, text } = codeEmail(name, code);
