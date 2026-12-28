@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { requireUser } from "@/lib/auth";
 import { dashboardCounts } from "@/lib/data";
 import { logout } from "../actions";
+import { THEME_COOKIE } from "./theme";
 import { Side, type NavItem } from "../Side";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const me = await requireUser();
   const c = await dashboardCounts(me.id).catch(() => null);
+  const picked = (await cookies()).get(THEME_COOKIE)?.value;
+  const theme = picked === "dark" || picked === "light" ? picked : "auto"; // auto follows the device
   const admin = me.role === "admin";
   // Members get their own work. Everything about other people, orders and the site is for admins.
   const groups: NavItem[][] = admin ? [
@@ -22,7 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     [["/portal/account", "Your account"]],
   ];
   return (
-    <div className="adm-shell">
+    <div className="adm-shell" data-theme={theme}>
       <Side groups={groups}>
         <div className="adm-me">
           <p><b>{me.name}</b>{me.designation ?? (admin ? "Admin" : "Member")}</p>
