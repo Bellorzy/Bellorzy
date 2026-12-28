@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { encode } from "uqr";
 import { requireUser } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { buildOtpAuthUri } from "@/lib/totp";
@@ -12,6 +13,17 @@ const ERRORS: Record<string, string> = {
   current: "Your current password is wrong.",
   totp: "That 6-digit authenticator code didn't match. Try again.",
 };
+
+/** Drawn here on the server, so the key never goes to an outside QR service. */
+function Qr({ text }: { text: string }) {
+  const { data, size } = encode(text, { border: 4 });
+  const d = data.flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+  return (
+    <svg className="adm-qr" viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" role="img" aria-label="QR code for your authenticator app">
+      <path fill="#fff" d={`M0 0h${size}v${size}H0z`} /><path fill="#0a1230" d={d} />
+    </svg>
+  );
+}
 
 export default async function Account({
   searchParams,
@@ -55,12 +67,12 @@ export default async function Account({
 
       <section className="adm-section adm-setting">
         <div>
-          <h2>Second check</h2>
-          <p>{row?.totpEnabled ? "On. After the emailed code, we also ask for one from your authenticator app." : "Add a code from an authenticator app, so someone who gets into your email still can't get in here."}</p>
+          <h2>Authenticator app</h2>
+          <p>{row?.totpEnabled ? "On. After the emailed code, we also ask for one from your authenticator app." : "Off. Turn it on to also ask for a code from an app on your phone, so someone who gets into your email still can't get in here."}</p>
         </div>
         <div className="adm-form">
-          {ok2fa === "1" && <p className="adm-ok">The second check is on.</p>}
-          {ok2fa === "off" && <p className="adm-ok">The second check is off.</p>}
+          {ok2fa === "1" && <p className="adm-ok">Your authenticator is on. We&apos;ll ask for its code each time you sign in.</p>}
+          {ok2fa === "off" && <p className="adm-ok">Your authenticator is off. You can delete Bellorzy Portal from the app.</p>}
           {error === "totp" && <p className="adm-alert">{ERRORS.totp}</p>}
           {row?.totpEnabled ? (
             <form action={disableTotp} className="adm-form">
@@ -71,9 +83,11 @@ export default async function Account({
             </form>
           ) : pendingSecret && otpUri ? (
             <form action={enableTotp} className="adm-form">
-              <p>1. In Google Authenticator or a similar app, add an account and enter this key. On your phone, you can <a className="adm-link" href={otpUri}>open the app directly</a>.</p>
+              <p>1. Open Google Authenticator, or a similar app, and scan this.</p>
+              <Qr text={otpUri} />
+              <p className="adm-mute">On your phone now? <a className="adm-link" href={otpUri}>Open it in the app</a>. If you can&apos;t scan it, type in this key:</p>
               <code className="adm-key">{pendingSecret.replace(/(.{4})(?=.)/g, "$1 ")}</code>
-              <label>2. Enter the 6-digit code it shows<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required /></label>
+              <label>2. Type the 6-digit code it shows<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required /></label>
               <div><Save busy="Checking…">Turn it on</Save></div>
             </form>
           ) : (
