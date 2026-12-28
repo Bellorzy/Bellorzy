@@ -1,4 +1,4 @@
-/** The email that carries the 6-digit Team Portal code. */
+/** The Team Portal's emails: the 6-digit sign-in code, and notices that something is waiting or decided. */
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -29,6 +29,27 @@ export function codeEmail(name: string, code: string) {
 </td></tr>
 <tr><td align="center" style="padding:26px 20px 0;font:400 14px/1.6 ${FONT};color:${SOFT}">
 Nobody from Bellorzy will ever ask you for this code.<br>Didn&rsquo;t ask for it? Ignore this email. Nobody can sign in without the code.
+</td></tr></table>
+</td></tr></table>
+</body></html>`,
+  };
+}
+
+/** A short notice with one button. */
+export function noticeEmail(n: { subject: string; heading: string; body: string; button: string; url: string }) {
+  return {
+    subject: n.subject,
+    text: `${n.heading}\n\n${n.body}\n\n${n.button}: ${n.url}`,
+    html: `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(n.subject)}</title></head>
+<body style="margin:0;padding:0;background:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff"><tr><td align="center" style="padding:24px 12px 40px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">
+<tr><td bgcolor="#ff7a47" align="center" style="background:#ff7a47;border-radius:24px 24px 0 0;font:700 26px/1.4 ${FONT};color:${INK}"><img src="cid:${OWL.cid}" width="520" alt="Bellorzy" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:24px 24px 0 0"></td></tr>
+<tr><td align="center" bgcolor="#fff1ea" style="background:#fff1ea;border-radius:0 0 24px 24px;padding:34px 24px 38px">
+<p style="margin:0;font:700 25px/1.3 ${FONT};letter-spacing:-0.4px;color:${INK}">${esc(n.heading)}</p>
+<p style="margin:14px 0 26px;font:400 17px/1.55 ${FONT};color:${SOFT}">${esc(n.body)}</p>
+<a href="${esc(n.url)}" style="display:inline-block;padding:14px 26px;border-radius:10px;background:${INK};color:#ffffff;font:600 17px/1.4 ${FONT};text-decoration:none">${esc(n.button)}</a>
 </td></tr></table>
 </td></tr></table>
 </body></html>`,

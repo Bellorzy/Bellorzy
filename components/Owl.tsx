@@ -14,9 +14,9 @@ const REACH_Y = 13;
 
 /**
  * The owl. Its pupils follow the mouse, a finger, or whatever has keyboard focus.
- * Other code can point them somewhere with `owlLook(x, y)`. `lamps` adds round eyes, for when the rest of it is dark.
+ * Other code can point them somewhere with `owlLook(x, y)`. `lamps` adds round eyes, for when the rest of it is dark. `asleep` closes them.
  */
-export default function Owl({ className, lamps }: { className?: string; lamps?: boolean }) {
+export default function Owl({ className, lamps, asleep }: { className?: string; lamps?: boolean; asleep?: boolean }) {
   const svg = useRef<SVGSVGElement>(null);
   const pupils = useRef<(SVGGElement | null)[]>([]);
 
@@ -77,7 +77,9 @@ export default function Owl({ className, lamps }: { className?: string; lamps?: 
       <path className="owl-base" fillRule="evenodd" d={owl.base} />
       <path className="owl-body" fillRule="evenodd" d={owl.body} />
       <path className="owl-wing" fillRule="evenodd" d={owl.wing} />
-      {EYES.map((eye, i) => (
+      {asleep && EYES.map((eye) => <path key={eye.d} className="owl-white" d={eye.d} />)}
+      {asleep && EYES.map((eye) => <path key={eye.x} className="owl-shut" d={`M${eye.x - 32} ${eye.y + 2}q32 30 64 0`} />)}
+      {!asleep && EYES.map((eye, i) => (
         <g key={eye.x} className={i ? "owl-socket is-right" : "owl-socket is-left"}>
           {lamps && <circle className="owl-lamp" cx={eye.x + 2} cy={eye.y + 2} r="42" />}
           {/* The white artwork has holes where the pupils sit. Fill them so the pupils can move. */}

@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, ne } from "drizzle-orm";
 import { getDb, schema } from "./db";
 
 export type ActivityType =
@@ -7,7 +7,7 @@ export type ActivityType =
   | "auth.login" | "auth.password" | "auth.2fa"
   | "member.invited" | "member.joined" | "member.deactivated"
   | "event.request" | "ambassador.new" | "ambassador.status"
-  | "project.submitted" | "article.submitted" | "review.decision"
+  | "project.submitted" | "article.submitted" | "event.submitted" | "review.decision"
   | "order.paid" | "order.status" | "task.created" | "task.status" | "content.updated";
 
 /** Records an event. Never throws: logging must not break the action that triggered it. */
@@ -20,12 +20,17 @@ export async function logActivity(type: ActivityType, summary: string, opts: { a
   }
 }
 
+/**
+ * What the team has done lately. Sign-ins are left out: they drown everything else.
+ * For admins only: entries name visitors, applicants and buyers.
+ */
 export async function recentActivity(limit = 60) {
   const db = await getDb();
   return db
     .select({ id: schema.activity.id, type: schema.activity.type, summary: schema.activity.summary, createdAt: schema.activity.createdAt, actor: schema.adminUsers.name })
     .from(schema.activity)
     .leftJoin(schema.adminUsers, eq(schema.activity.actorId, schema.adminUsers.id))
+    .where(ne(schema.activity.type, "auth.login"))
     .orderBy(desc(schema.activity.createdAt))
     .limit(limit);
 }

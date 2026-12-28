@@ -30,7 +30,7 @@ export default async function EventsPage() {
               <h2>{e.title}</h2>
             </div>
             <div>
-              <p className="lead">{e.description}</p>
+              <p className="lead">{e.description || e.summary}</p>
               <dl><div><dt>When</dt><dd>{e.dateLabel}</dd></div><div><dt>Where</dt><dd>{e.location}</dd></div></dl>
               <Link href={`/events/${e.id}`} className="x-btn">See details</Link>
             </div>

@@ -21,7 +21,7 @@ export default async function EventPage({ params }: Props) {
   const [e, all] = await Promise.all([getEvent(id), getEvents()]);
   if (!e) notFound();
   return (
-    <Page title={e.title} lead={e.description} action={e.link && <a href={e.link} className="x-btn" target="_blank" rel="noreferrer">{e.status === "upcoming" ? "Register" : "Open the event page"}</a>}>
+    <Page title={e.title} lead={e.description || e.summary} action={e.link && <a href={e.link} className="x-btn" target="_blank" rel="noreferrer">{e.status === "upcoming" ? "Register" : "Open the event page"}</a>}>
       <section className="light">
         <div className="wrap">
           <dl className="x-facts">

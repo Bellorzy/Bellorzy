@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { codeEmail, OWL } from "@/lib/code-email";
+import { codeEmail, noticeEmail, OWL } from "@/lib/code-email";
 import { site as brand } from "@/lib/site";
 /**
  * Notification emails via Resend (https://resend.com) — plain HTTPS, no SDK.
@@ -81,17 +81,27 @@ export function portalEmailReady(): boolean {
 /**
  * The 6-digit Team Portal sign-in code.
  * Uses Gmail when GMAIL_USER and GMAIL_APP_PASSWORD are set (until a domain is verified in Resend), otherwise Resend.
- * Only this email goes through Gmail: it is sent only to people on the team list, so strangers can't use up the account.
+ * Only the codes and the team notices below go through Gmail. They go only to people on the team list, so strangers can't use up the account.
  */
 export async function sendPortalCode(to: string, name: string, code: string): Promise<boolean> {
   const { subject, html, text } = codeEmail(name, code);
-  const sent = await deliverPortalCode(to, subject, html, text);
+  const sent = await deliverToTeam([to], subject, html, text);
   // Codes are secrets: print them only on a developer's own machine.
   if (!sent && process.env.NODE_ENV !== "production") console.info(`\n[portal] Sign-in code for ${to}: ${code}\n`);
   return sent;
 }
 
-async function deliverPortalCode(to: string, subject: string, html: string, text: string): Promise<boolean> {
+/** Tells team members that something is waiting for them, or was decided. One email to everyone listed. */
+export async function notifyMembers(to: string[], notice: { subject: string; heading: string; body: string; button: string; path: string }): Promise<boolean> {
+  if (to.length === 0) return false;
+  const { path, ...rest } = notice;
+  const { subject, html, text } = noticeEmail({ ...rest, url: `${process.env.SITE_URL || "http://localhost:3000"}${path}` });
+  const sent = await deliverToTeam(to, subject, html, text);
+  if (!sent) console.warn(`[email] Not sent: "${subject}"`);
+  return sent;
+}
+
+async function deliverToTeam(to: string[], subject: string, html: string, text: string): Promise<boolean> {
   const user = process.env.GMAIL_USER?.trim();
   const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, ""); // Google shows it in groups of four
   const key = process.env.RESEND_API_KEY;
@@ -104,19 +114,19 @@ async function deliverPortalCode(to: string, subject: string, html: string, text
       return true;
     }
     if (!key) {
-      console.warn("[email] No email settings, so the portal sign-in code was not sent");
+      console.warn("[email] No email settings, so nothing was sent");
       return false;
     }
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM || "Bellorzy <onboarding@resend.dev>", to: [to], subject, html, text, attachments: [{ filename: OWL.filename, content: OWL.base64, content_type: OWL.contentType, content_id: OWL.cid }] }),
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || "Bellorzy <onboarding@resend.dev>", to, subject, html, text, attachments: [{ filename: OWL.filename, content: OWL.base64, content_type: OWL.contentType, content_id: OWL.cid }] }),
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) console.warn("[email] Resend said", res.status, await res.text());
     return res.ok;
   } catch (err) {
-    console.warn("[email] The portal code was not sent:", (err as Error).message);
+    console.warn("[email] Not sent:", (err as Error).message);
     return false;
   }
 }

@@ -1,56 +1,72 @@
-import { requireUser } from "@/lib/auth";
+import { Markdown } from "@/components/site/Markdown";
+import { requireAdmin } from "@/lib/auth";
 import { reviewQueue } from "@/lib/data";
 import { reviewSubmission } from "../../actions";
-import { full, when } from "../when";
+import { Empty, Entry, Head, Tags } from "../ui";
 
-export const metadata = { title: "Review queue" };
+export const metadata = { title: "Review" };
 
 function Decide({ kind, id }: { kind: string; id: string }) {
   return (
-    <form action={reviewSubmission} className="adm-form" style={{ borderTop: "1px solid var(--line)", paddingTop: 12 }}>
+    <form action={reviewSubmission} className="adm-decide">
       <input type="hidden" name="kind" value={kind} /><input type="hidden" name="id" value={id} />
-      <label>Note to the author <span style={{ textTransform: "none", letterSpacing: 0 }}>(required to send back, shown on their account)</span><input name="note" placeholder="e.g. Add a screenshot and a link to the repo" /></label>
-      <div style={{ display: "flex", gap: 8 }}>
-        <button className="adm-btn red adm-btn-sm" name="decision" value="approve">Approve &amp; publish</button>
-        <button className="adm-btn ghost adm-btn-sm" name="decision" value="reject">Send back</button>
-      </div>
+      <label>Note to the author. Needed if you send it back.<input name="note" maxLength={600} placeholder="Say what to change" /></label>
+      <div><button className="adm-btn" name="decision" value="approve">Approve and publish</button><button className="adm-btn is-ghost" name="decision" value="reject">Send back</button></div>
     </form>
   );
 }
 
 export default async function Review({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  await requireUser();
+  await requireAdmin();
   const { error } = await searchParams;
-  const { articles, projects } = await reviewQueue();
+  const { articles, projects, events } = await reviewQueue();
   return (
     <>
-      <header className="adm-head"><div><h1>Review queue</h1><p className="adm-mute">Articles and projects submitted from the site. Nothing goes live until someone here approves it.</p></div></header>
+      <Head title="Review">What members and visitors sent in. Nothing goes live until an admin approves it.</Head>
       {error === "note" && <p className="adm-alert">Add a note so the author knows what to change.</p>}
-      <h2 style={{ font: "700 20px var(--f-d)", margin: "8px 0 12px" }}>Articles · {articles.length}</h2>
-      <div className="adm-list" style={{ marginBottom: 32 }}>
-        {articles.length === 0 && <p className="adm-panel adm-mute">No articles waiting.</p>}
-        {articles.map((a) => (
-          <article className="adm-item" key={a.id}>
-            <div className="adm-item-top"><div><h3>{a.title}</h3><span className="adm-mute">by {a.authorName} · {a.readMinutes} min · <time title={full(a.createdAt)}>{when(a.createdAt)}</time></span></div>{a.tags.length > 0 && <p className="adm-chips">{a.tags.map((t) => <span key={t}>{t}</span>)}</p>}</div>
-            {a.subtitle && <p><i>{a.subtitle}</i></p>}
-            <details><summary>Read the article</summary><div className="adm-msg" style={{ marginTop: 10 }}>{a.body}</div></details>
-            <Decide kind="article" id={a.id} />
-          </article>
-        ))}
-      </div>
-      <h2 style={{ font: "700 20px var(--f-d)", margin: "8px 0 12px" }}>Projects · {projects.length}</h2>
-      <div className="adm-list">
-        {projects.length === 0 && <p className="adm-panel adm-mute">No projects waiting.</p>}
-        {projects.map((p) => (
-          <article className="adm-item" key={p.id}>
-            <div className="adm-item-top"><div><h3>{p.title}</h3><span className="adm-mute">by {p.authorName} · {when(p.createdAt)}</span></div>{p.tags.length > 0 && <p className="adm-chips">{p.tags.map((t) => <span key={t}>{t}</span>)}</p>}</div>
-            <p>{p.tagline}</p>
-            <p className="adm-small">{p.repoUrl && <a className="adm-link" href={p.repoUrl} target="_blank" rel="noreferrer nofollow">{p.repoUrl}</a>} {p.url && <a className="adm-link" href={p.url} target="_blank" rel="noreferrer nofollow">{p.url}</a>}</p>
-            <div className="adm-msg">{p.description}</div>
-            <Decide kind="project" id={p.id} />
-          </article>
-        ))}
-      </div>
+      {articles.length + projects.length + events.length === 0 && <Empty title="Nothing to review">When a member or a visitor sends something in, it waits here.</Empty>}
+      {events.length > 0 && (
+        <section className="adm-section" id="events">
+          <h2>Events</h2>
+          {events.map((e) => (
+            <Entry key={e.id} title={e.title} who={<><p>By {e.by}</p><p>{e.dateLabel}</p>{e.location && <p>{e.location}</p>}{e.format && <p>{e.format}</p>}</>} at={e.createdAt} verb="Sent">
+              {e.summary && <p className="adm-lead">{e.summary}</p>}
+              {e.description && <p className="adm-said">{e.description}</p>}
+              {e.facts.length > 0 && <Tags of={e.facts.map((f) => f.filter(Boolean).join(" "))} />}
+              <p className="adm-mute">{e.kind === "own" ? "Hosted by us" : "Hosted by a partner"}, {e.status === "past" ? "already happened" : "coming up"}</p>
+              {e.link && <p><a className="adm-link" href={e.link} target="_blank" rel="noreferrer nofollow">{e.link}</a></p>}
+              <Decide kind="event" id={e.id} />
+            </Entry>
+          ))}
+        </section>
+      )}
+      {articles.length > 0 && (
+        <section className="adm-section" id="articles">
+          <h2>Posts and articles</h2>
+          {articles.map((a) => (
+            <Entry key={a.id} title={a.title} who={<><p>By {a.authorName}, {a.readMinutes} min read</p><p>{a.byTeam ? "From the team" : "From a visitor"}</p></>} at={a.createdAt} verb="Sent">
+              {a.subtitle && <p className="adm-lead">{a.subtitle}</p>}
+              <Tags of={a.tags} />
+              <details className="adm-read"><summary>Read the article</summary><div className="adm-prose"><Markdown>{a.body}</Markdown></div></details>
+              <Decide kind="article" id={a.id} />
+            </Entry>
+          ))}
+        </section>
+      )}
+      {projects.length > 0 && (
+        <section className="adm-section" id="projects">
+          <h2>Projects</h2>
+          {projects.map((p) => (
+            <Entry key={p.id} title={p.title} who={<p>By {p.authorName}</p>} at={p.createdAt} verb="Sent">
+              <p className="adm-lead">{p.tagline}</p>
+              <Tags of={p.tags} />
+              <p className="adm-links">{p.repoUrl && <a className="adm-link" href={p.repoUrl} target="_blank" rel="noreferrer nofollow">See the code</a>}{p.url && <a className="adm-link" href={p.url} target="_blank" rel="noreferrer nofollow">Open the project</a>}</p>
+              <div className="adm-prose"><Markdown>{p.description}</Markdown></div>
+              <Decide kind="project" id={p.id} />
+            </Entry>
+          ))}
+        </section>
+      )}
     </>
   );
 }

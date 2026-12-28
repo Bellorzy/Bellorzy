@@ -17,6 +17,10 @@ export const events = pgTable("events", {
   link: text("link"),
   sortOrder: integer("sort_order").notNull().default(0),
   published: boolean("published").notNull().default(true),
+  // Events sent in by members wait for an admin. Everything an admin adds is approved from the start.
+  review: text("review").notNull().default("approved"), // pending | approved | rejected
+  reviewNote: text("review_note"),
+  submittedById: uuid("submitted_by_id").references(() => adminUsers.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -112,6 +116,7 @@ export const articles = pgTable(
     authorName: text("author_name").notNull(),
     authorAvatar: text("author_avatar"),
     byTeam: boolean("by_team").notNull().default(false),
+    teamAuthorId: uuid("team_author_id").references(() => adminUsers.id, { onDelete: "set null" }), // the team member who wrote it
     status: text("status").notNull().default("pending"), // draft | pending | published | rejected
     reviewNote: text("review_note"),
     readMinutes: integer("read_minutes").notNull().default(1),
