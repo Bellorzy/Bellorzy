@@ -5,7 +5,10 @@ import { useState } from "react";
 
 type Mode = "login" | "signup" | "forgot";
 
-export default function AuthForm({ next }: { next: string }) {
+const DO: Record<Mode, string> = { login: "Log in", signup: "Create account", forgot: "Send reset link" };
+const SWITCH: Record<Mode, string> = { login: "Log in", signup: "Create an account", forgot: "Forgot your password?" };
+
+export default function EmailForm({ next }: { next: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
   const [busy, setBusy] = useState(false);
@@ -61,58 +64,17 @@ export default function AuthForm({ next }: { next: string }) {
     }
   }
 
+  const other = (["login", "signup", "forgot"] as const).filter((m) => m !== mode);
   return (
-    <form onSubmit={onSubmit} style={{ display: "grid", gap: 18 }}>
-      <div className="x-pick" role="tablist" aria-label="Authentication mode">
-        <button type="button" role="tab" className="x-chip" aria-pressed={mode === "login"} onClick={() => switchMode("login")}>
-          Log in
-        </button>
-        <button type="button" role="tab" className="x-chip" aria-pressed={mode === "signup"} onClick={() => switchMode("signup")}>
-          Create account
-        </button>
-        <button type="button" role="tab" className="x-chip" aria-pressed={mode === "forgot"} onClick={() => switchMode("forgot")}>
-          Forgot password
-        </button>
-      </div>
-
-      {error && <p className="x-form-msg x-err">{error}</p>}
-      {notice && <p className="x-notice" style={{ marginTop: 0 }}>{notice}</p>}
-
-      {mode === "signup" && (
-        <label className="x-fld">
-          <span>Full name</span>
-          <input name="name" type="text" autoComplete="name" minLength={2} required />
-        </label>
-      )}
-
-      <label className="x-fld">
-        <span>Email</span>
-        <input name="email" type="email" autoComplete="email" required />
-      </label>
-
-      {mode === "login" && (
-        <label className="x-fld">
-          <span>Password</span>
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </label>
-      )}
-
-      {mode === "signup" && <p className="x-hint">We’ll email you a link to choose your password.</p>}
-
-      <button className="x-btn" type="submit" disabled={busy}>
-        {busy
-          ? "Please wait…"
-          : mode === "login"
-            ? "Log in"
-            : mode === "signup"
-              ? "Create account"
-              : "Send reset link"}
-      </button>
+    <form onSubmit={onSubmit} className="gate-fields">
+      {error && <p className="gate-error" role="alert">{error}</p>}
+      {notice && <p className="gate-note" role="status">{notice}</p>}
+      {mode === "signup" && <label>Full name<input name="name" type="text" autoComplete="name" minLength={2} required /></label>}
+      <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+      {mode === "login" && <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>}
+      {mode === "signup" && <p>We&rsquo;ll email you a link to choose your password.</p>}
+      <button className="gate-button" type="submit" disabled={busy}>{busy ? "Please wait…" : DO[mode]}</button>
+      <div className="gate-more">{other.map((m) => <button key={m} type="button" className="gate-link" onClick={() => switchMode(m)}>{SWITCH[m]}</button>)}</div>
     </form>
   );
 }
