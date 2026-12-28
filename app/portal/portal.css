@@ -183,6 +183,7 @@ html:has(> body .adm-shell[data-theme="auto"]) { color-scheme: light dark; }
 .adm-fold > summary b { font-size: 19px; line-height: 1.3; color: var(--fg); overflow-wrap: anywhere; }
 .adm-fold > summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .adm-fold.is-person summary > span { overflow-wrap: anywhere; } .is-person summary b { display: block; }
+.adm-reset { display: grid; gap: 8px; justify-items: start; }
 .adm-manage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .adm-form + .adm-manage { padding-top: 20px; border-top: 1px solid var(--line); }
 .adm-fold.is-new > summary { display: flex; justify-content: space-between; font-size: 19px; font-weight: 600; color: var(--a1); }

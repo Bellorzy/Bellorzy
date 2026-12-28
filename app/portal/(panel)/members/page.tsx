@@ -1,15 +1,15 @@
 import { requireAdmin } from "@/lib/auth";
 import { listMembers } from "@/lib/data";
-import { addMember, deactivateMember, setDesignation } from "../../actions";
+import { addMember, deactivateMember, resetAuthenticator, setDesignation } from "../../actions";
 import { Confirm, Save } from "../controls";
 import { Head } from "../ui";
 import { when } from "../when";
 
 export const metadata = { title: "Members" };
 
-export default async function Members({ searchParams }: { searchParams: Promise<{ added?: string; error?: string }> }) {
+export default async function Members({ searchParams }: { searchParams: Promise<{ added?: string; error?: string; reset?: string }> }) {
   const me = await requireAdmin();
-  const { added, error } = await searchParams;
+  const { added, error, reset } = await searchParams;
   const members = await listMembers();
   const active = members.filter((m) => m.active);
   const groups = [["Admins", active.filter((m) => m.role === "admin")], ["Members", active.filter((m) => m.role !== "admin")]] as const;
@@ -19,6 +19,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
       <Head title="Members">Only people listed here can sign in to the portal, with an emailed code or Google.</Head>
       {added === "sent" && <p className="adm-ok">Added. We emailed them a link to sign in.</p>}
       {added === "nomail" && <p className="adm-ok">Added. No welcome email went out, so send them the link to /portal/login yourself.</p>}
+      {reset && <p className="adm-ok">Authenticator reset. They&apos;re signed out, and we emailed them what to do next.</p>}
       {error === "self" && <p className="adm-alert">You can&apos;t change your own access.</p>}
       {error === "form" && <p className="adm-alert">Enter a name and a valid email.</p>}
       <form action={addMember} className="adm-slab adm-new-member">
@@ -40,6 +41,9 @@ export default async function Members({ searchParams }: { searchParams: Promise<
                   {m.id === me.id ? <input type="hidden" name="role" value={m.role} /> : <label>Can do<select name="role" defaultValue={m.role}><option value="member">Own tasks, posts and events</option><option value="admin">Everything, as an admin</option></select></label>}
                   <Save>Save</Save>
                 </form>
+                {m.totpEnabled && (m.id === me.id
+                  ? <p className="adm-mute">Your authenticator is on. If you lose your phone, another admin can reset it here.</p>
+                  : <div className="adm-reset"><p className="adm-mute">Authenticator on. Lost their phone? Call them first to be sure it&apos;s really them.</p><Confirm action={resetAuthenticator} id={m.id} ask="Reset authenticator" yes={`Reset it for ${m.name.split(" ")[0]}`} /></div>)}
                 {m.id !== me.id && <Confirm action={deactivateMember} id={m.id} ask="Remove access" yes={`Remove ${m.name.split(" ")[0]}`} />}
               </div>
             </details>
