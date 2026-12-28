@@ -40,7 +40,7 @@
 .adm-side nav a { display: flex; justify-content: space-between; align-items: center; padding: 5px 12px; border-radius: 9px; color: #c9d2f0; font-weight: 500; line-height: 1.5; }
 .adm-side nav a:hover { background: #1a2550; color: #fff; }
 .adm-side nav a[aria-current] { background: #fff; color: var(--fg); font-weight: 600; }
-.adm-side nav a b, .adm-menu b { min-width: 22px; padding: 0 7px; border-radius: 11px; background: var(--azure); color: var(--fg); font-size: 13.5px; line-height: 22px; text-align: center; }
+.adm-side nav a b, .adm-menu b { min-width: 22px; padding: 0 7px; border-radius: 11px; background: var(--ember); color: var(--fg); font-size: 13.5px; line-height: 22px; text-align: center; }
 .adm-side :focus-visible { outline-color: #fff; }
 .adm-me { margin-top: auto; padding: 18px 12px 20px; font-size: 14.5px; color: var(--haze); }
 .adm-me p b { display: block; color: #fff; font-size: 16px; }
@@ -62,7 +62,7 @@
 @keyframes adm-load { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* Overview: day when something needs you, night when nothing does. */
-.adm-hero { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 340px; margin-bottom: 56px; padding: clamp(24px, 3vw, 44px); border-radius: 24px; background: var(--ember); color: var(--fg); }
+.adm-hero { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 340px; margin-bottom: 56px; padding: clamp(24px, 3vw, 44px); border-radius: 24px; background: var(--azure); color: var(--fg); }
 .adm-hero.is-quiet { background: var(--fg); color: #fff; }
 .adm-hero > div { position: relative; z-index: 1; width: 62%; }
 .adm-hero h1 { font-size: clamp(46px, 6vw, 88px); font-weight: 700; line-height: .95; letter-spacing: -.045em; }
@@ -76,7 +76,7 @@
 .adm-hero li a:hover span { text-decoration-color: currentColor; }
 .adm-hero :focus-visible { outline-color: currentColor; }
 .adm-hero .adm-owl { position: absolute; right: -4%; top: 34px; width: 40%; }
-.adm-owl .owl-base { fill: #fff; } .adm-owl .owl-body { fill: var(--midnight); } .adm-owl .owl-wing { fill: var(--ember); } .adm-owl .owl-beak { fill: var(--ember); }
+.adm-owl .owl-base { fill: #fff; } .adm-owl .owl-body { fill: var(--midnight); } .adm-owl .owl-wing { fill: var(--azure); } .adm-owl .owl-beak { fill: var(--ember); }
 .adm-owl .owl-white { fill: #fff; stroke: #fff; stroke-width: 3; } .adm-owl .owl-eye { fill: var(--midnight); }
 .adm-owl .owl-shut { fill: none; stroke: var(--midnight); stroke-width: 10; stroke-linecap: round; }
 .is-quiet .adm-owl :is(.owl-base, .owl-white) { fill: var(--haze); stroke: var(--haze); } .is-quiet .adm-owl .owl-body { fill: #1d2a5c; } .is-quiet .adm-owl .owl-wing { fill: #33458c; }
@@ -127,7 +127,7 @@
 .adm-status button { padding: 6px 13px; border-radius: 8px; color: var(--mute); font: 500 15px/1.4 var(--f-d); cursor: pointer; }
 .adm-status button:hover { color: var(--fg); background: #dbe3fb; }
 .adm-status button[aria-pressed="true"] { background: var(--fg); color: #fff; opacity: 1; }
-.adm-status button[aria-pressed="true"]:is([data-s="new"], [data-s="applied"], [data-s="paid"]) { background: var(--azure); color: var(--fg); }
+.adm-status button[aria-pressed="true"]:is([data-s="new"], [data-s="applied"], [data-s="paid"]) { background: var(--ember); color: var(--fg); }
 .adm-status button[aria-pressed="true"]:is([data-s="accepted"], [data-s="ambassador"], [data-s="confirmed"], [data-s="done"], [data-s="delivered"]) { background: #0b6b4f; }
 .adm-decide { display: grid; gap: 14px; width: 100%; max-width: 640px; }
 .adm-decide > div { display: flex; flex-wrap: wrap; gap: 10px; }
