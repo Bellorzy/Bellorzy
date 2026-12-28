@@ -32,7 +32,10 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
 const EMAIL_COOKIE = "bz_portal_email";
 
-/** Step 1 of signing in by email. Says the same thing whether or not the address is on the team list. */
+/**
+ * Step 1 of signing in by email. An address that is not on the team list gets a clear error.
+ * That lets a stranger check whether an address is on the list, so the limits below also slow that down.
+ */
 export async function requestCode(fd: FormData) {
   const email = str(fd, "email").toLowerCase().slice(0, 200);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/portal/login?error=email");
@@ -40,10 +43,11 @@ export async function requestCode(fd: FormData) {
   if ((await checkRateLimit(`portal_code:ip:${ip}`, 20, 15 * 60_000)) || (await checkRateLimit(`portal_code:email:${email}`, 5, 15 * 60_000))) {
     redirect("/portal/login?error=slow");
   }
-  // Runs after the response, so response time doesn't reveal who is on the list.
+  const user = await findTeamMember(email);
+  if (!user) redirect("/portal/login?error=unknown");
+  // Sent after the response, so nobody waits for the mail server.
   after(async () => {
-    const user = await findTeamMember(email);
-    if (user) await sendPortalCode(user.email, await createPortalCode(user.id));
+    await sendPortalCode(user.email, await createPortalCode(user.id));
   });
   (await cookies()).set(EMAIL_COOKIE, email, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/portal", maxAge: 600 });
   redirect("/portal/login?step=code");

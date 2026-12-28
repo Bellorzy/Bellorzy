@@ -12,6 +12,7 @@ const ERRORS: Record<string, string> = {
   wrong: "Invalid email or password.",
   code: "That code is wrong or has expired. After five wrong tries, ask for a new one.",
   email: "Enter a valid email address.",
+  unknown: "This email isn't linked to the Bellorzy team. Try again with the email your team has for you.",
   expired: "That code has expired. Get a new one.",
   state: "That sign-in link expired. Try again.",
   google: "Google sign-in didn't work. Try again, or use an email code.",
@@ -56,7 +57,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="adm-card">
           <Logo />
           <h1>Enter your code</h1>
-          <p className="adm-mute">If <b>{email}</b> is on the team list, a 6-digit code is on its way. It expires in 10 minutes.</p>
+          <p className="adm-mute">We&apos;re sending a 6-digit code to <b>{email}</b>. It expires in 10 minutes. Check your spam folder too.</p>
           {local && <p className="adm-ok">Email isn&apos;t connected on this computer. The code is in the terminal running the site.</p>}
           {error && <p className="adm-alert">{ERRORS[error] ?? "Couldn't verify that code."}</p>}
           <form action={verifyCode} className="adm-code">
