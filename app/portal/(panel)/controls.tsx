@@ -23,12 +23,13 @@ export function Save({ children, busy = "Saving…", className = "adm-btn", ...r
 }
 
 /** Asks once more, in place, before doing something that can't be undone with a click. */
-export function Confirm({ action, id, ask, yes }: { action: Action; id: string; ask: string; yes: string }) {
+export function Confirm({ action, id, kind, ask, yes }: { action: Action; id: string; kind?: string; ask: string; yes: string }) {
   const [sure, setSure] = useState(false);
   if (!sure) return <button type="button" className="adm-link adm-danger" onClick={() => setSure(true)}>{ask}</button>;
   return (
     <form action={action} className="adm-confirm">
       <input type="hidden" name="id" value={id} />
+      {kind && <input type="hidden" name="kind" value={kind} />}
       <Save busy="Working…" className="adm-btn adm-btn-sm is-danger">{yes}</Save>
       <button type="button" className="adm-link" onClick={() => setSure(false)}>Keep</button>
     </form>

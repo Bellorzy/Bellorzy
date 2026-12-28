@@ -12,7 +12,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   // Members get their own work. Everything about other people, orders and the site is for admins.
   const groups: NavItem[][] = admin ? [
     [["/portal", "Overview"], ["/portal/tasks", "Tasks", c?.myTasks]],
-    [["/portal/review", "Review", (c?.pendingArticles ?? 0) + (c?.pendingProjects ?? 0) + (c?.pendingEvents ?? 0)], ["/portal/write", "Write a post"], ["/portal/events", "Events", c?.newEventReq]],
+    [["/portal/review", "Review", (c?.pendingArticles ?? 0) + (c?.pendingProjects ?? 0) + (c?.pendingEvents ?? 0)], ["/portal/write", "Write a post"], ["/portal/published", "Posts and projects"], ["/portal/events", "Events", c?.newEventReq]],
     [["/portal/ambassadors", "Ambassadors", c?.newAmb], ["/portal/applications", "Applications", c?.newApps], ["/portal/messages", "Messages", c?.openMsgs]],
     [["/portal/orders", "Orders", c?.paidOrders], ["/portal/merch", "Products"]],
     [["/portal/members", "Members"], ["/portal/site", "Site numbers"], ["/portal/account", "Your account"]],

@@ -27,7 +27,7 @@ export default async function Account() {
         {rows.map((r) => (
           <li key={r.id}>
             <span>{r.status === "published" || r.status === "approved" ? <a className="x-link" href={`${base}/${r.slug}`}>{r.title}</a> : r.title}{r.reviewNote && <><br /><small className="x-muted">Note from the team: {r.reviewNote}</small></>}</span>
-            <span className={`x-status x-${r.status}`}>{r.status === "pending" ? "in review" : r.status}</span>
+            <span className={`x-status x-${r.status}`}>{r.status === "pending" ? "in review" : r.status === "hidden" ? "taken down" : r.status}</span>
           </li>
         ))}
       </ul></div>

@@ -15,6 +15,7 @@
 .adm input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--a1); }
 .adm-btn { justify-self: start; display: inline-block; padding: 12px 20px; border: 1.5px solid var(--fg); border-radius: 10px; background: var(--fg); color: #fff; font: 600 16px/1.4 var(--f-d); white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
 .adm-btn:hover { background: var(--a1); border-color: var(--a1); }
+.adm a.adm-btn { color: #fff; }
 .adm-btn.is-ghost { background: none; color: var(--fg); }
 .adm-btn.is-ghost:hover { background: var(--fg); border-color: var(--fg); color: #fff; }
 .adm-btn.is-danger { background: var(--bad); border-color: var(--bad); }
@@ -168,6 +169,8 @@
 .adm-fold > summary b { font-size: 19px; line-height: 1.3; color: var(--fg); overflow-wrap: anywhere; }
 .adm-fold > summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .adm-fold.is-person summary > span { overflow-wrap: anywhere; } .is-person summary b { display: block; }
+.adm-manage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.adm-form + .adm-manage { padding-top: 20px; border-top: 1px solid var(--line); }
 .adm-fold.is-new > summary { display: flex; justify-content: space-between; font-size: 19px; font-weight: 600; color: var(--a1); }
 .adm-fold img, .adm-fold i { display: block; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--slab); }
 .adm-form { display: grid; gap: 18px; }

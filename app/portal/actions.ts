@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -298,6 +298,14 @@ export async function publishTeamArticle(fd: FormData) {
     title, subtitle: str(fd, "subtitle").slice(0, 200), body, coverUrl: webLink(str(fd, "coverUrl")),
     tags: str(fd, "tags").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 5), readMinutes: readMinutes(body),
   };
+  if (me.role === "admin" && editId) {
+    // The address and the author's name stay the same, so shared links keep working.
+    const [row] = await db.update(schema.articles).set({ ...values, updatedAt: new Date() })
+      .where(and(eq(schema.articles.id, editId), inArray(schema.articles.status, ["published", "hidden"]))).returning({ id: schema.articles.id });
+    if (row) await logActivity("content.updated", `${me.name} edited the post "${title}"`, { actorId: me.id });
+    revalidatePath("/", "layout");
+    redirect(`/portal/published${row ? "?done=saved" : ""}`);
+  }
   if (me.role === "admin") {
     const slug = await uniqueSlug("articles", title);
     await db.insert(schema.articles).values({ ...values, slug, authorName: me.name, byTeam: true, teamAuthorId: me.id, status: "published", publishedAt: new Date() });
@@ -308,7 +316,7 @@ export async function publishTeamArticle(fd: FormData) {
   if (await checkRateLimit(`member_submit:${me.id}`, 20, 60 * 60_000)) redirect(`${here}slow`);
   if (editId) {
     const [row] = await db.update(schema.articles).set({ ...values, status: "pending", reviewNote: null, updatedAt: new Date() })
-      .where(and(eq(schema.articles.id, editId), eq(schema.articles.teamAuthorId, me.id), ne(schema.articles.status, "published"))).returning({ id: schema.articles.id });
+      .where(and(eq(schema.articles.id, editId), eq(schema.articles.teamAuthorId, me.id), inArray(schema.articles.status, ["pending", "rejected"]))).returning({ id: schema.articles.id });
     if (!row) redirect("/portal/write");
   } else {
     await db.insert(schema.articles).values({ ...values, slug: await uniqueSlug("articles", title), authorName: me.name, byTeam: true, teamAuthorId: me.id, status: "pending" });
@@ -317,6 +325,49 @@ export async function publishTeamArticle(fd: FormData) {
   tellAdmins(me, "post", title);
   revalidatePath("/portal", "layout");
   redirect("/portal?sent=1");
+}
+
+const PUBLISHED = {
+  article: { table: schema.articles, live: "published", word: "post" },
+  project: { table: schema.projects, live: "approved", word: "project" },
+} as const;
+
+/** Takes a published post or project off the site, or puts it back. */
+export async function setShown(fd: FormData) {
+  const me = await requireAdmin();
+  const { table, live, word } = PUBLISHED[oneOf(["article", "project"] as const, str(fd, "kind"), "article")];
+  const show = str(fd, "show") === "1";
+  const db = await getDb();
+  const [row] = await db.update(table).set({ status: show ? live : "hidden" })
+    .where(and(eq(table.id, str(fd, "id")), eq(table.status, show ? "hidden" : live))).returning({ title: table.title });
+  if (row) await logActivity("content.updated", `${me.name} ${show ? "put back" : "hid"} the ${word} "${row.title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect(`/portal/published?done=${show ? "shown" : "hidden"}`);
+}
+
+export async function deletePublished(fd: FormData) {
+  const me = await requireAdmin();
+  const { table, live, word } = PUBLISHED[oneOf(["article", "project"] as const, str(fd, "kind"), "article")];
+  const db = await getDb();
+  const [row] = await db.delete(table).where(and(eq(table.id, str(fd, "id")), inArray(table.status, [live, "hidden"]))).returning({ title: table.title });
+  if (row) await logActivity("content.updated", `${me.name} deleted the ${word} "${row.title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/published?done=deleted");
+}
+
+export async function saveProject(fd: FormData) {
+  const me = await requireAdmin();
+  const title = str(fd, "title").slice(0, 120);
+  const tagline = str(fd, "tagline").slice(0, 200);
+  if (title.length < 2 || tagline.length < 2) redirect("/portal/published?error=project");
+  const db = await getDb();
+  const [row] = await db.update(schema.projects).set({
+    title, tagline, description: str(fd, "description"), url: webLink(str(fd, "url")), repoUrl: webLink(str(fd, "repoUrl")),
+    tags: str(fd, "tags").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 8),
+  }).where(and(eq(schema.projects.id, str(fd, "id")), inArray(schema.projects.status, ["approved", "hidden"]))).returning({ id: schema.projects.id });
+  if (row) await logActivity("content.updated", `${me.name} edited the project "${title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/published?done=saved");
 }
 
 /** Only ordinary web addresses. */
