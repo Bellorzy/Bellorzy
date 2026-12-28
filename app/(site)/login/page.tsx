@@ -12,13 +12,12 @@ const ERR: Record<string, string> = {
   google: "Google didn't complete the sign-in. Try again.",
   email: "Your Google account needs a verified email.",
   banned: "This account can't post on Bellorzy. Email us if you think that's a mistake.",
-  "verify-expired": "That email verification link is invalid or has expired. Create account again to request a new one.",
   "not-configured": "Google sign-in isn't configured on this server yet.",
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; verified?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const sp = await searchParams;
   const next = safeNext(sp.next);
   if (await getSiteUser()) redirect(next);
@@ -30,11 +29,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div>
           <h1>Log in</h1>
           <p className="lead">Log in to submit a project, write an article, and track your orders.</p>
-          {sp.verified === "1" && (
-            <p className="x-notice" style={{ marginTop: 0, marginBottom: 20 }}>
-              Email verified! You can now log in with your password.
-            </p>
-          )}
           {sp.error && <p className="x-form-msg x-err" style={{ marginBottom: 20 }}>{ERR[sp.error] ?? "Something went wrong. Try again."}</p>}
 
           <div className="x-form">

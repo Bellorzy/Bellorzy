@@ -36,6 +36,13 @@
       "when": 1798482800000,
       "tag": "0004_security_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798486000000,
+      "tag": "0005_portal_codes",
+      "breakpoints": true
     }
   ]
 }

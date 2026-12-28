@@ -1,0 +1,13 @@
+[
+  {
+    "name": "Your Name",
+    "email": "you@example.com",
+    "role": "admin",
+    "designation": "Founder"
+  },
+  {
+    "name": "Team Member",
+    "email": "member@example.com",
+    "role": "member"
+  }
+]

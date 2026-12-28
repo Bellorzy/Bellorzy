@@ -13,11 +13,14 @@ Without `DATABASE_URL`, the site uses its own local database in `.data/`. Stop `
 
 ## Team portal
 
-Make yourself an admin, then open the link it prints:
+Sign-in is at `/portal/login`, with an emailed 6-digit code or Google. Only emails on the team list can get in.
 
-    npm run admin:invite -- you@example.com "Your Name"
+1. Copy `team.example.json` to `team.local.json` and list the team. Git ignores this file.
+2. Stop the site, then run `npm run team:sync -- --only`.
 
-The portal is at `/portal`: tasks, review queue, events, ambassadors, applications, orders, products, members.
+`--only` also removes access for anyone not in the file. Admins can add and remove people in the portal under Members.
+Without `RESEND_API_KEY`, sign-in codes are printed in the terminal running `npm run dev`.
+For Google, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The portal uses the same redirect address as the site.
 
 ## Where things are
 

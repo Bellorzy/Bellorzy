@@ -28,9 +28,10 @@ export async function POST(req: Request) {
   const pwIssue = passwordProblem(parsed.password);
   if (pwIssue) return json({ ok: false, error: pwIssue }, 400);
 
-  const userId = await consumeAuthToken(parsed.token, "reset_password");
+  // The same page finishes a new account (verify_email) and resets an old password (reset_password).
+  const userId = (await consumeAuthToken(parsed.token, "reset_password")) ?? (await consumeAuthToken(parsed.token, "verify_email"));
   if (!userId) {
-    return json({ ok: false, error: "That reset link is invalid or has expired. Request a new one." }, 400);
+    return json({ ok: false, error: "That link is invalid or has expired. Request a new one." }, 400);
   }
 
   const db = await getDb();
@@ -41,5 +42,5 @@ export async function POST(req: Request) {
   // Revoke all existing sessions so any compromised session is immediately logged out.
   await db.delete(schema.userSessions).where(eq(schema.userSessions.userId, userId));
 
-  return json({ ok: true, message: "Your password has been updated. You can now log in." });
+  return json({ ok: true, message: "Your password is saved. You can now log in." });
 }

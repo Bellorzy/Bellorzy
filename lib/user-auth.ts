@@ -103,6 +103,10 @@ export async function signInUser(profile: { sub?: string; email: string; name: s
     emailVerified: true,
     emailVerifiedAt: now,
   };
+  // Anything set before the email was proven (a password, a session) may belong to someone else, so drop it.
+  const [before] = await db.select({ id: schema.users.id, emailVerified: schema.users.emailVerified }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
+  const unproven = before && !before.emailVerified;
+  if (unproven) await db.delete(schema.userSessions).where(eq(schema.userSessions.userId, before.id));
   const [user] = await db
     .insert(schema.users)
     .values(values)
@@ -113,6 +117,7 @@ export async function signInUser(profile: { sub?: string; email: string; name: s
         avatarUrl: values.avatarUrl,
         emailVerified: true,
         emailVerifiedAt: now,
+        ...(unproven ? { passwordHash: null } : {}),
         ...(values.googleSub ? { googleSub: values.googleSub } : {}),
       },
     })

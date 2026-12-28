@@ -4,10 +4,10 @@ import { and, eq } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { logActivity } from "@/lib/activity";
 import {
   clearPendingTwoFa,
-  createInvite,
   createSession,
   destroySession,
   findInvite,
@@ -17,17 +17,51 @@ import {
   requireAdmin,
   requireUser,
   revokeAllAdminSessions,
-  setPendingTwoFa,
   verifyPassword,
 } from "@/lib/auth";
 import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type ApplicationStatus } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
+import { sendPortalCode, sendUserEmail } from "@/lib/email";
 import { clientIp } from "@/lib/http";
+import { createPortalCode, findTeamMember, finishPortalLogin, usePortalCode } from "@/lib/portal-login";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
 import { AMB_STATUSES, ORDER_STATUSES, PRIORITIES, REQUEST_STATUSES, TASK_STATUSES } from "@/lib/statuses";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+
+const EMAIL_COOKIE = "bz_portal_email";
+
+/** Step 1 of signing in by email. Says the same thing whether or not the address is on the team list. */
+export async function requestCode(fd: FormData) {
+  const email = str(fd, "email").toLowerCase().slice(0, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/portal/login?error=email");
+  const ip = clientIp(await headers());
+  if ((await checkRateLimit(`portal_code:ip:${ip}`, 20, 15 * 60_000)) || (await checkRateLimit(`portal_code:email:${email}`, 5, 15 * 60_000))) {
+    redirect("/portal/login?error=slow");
+  }
+  // Runs after the response, so response time doesn't reveal who is on the list.
+  after(async () => {
+    const user = await findTeamMember(email);
+    if (user) await sendPortalCode(user.email, await createPortalCode(user.id));
+  });
+  (await cookies()).set(EMAIL_COOKIE, email, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/portal", maxAge: 600 });
+  redirect("/portal/login?step=code");
+}
+
+export async function verifyCode(fd: FormData) {
+  const jar = await cookies();
+  const email = jar.get(EMAIL_COOKIE)?.value;
+  if (!email) redirect("/portal/login?error=expired");
+  const ip = clientIp(await headers());
+  if ((await checkRateLimit(`portal_verify:ip:${ip}`, 30, 15 * 60_000)) || (await checkRateLimit(`portal_verify:email:${email}`, 15, 15 * 60_000))) {
+    redirect("/portal/login?error=slow");
+  }
+  const user = await findTeamMember(email);
+  if (!user || !(await usePortalCode(user.id, str(fd, "code").replace(/\s/g, "")))) redirect("/portal/login?step=code&error=code");
+  jar.delete({ name: EMAIL_COOKIE, path: "/portal" });
+  redirect(await finishPortalLogin(user, "an email code"));
+}
 
 export async function login(fd: FormData) {
   const email = str(fd, "email").toLowerCase();
@@ -36,17 +70,9 @@ export async function login(fd: FormData) {
   if ((await checkRateLimit(`portal_login:ip:${ip}`, 10, 15 * 60_000)) || (await checkRateLimit(`portal_login:email:${email}`, 8, 15 * 60_000))) {
     redirect("/portal/login?error=slow");
   }
-  const db = await getDb();
-  const [user] = await db.select().from(schema.adminUsers).where(and(eq(schema.adminUsers.email, email), eq(schema.adminUsers.active, true))).limit(1);
+  const user = await findTeamMember(email);
   if (!user || !(await verifyPassword(password, user.passwordHash))) redirect("/portal/login?error=wrong");
-  if (user.totpEnabled && user.totpSecret) {
-    await setPendingTwoFa(user.id);
-    redirect("/portal/login?step=2fa");
-  }
-  await createSession(user.id);
-  await db.update(schema.adminUsers).set({ lastLoginAt: new Date() }).where(eq(schema.adminUsers.id, user.id));
-  await logActivity("auth.login", `${user.name} signed in`, { actorId: user.id });
-  redirect("/portal");
+  redirect(await finishPortalLogin(user, "a password"));
 }
 
 export async function verifyTwoFa(fd: FormData) {
@@ -116,19 +142,30 @@ export async function toggleMessage(fd: FormData) {
   revalidatePath("/portal", "layout");
 }
 
-export async function inviteMember(fd: FormData) {
+export async function addMember(fd: FormData) {
   const me = await requireAdmin();
   const email = str(fd, "email").toLowerCase();
   const name = str(fd, "name");
   const role = str(fd, "role") === "admin" ? "admin" : "member";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length < 2) redirect("/portal/members?error=form");
-  const token = await createInvite(email, name, role);
+  if (email === me.email) redirect("/portal/members?error=self");
+  const db = await getDb();
+  await db
+    .insert(schema.adminUsers)
+    .values({ email, name, role, active: true })
+    .onConflictDoUpdate({ target: schema.adminUsers.email, set: { name, role, active: true } });
   const h = await headers();
   const origin = process.env.SITE_URL || `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-  // The raw link is shown to the inviting admin once (short-lived, http-only cookie); only its hash is stored.
-  (await cookies()).set("bz_invite_link", `${name}|${origin}/portal/invite/${token}`, { httpOnly: true, sameSite: "lax", path: "/portal", maxAge: 300 });
-  await logActivity("member.invited", `${me.name} invited ${name} as ${role}`, { actorId: me.id });
-  redirect("/portal/members?invited=1");
+  const sent = await sendUserEmail(
+    email,
+    "You're on the Bellorzy Team Portal",
+    `Welcome to the team, ${name.split(" ")[0]}`,
+    `${me.name} added you to the Bellorzy Team Portal. Sign in with this email address. You don't need a password.`,
+    "Open the Team Portal",
+    `${origin}/portal/login`,
+  );
+  await logActivity("member.invited", `${me.name} added ${name} as ${role}`, { actorId: me.id });
+  redirect(`/portal/members?added=${sent ? "sent" : "nomail"}`);
 }
 
 export async function deactivateMember(fd: FormData) {
@@ -162,6 +199,8 @@ export async function changePassword(fd: FormData) {
 
 export async function startTotpSetup() {
   const me = await requireUser();
+  // Turning 2FA off needs the disable form, so an open session alone can't reset it.
+  if (me.totpEnabled) redirect("/portal/account");
   const secret = generateTotpSecret();
   const db = await getDb();
   await db.update(schema.adminUsers).set({ totpSecret: secret, totpEnabled: false }).where(eq(schema.adminUsers.id, me.id));

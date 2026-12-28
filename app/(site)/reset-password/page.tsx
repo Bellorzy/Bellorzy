@@ -7,6 +7,7 @@ import Page from "@/components/Page";
 
 function ResetForm() {
   const sp = useSearchParams();
+  const isNew = sp.get("new") === "1";
   const token = sp.get("token") ?? "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +32,7 @@ function ResetForm() {
         body: JSON.stringify({ token, password }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; message?: string };
-      if (!res.ok || !data.ok) setError(data.error ?? "Could not reset password.");
+      if (!res.ok || !data.ok) setError(data.error ?? "Could not save the password.");
       else setDone(data.message ?? "Password updated. You can now log in.");
     } catch {
       setError("Network error. Please try again.");
@@ -43,7 +44,7 @@ function ResetForm() {
   if (!token) {
     return (
       <div className="x-form">
-        <p className="x-form-msg x-err">Missing reset token. Request a new password reset link from the login page.</p>
+        <p className="x-form-msg x-err">This link is incomplete. Request a new one from the login page.</p>
         <Link className="x-btn" href="/login">Back to login</Link>
       </div>
     );
@@ -59,6 +60,9 @@ function ResetForm() {
   }
 
   return (
+    <>
+    <h1>{isNew ? "Choose your password" : "Reset password"}</h1>
+    <p className="lead">{isNew ? "One last step and your Bellorzy account is ready." : "Choose a new password for your Bellorzy account."}</p>
     <form onSubmit={onSubmit} className="x-form">
       {error && <p className="x-form-msg x-err">{error}</p>}
       <label className="x-fld">
@@ -71,9 +75,10 @@ function ResetForm() {
         <input name="confirm" type="password" autoComplete="new-password" minLength={10} required />
       </label>
       <button className="x-btn" type="submit" disabled={busy}>
-        {busy ? "Updating…" : "Update password"}
+        {busy ? "Saving…" : "Save password"}
       </button>
     </form>
+    </>
   );
 }
 
@@ -82,8 +87,6 @@ export default function ResetPasswordPage() {
     <Page>
       <section className="x-narrow">
         <div>
-          <h1>Reset password</h1>
-          <p className="lead">Choose a new password for your Bellorzy account.</p>
           <Suspense fallback={<p className="x-hint">Loading…</p>}>
             <ResetForm />
           </Suspense>

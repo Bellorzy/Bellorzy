@@ -34,7 +34,6 @@ export default function AuthForm({ next }: { next: string }) {
     } else if (mode === "signup") {
       endpoint = "/api/auth/signup";
       payload.name = String(fd.get("name") ?? "");
-      payload.password = String(fd.get("password") ?? "");
     } else {
       endpoint = "/api/auth/forgot-password";
     }
@@ -91,19 +90,19 @@ export default function AuthForm({ next }: { next: string }) {
         <input name="email" type="email" autoComplete="email" required />
       </label>
 
-      {mode !== "forgot" && (
+      {mode === "login" && (
         <label className="x-fld">
           <span>Password</span>
           <input
             name="password"
             type="password"
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            minLength={mode === "signup" ? 10 : 1}
+            autoComplete="current-password"
             required
           />
-          {mode === "signup" && <small className="x-hint">At least 10 characters, mixing letters and numbers.</small>}
         </label>
       )}
+
+      {mode === "signup" && <p className="x-hint">We’ll email you a link to choose your password.</p>}
 
       <button className="x-btn" type="submit" disabled={busy}>
         {busy
