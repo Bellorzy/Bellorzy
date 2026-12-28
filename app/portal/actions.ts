@@ -236,8 +236,10 @@ export async function disableTotp(fd: FormData) {
   const me = await requireUser();
   const current = String(fd.get("current") ?? "");
   const db = await getDb();
-  const [row] = await db.select({ hash: schema.adminUsers.passwordHash }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
-  if (!(await verifyPassword(current, row?.hash ?? null))) redirect("/portal/account?error=current");
+  const [row] = await db.select({ hash: schema.adminUsers.passwordHash, secret: schema.adminUsers.totpSecret }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
+  // People who sign in by email code have no password, so they confirm with the authenticator instead.
+  const allowed = row?.hash ? await verifyPassword(current, row.hash) : !!row?.secret && verifyTotp(row.secret, str(fd, "code"));
+  if (!allowed) redirect(`/portal/account?error=${row?.hash ? "current" : "totp"}`);
   await db.update(schema.adminUsers).set({ totpSecret: null, totpEnabled: false }).where(eq(schema.adminUsers.id, me.id));
   await logActivity("auth.2fa", `${me.name} disabled 2FA`, { actorId: me.id });
   redirect("/portal/account?ok2fa=off");

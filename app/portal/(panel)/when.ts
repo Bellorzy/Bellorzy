@@ -9,3 +9,7 @@ export function when(d: Date | string | null): string {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 }
 export const full = (d: Date | string) => new Date(d).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
+/** Today in India, as 2026-12-29. */
+export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+/** A date without a time: "Fri, 2 Jan". */
+export const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });

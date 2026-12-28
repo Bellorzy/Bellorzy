@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, ne } from "drizzle-orm";
 import { getDb, schema } from "./db";
 
 export type ActivityType =
@@ -20,12 +20,14 @@ export async function logActivity(type: ActivityType, summary: string, opts: { a
   }
 }
 
+/** What the team has done lately. Sign-ins are left out: they drown everything else. */
 export async function recentActivity(limit = 60) {
   const db = await getDb();
   return db
     .select({ id: schema.activity.id, type: schema.activity.type, summary: schema.activity.summary, createdAt: schema.activity.createdAt, actor: schema.adminUsers.name })
     .from(schema.activity)
     .leftJoin(schema.adminUsers, eq(schema.activity.actorId, schema.adminUsers.id))
+    .where(ne(schema.activity.type, "auth.login"))
     .orderBy(desc(schema.activity.createdAt))
     .limit(limit);
 }
