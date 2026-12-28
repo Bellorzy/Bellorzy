@@ -224,14 +224,14 @@ export const dashboardCounts = cache(async (meId: string) => {
   return row;
 });
 
-/** Everyone on the team by position, in the same order as the public Team page. People without a place there come after, by name. */
+/** Admins by position, in the same order as the public Team page. Then members, alphabetically. */
 export async function listMembers() {
   const db = await getDb();
   const place = sql`(select min(t.sort_order) from team_members t where lower(t.role) = lower(${schema.adminUsers.designation}) or lower(t.name) = lower(${schema.adminUsers.name}))`;
   const rows = await db
     .select({ id: schema.adminUsers.id, email: schema.adminUsers.email, name: schema.adminUsers.name, role: schema.adminUsers.role, designation: schema.adminUsers.designation, active: schema.adminUsers.active, totpEnabled: schema.adminUsers.totpEnabled, lastLoginAt: schema.adminUsers.lastLoginAt, passwordHash: schema.adminUsers.passwordHash, createdAt: schema.adminUsers.createdAt })
     .from(schema.adminUsers)
-    .orderBy(sql`${place} asc nulls last`, sql`${schema.adminUsers.designation} is null`, asc(schema.adminUsers.name));
+    .orderBy(sql`${schema.adminUsers.role} <> 'admin'`, sql`case when ${schema.adminUsers.role} = 'admin' then ${place} end asc nulls last`, sql`lower(${schema.adminUsers.name})`);
   return rows.map(({ passwordHash, ...r }) => ({ ...r, pending: !passwordHash }));
 }
 
