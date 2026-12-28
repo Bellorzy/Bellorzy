@@ -196,6 +196,7 @@
 .adm-head + .adm-setting { margin-top: 0; }
 .adm-setting p { margin-top: 10px; } .adm-setting .adm-form p { margin: 0; }
 .adm-key { padding: 14px 16px; border-radius: 10px; background: var(--slab); font-size: 18px; font-weight: 600; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+.adm-qr { display: block; width: 220px; max-width: 100%; border: 1px solid var(--line); border-radius: 14px; }
 
 /* Nothing here */
 .adm-empty { display: flex; align-items: center; gap: 32px; margin-top: 36px; padding: 30px 36px 0; border-radius: 20px; background: var(--slab); overflow: hidden; }
