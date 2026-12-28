@@ -116,3 +116,10 @@
   .adm-inline{grid-template-columns:1fr}
   .adm-table{display:block;overflow-x:auto}
 }
+
+/* Sign-in */
+.adm-code{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.adm-code .adm-btn{min-height:42px}
+.adm-or{text-align:center;color:var(--mute)}
+.adm-pw summary{cursor:pointer;color:var(--mute);font-size:14px}
+@media(max-width:440px){.adm-code{grid-template-columns:1fr}}

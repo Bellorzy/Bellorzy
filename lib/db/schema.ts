@@ -243,6 +243,14 @@ export const adminUsers = pgTable("admin_users", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** One live sign-in code per team member. Only a hash is stored; five wrong tries end it. */
+export const portalCodes = pgTable("portal_codes", {
+  userId: uuid("user_id").primaryKey().references(() => adminUsers.id, { onDelete: "cascade" }),
+  codeHash: text("code_hash").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 /** Signed-in sessions. Only a SHA-256 of the cookie token is stored. */
 export const sessions = pgTable("sessions", {
   id: text("id").primaryKey(),
