@@ -40,7 +40,18 @@ export function EmailForm({ wrong }: { wrong?: string }) {
     // Anything typed or autofilled before the page finished loading counts too.
     light(wrong && box.value === wrong ? 0 : levelOf(box.value));
     fit(box);
-    if (wrong && box.value === wrong) box.select();
+    const gate = box.closest<HTMLElement>(".gate");
+    if (!gate) return;
+    if (wrong && box.value === wrong) {
+      box.select();
+      // Restart the glare, in case the same address was sent twice.
+      delete gate.dataset.mood;
+      void gate.offsetWidth;
+      gate.dataset.mood = "angry";
+    }
+    const calm = () => { gate.dataset.mood = "calm"; };
+    gate.addEventListener("input", calm);
+    return () => gate.removeEventListener("input", calm);
   }, [wrong]);
 
   return (

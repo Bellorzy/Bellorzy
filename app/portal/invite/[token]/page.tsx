@@ -10,7 +10,7 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
   const invite = await findInvite(token);
   if (!invite) {
     return (
-      <Gate tone="night" no>
+      <Gate tone="night" mood="no">
         <h1>Invite not valid</h1>
         <p className="gate-lead">This link has expired or was already used. Ask an admin for a new one.</p>
         <a className="gate-button" href="/portal/login">Go to sign in</a>

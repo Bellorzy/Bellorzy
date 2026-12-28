@@ -67,8 +67,20 @@
 .owl-unlit .owl-beak { fill: #1b2857; }
 .gate .owl-eye, .owl-unlit .owl-lamp, .owl-unlit .owl-white { transform-box: fill-box; transform-origin: center; animation: gate-blink 6.5s infinite; }
 @keyframes gate-blink { 0%, 95.5%, 100% { transform: none; } 97.5%, 98% { transform: scaleY(.05); } }
-.says-no { animation: gate-no .75s ease-in-out .15s; }
+[data-mood="no"] .gate-owl { animation: gate-no .75s ease-in-out .15s; }
 @keyframes gate-no { 20%, 60% { transform: rotate(-3.5deg); } 40%, 80% { transform: rotate(3.5deg); } }
+
+/* Angry: the light goes out, then the eyes turn orange and narrow to a glare. Typing calms it. */
+.owl-unlit .owl-socket { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%); transition: clip-path .35s ease-out; }
+.owl-unlit .owl-lamp, .owl-unlit .owl-white { transition: fill .35s, stroke .35s; }
+[data-mood="angry"] .owl-lit { transition: clip-path .38s ease-in; }
+[data-mood="angry"] .gate-owl { animation: gate-glare .8s cubic-bezier(.3, 0, .3, 1) .45s; }
+[data-mood="angry"] .owl-unlit .owl-socket { transition: clip-path .14s ease-in .45s; }
+[data-mood="angry"] .owl-unlit .is-left { clip-path: polygon(0 14%, 100% 56%, 100% 100%, 50% 88%, 0 78%); }
+[data-mood="angry"] .owl-unlit .is-right { clip-path: polygon(0 56%, 100% 14%, 100% 78%, 50% 88%, 0 100%); }
+[data-mood="angry"] .owl-unlit :is(.owl-lamp, .owl-white) { fill: var(--ember); stroke: var(--ember); transition-delay: .4s; animation: none; }
+[data-mood="angry"] .owl-unlit .owl-eye { transform: scale(.72); animation: none; transition: transform .14s .45s; }
+@keyframes gate-glare { 16% { transform: scale(1.07); } 30%, 54% { transform: scale(1.07) rotate(-4deg); } 42%, 66% { transform: scale(1.07) rotate(4deg); } 80% { transform: scale(1.04); } }
 
 @media (max-width: 1100px), (orientation: portrait) {
   .gate-main { flex: none; width: 100%; padding: clamp(12px, 4vw, 48px) var(--gutter) 0; }

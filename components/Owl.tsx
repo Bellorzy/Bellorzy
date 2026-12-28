@@ -77,12 +77,14 @@ export default function Owl({ className, lamps }: { className?: string; lamps?: 
       <path className="owl-base" fillRule="evenodd" d={owl.base} />
       <path className="owl-body" fillRule="evenodd" d={owl.body} />
       <path className="owl-wing" fillRule="evenodd" d={owl.wing} />
-      {lamps && EYES.map((eye) => <circle key={eye.x} className="owl-lamp" cx={eye.x + 2} cy={eye.y + 2} r="42" />)}
-      {/* The white artwork has holes where the pupils sit. Fill them so the pupils can move. */}
-      {EYES.map((eye) => <path key={eye.x} className="owl-white" d={eye.d} />)}
       {EYES.map((eye, i) => (
-        <g key={eye.x} ref={(el) => { pupils.current[i] = el; }}>
-          <path className="owl-eye" fillRule="evenodd" d={eye.d} />
+        <g key={eye.x} className={i ? "owl-socket is-right" : "owl-socket is-left"}>
+          {lamps && <circle className="owl-lamp" cx={eye.x + 2} cy={eye.y + 2} r="42" />}
+          {/* The white artwork has holes where the pupils sit. Fill them so the pupils can move. */}
+          <path className="owl-white" d={eye.d} />
+          <g ref={(el) => { pupils.current[i] = el; }}>
+            <path className="owl-eye" fillRule="evenodd" d={eye.d} />
+          </g>
         </g>
       ))}
       <path className="owl-beak" fillRule="evenodd" d={owl.beak} />

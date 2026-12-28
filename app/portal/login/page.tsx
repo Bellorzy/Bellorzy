@@ -63,11 +63,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <Gate tone="night" no={!!error}>
+    <Gate tone="night" mood={error === "unknown" || error === "wrong" ? "angry" : error ? "no" : undefined}>
       <h1>Team Portal</h1>
       <p className="gate-lead">Only Bellorzy team members can sign in. Not on the list? Ask an admin to add your email.</p>
       {error && <p className="gate-error" id="gate-error" role="alert">{ERRORS[error] ?? "Couldn't sign you in."}</p>}
-      <EmailForm wrong={typed} />
+      <EmailForm key={attempt} wrong={typed} />
       <div className="gate-more">
         {googleConfigured() && <a className="gate-link" href="/api/auth/google?for=portal">Continue with Google</a>}
         <details className="gate-pw" open={error === "wrong"}>
