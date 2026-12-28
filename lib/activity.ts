@@ -1,0 +1,31 @@
+import { desc, eq } from "drizzle-orm";
+import { getDb, schema } from "./db";
+
+export type ActivityType =
+  | "application.new" | "application.status"
+  | "message.new" | "message.handled"
+  | "auth.login" | "auth.password"
+  | "member.invited" | "member.joined" | "member.deactivated"
+  | "event.request" | "ambassador.new" | "ambassador.status"
+  | "project.submitted" | "article.submitted" | "review.decision"
+  | "order.paid" | "order.status" | "task.created" | "task.status" | "content.updated";
+
+/** Records an event. Never throws: logging must not break the action that triggered it. */
+export async function logActivity(type: ActivityType, summary: string, opts: { actorId?: string; refId?: string } = {}) {
+  try {
+    const db = await getDb();
+    await db.insert(schema.activity).values({ type, summary, actorId: opts.actorId, refId: opts.refId });
+  } catch (err) {
+    console.warn("[activity]", (err as Error).message);
+  }
+}
+
+export async function recentActivity(limit = 60) {
+  const db = await getDb();
+  return db
+    .select({ id: schema.activity.id, type: schema.activity.type, summary: schema.activity.summary, createdAt: schema.activity.createdAt, actor: schema.adminUsers.name })
+    .from(schema.activity)
+    .leftJoin(schema.adminUsers, eq(schema.activity.actorId, schema.adminUsers.id))
+    .orderBy(desc(schema.activity.createdAt))
+    .limit(limit);
+}

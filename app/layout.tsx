@@ -1,0 +1,28 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { site } from "@/lib/site";
+import "./globals.css";
+
+const onest = localFont({ src: "./Onest-Variable.ttf", weight: "100 900", variable: "--font-onest" });
+const description = "A student-run tech community, open to every college in India.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: "Bellorzy: See the Unseen", template: "%s | Bellorzy" },
+  description,
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "32x32" }, { url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: { siteName: "Bellorzy", type: "website", images: ["/og-image.png"] },
+};
+export const viewport: Viewport = { themeColor: "#1FA2FF" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={onest.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}

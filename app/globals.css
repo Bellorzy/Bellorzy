@@ -1,0 +1,18 @@
+:root {
+  --midnight: #0a1230;
+  --azure: #1fa2ff;
+  --ember: #ff7a47;
+  --sapphire: #2b55ff;
+  --mist: #eef2ff;
+  --haze: #b4bee0;
+  --slate: #4a5478;
+  --gutter: clamp(20px, 5vw, 80px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-onest), Arial, sans-serif; line-height: 1.6; color: var(--midnight); }
+a { color: inherit; }
+img { max-width: 100%; }
+ul, ol { list-style: none; padding: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }

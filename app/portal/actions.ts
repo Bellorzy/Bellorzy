@@ -1,0 +1,254 @@
+"use server";
+
+import { and, eq } from "drizzle-orm";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { logActivity } from "@/lib/activity";
+import { createInvite, createSession, destroySession, findInvite, hashPassword, passwordProblem, requireAdmin, requireUser, verifyPassword } from "@/lib/auth";
+import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type ApplicationStatus } from "@/lib/data";
+import { getDb, schema } from "@/lib/db";
+import { clientIp, hit } from "@/lib/http";
+import { AMB_STATUSES, ORDER_STATUSES, PRIORITIES, REQUEST_STATUSES, TASK_STATUSES } from "@/lib/statuses";
+
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+
+export async function login(fd: FormData) {
+  const email = str(fd, "email").toLowerCase();
+  const password = String(fd.get("password") ?? "");
+  const ip = clientIp(await headers());
+  if (hit(`login:${ip}`, 10, 15 * 60_000) || hit(`login:${email}`, 8, 15 * 60_000)) redirect("/portal/login?error=slow");
+  const db = await getDb();
+  const [user] = await db.select().from(schema.adminUsers).where(and(eq(schema.adminUsers.email, email), eq(schema.adminUsers.active, true))).limit(1);
+  if (!user || !(await verifyPassword(password, user.passwordHash))) redirect("/portal/login?error=wrong");
+  await createSession(user.id);
+  await db.update(schema.adminUsers).set({ lastLoginAt: new Date() }).where(eq(schema.adminUsers.id, user.id));
+  await logActivity("auth.login", `${user.name} signed in`, { actorId: user.id });
+  redirect("/portal");
+}
+
+export async function logout() {
+  await destroySession();
+  redirect("/portal/login");
+}
+
+export async function acceptInvite(fd: FormData) {
+  const token = str(fd, "token");
+  const password = String(fd.get("password") ?? "");
+  const invite = await findInvite(token);
+  if (!invite) redirect(`/portal/invite/${encodeURIComponent(token)}?error=expired`);
+  if (password !== String(fd.get("confirm") ?? "")) redirect(`/portal/invite/${encodeURIComponent(token)}?error=match`);
+  const problem = passwordProblem(password);
+  if (problem) redirect(`/portal/invite/${encodeURIComponent(token)}?error=${encodeURIComponent(problem)}`);
+  const db = await getDb();
+  await db.update(schema.adminUsers).set({ passwordHash: await hashPassword(password), inviteTokenHash: null, inviteExpiresAt: null, active: true }).where(eq(schema.adminUsers.id, invite.id));
+  await createSession(invite.id);
+  await logActivity("member.joined", `${invite.name} set up their account`, { actorId: invite.id });
+  redirect("/portal");
+}
+
+export async function updateApplicationStatus(fd: FormData) {
+  const me = await requireUser();
+  const status = str(fd, "status") as ApplicationStatus;
+  if (!APPLICATION_STATUSES.includes(status)) return;
+  const row = await setApplicationStatus(str(fd, "id"), status);
+  if (row) await logActivity("application.status", `${me.name} marked ${row.name}'s application as ${status}`, { actorId: me.id, refId: str(fd, "id") });
+  revalidatePath("/portal", "layout");
+}
+
+export async function toggleMessage(fd: FormData) {
+  const me = await requireUser();
+  const handled = str(fd, "handled") === "1";
+  const row = await setMessageHandled(str(fd, "id"), handled);
+  if (row) await logActivity("message.handled", `${me.name} marked ${row.name}'s message as ${handled ? "handled" : "open"}`, { actorId: me.id, refId: str(fd, "id") });
+  revalidatePath("/portal", "layout");
+}
+
+export async function inviteMember(fd: FormData) {
+  const me = await requireAdmin();
+  const email = str(fd, "email").toLowerCase();
+  const name = str(fd, "name");
+  const role = str(fd, "role") === "admin" ? "admin" : "member";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length < 2) redirect("/portal/members?error=form");
+  const token = await createInvite(email, name, role);
+  const h = await headers();
+  const origin = process.env.SITE_URL || `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  // The raw link is shown to the inviting admin once (short-lived, http-only cookie); only its hash is stored.
+  (await cookies()).set("bz_invite_link", `${name}|${origin}/portal/invite/${token}`, { httpOnly: true, sameSite: "lax", path: "/portal", maxAge: 300 });
+  await logActivity("member.invited", `${me.name} invited ${name} as ${role}`, { actorId: me.id });
+  redirect("/portal/members?invited=1");
+}
+
+export async function deactivateMember(fd: FormData) {
+  const me = await requireAdmin();
+  const id = str(fd, "id");
+  if (id === me.id) redirect("/portal/members?error=self");
+  const db = await getDb();
+  const [row] = await db.update(schema.adminUsers).set({ active: false, inviteTokenHash: null }).where(eq(schema.adminUsers.id, id)).returning({ name: schema.adminUsers.name });
+  await db.delete(schema.sessions).where(eq(schema.sessions.userId, id));
+  if (row) await logActivity("member.deactivated", `${me.name} removed ${row.name}'s access`, { actorId: me.id });
+  revalidatePath("/portal/members");
+}
+
+export async function changePassword(fd: FormData) {
+  const me = await requireUser();
+  const current = String(fd.get("current") ?? "");
+  const next = String(fd.get("password") ?? "");
+  if (next !== String(fd.get("confirm") ?? "")) redirect("/portal/account?error=match");
+  const problem = passwordProblem(next);
+  if (problem) redirect(`/portal/account?error=${encodeURIComponent(problem)}`);
+  const db = await getDb();
+  const [row] = await db.select({ hash: schema.adminUsers.passwordHash }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
+  if (!(await verifyPassword(current, row?.hash ?? null))) redirect("/portal/account?error=current");
+  await db.update(schema.adminUsers).set({ passwordHash: await hashPassword(next) }).where(eq(schema.adminUsers.id, me.id));
+  await logActivity("auth.password", `${me.name} changed their password`, { actorId: me.id });
+  redirect("/portal/account?ok=1");
+}
+
+/* ───────────── Team Portal: work ───────────── */
+const oneOf = <T extends readonly string[]>(list: T, v: string, fallback: T[number]): T[number] => ((list as readonly string[]).includes(v) ? v : fallback);
+const back = (fd: FormData, fallback: string) => { const b = str(fd, "back"); return b.startsWith("/portal") ? b : fallback; };
+
+export async function createTask(fd: FormData) {
+  const me = await requireUser();
+  const title = str(fd, "title").slice(0, 160);
+  if (title.length < 2) redirect(back(fd, "/portal/tasks") + "?error=title");
+  const assigneeId = str(fd, "assigneeId") || me.id;
+  const db = await getDb();
+  const [t] = await db.insert(schema.tasks).values({
+    title, description: str(fd, "description").slice(0, 2000), assigneeId, createdById: me.id,
+    dueOn: str(fd, "dueOn") || null, priority: oneOf(PRIORITIES, str(fd, "priority"), "normal"),
+  }).returning({ id: schema.tasks.id });
+  const [who] = await db.select({ name: schema.adminUsers.name }).from(schema.adminUsers).where(eq(schema.adminUsers.id, assigneeId)).limit(1);
+  await logActivity("task.created", `${me.name} assigned "${title}" to ${who?.name ?? "someone"}`, { actorId: me.id, refId: t.id });
+  revalidatePath("/portal", "layout");
+}
+
+export async function setTaskStatus(fd: FormData) {
+  const me = await requireUser();
+  const status = oneOf(TASK_STATUSES, str(fd, "status"), "todo");
+  const db = await getDb();
+  const [t] = await db.update(schema.tasks).set({ status, doneAt: status === "done" ? new Date() : null }).where(eq(schema.tasks.id, str(fd, "id"))).returning({ title: schema.tasks.title });
+  if (t && status === "done") await logActivity("task.status", `${me.name} finished "${t.title}"`, { actorId: me.id });
+  revalidatePath("/portal", "layout");
+}
+
+export async function deleteTask(fd: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.delete(schema.tasks).where(eq(schema.tasks.id, str(fd, "id")));
+  revalidatePath("/portal", "layout");
+}
+
+export async function reviewSubmission(fd: FormData) {
+  const me = await requireUser();
+  const kind = str(fd, "kind") === "project" ? "project" : "article";
+  const approve = str(fd, "decision") === "approve";
+  const note = str(fd, "note").slice(0, 600) || null;
+  if (!approve && !note) redirect("/portal/review?error=note");
+  const db = await getDb();
+  const t = kind === "article" ? schema.articles : schema.projects;
+  const status = approve ? (kind === "article" ? "published" : "approved") : "rejected";
+  const [row] = await db.update(t).set({ status, reviewNote: note, publishedAt: approve ? new Date() : null }).where(eq(t.id, str(fd, "id"))).returning({ title: t.title });
+  if (row) await logActivity("review.decision", `${me.name} ${approve ? "published" : "sent back"} the ${kind} "${row.title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+}
+
+export async function publishTeamArticle(fd: FormData) {
+  const me = await requireUser();
+  const title = str(fd, "title");
+  const body = String(fd.get("body") ?? "").trim();
+  if (title.length < 6 || body.length < 300) redirect("/portal/write?error=short");
+  const { uniqueSlug, readMinutes } = await import("@/lib/data");
+  const db = await getDb();
+  const slug = await uniqueSlug("articles", title);
+  const tags = str(fd, "tags").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 5);
+  await db.insert(schema.articles).values({
+    slug, title, subtitle: str(fd, "subtitle"), body, coverUrl: str(fd, "coverUrl") || null, tags,
+    authorName: me.name, byTeam: true, status: "published", publishedAt: new Date(), readMinutes: readMinutes(body),
+  });
+  await logActivity("content.updated", `${me.name} published "${title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect(`/articles/${slug}`);
+}
+
+export async function saveEvent(fd: FormData) {
+  const me = await requireUser();
+  const { slugify } = await import("@/lib/data");
+  const title = str(fd, "title");
+  if (title.length < 2) redirect("/portal/events?error=title");
+  const id = str(fd, "id") || slugify(title);
+  const facts = str(fd, "facts").split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((p) => p[0]).slice(0, 3).map((p) => [p[0], p[1] ?? ""] as [string, string]);
+  const values = {
+    title, kind: str(fd, "kind") === "partner" ? "partner" : "own", status: str(fd, "status") === "upcoming" ? "upcoming" : "past",
+    dateLabel: str(fd, "dateLabel") || "TBA", startsOn: str(fd, "startsOn") || null, location: str(fd, "location"), format: str(fd, "format"),
+    summary: str(fd, "summary").slice(0, 200), description: str(fd, "description"), facts, link: str(fd, "link") || null,
+    published: fd.get("published") === "on", sortOrder: Number(str(fd, "sortOrder")) || 0,
+  };
+  const db = await getDb();
+  await db.insert(schema.events).values({ id, ...values }).onConflictDoUpdate({ target: schema.events.id, set: values });
+  await logActivity("content.updated", `${me.name} saved the event "${title}"`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/events?saved=1");
+}
+
+export async function setRequestStatus(fd: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.update(schema.eventRequests).set({ status: oneOf(REQUEST_STATUSES, str(fd, "status"), "new") }).where(eq(schema.eventRequests.id, str(fd, "id")));
+  revalidatePath("/portal", "layout");
+}
+
+export async function setAmbassadorStatus(fd: FormData) {
+  const me = await requireUser();
+  const status = oneOf(AMB_STATUSES, str(fd, "status"), "applied");
+  const db = await getDb();
+  const [r] = await db.update(schema.ambassadorApplications).set({ status }).where(eq(schema.ambassadorApplications.id, str(fd, "id"))).returning({ name: schema.ambassadorApplications.name });
+  if (r) await logActivity("ambassador.status", `${me.name} moved ${r.name} to ${status}`, { actorId: me.id });
+  revalidatePath("/portal", "layout");
+}
+
+export async function setOrderStatus(fd: FormData) {
+  const me = await requireUser();
+  const status = oneOf(ORDER_STATUSES, str(fd, "status"), "paid");
+  const db = await getDb();
+  const [o] = await db.update(schema.orders).set({ status }).where(eq(schema.orders.id, str(fd, "id"))).returning({ number: schema.orders.number });
+  if (o) await logActivity("order.status", `${me.name} marked order #${o.number} as ${status}`, { actorId: me.id });
+  revalidatePath("/portal", "layout");
+}
+
+export async function saveProduct(fd: FormData) {
+  const me = await requireAdmin();
+  const rupees = Number(str(fd, "price"));
+  if (!Number.isFinite(rupees) || rupees < 1) redirect("/portal/merch?error=price");
+  const stockRaw = str(fd, "stock");
+  const db = await getDb();
+  const [p] = await db.update(schema.products).set({
+    name: str(fd, "name"), pricePaise: Math.round(rupees * 100), stock: stockRaw === "" ? null : Math.max(0, Math.floor(Number(stockRaw))),
+    active: fd.get("active") === "on", description: str(fd, "description"),
+    sizes: str(fd, "sizes").split(",").map((s) => s.trim()).filter(Boolean),
+  }).where(eq(schema.products.id, str(fd, "id"))).returning({ name: schema.products.name });
+  if (p) await logActivity("content.updated", `${me.name} updated ${p.name}`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/merch?saved=1");
+}
+
+export async function setDesignation(fd: FormData) {
+  const me = await requireAdmin();
+  const db = await getDb();
+  await db.update(schema.adminUsers).set({ designation: str(fd, "designation").slice(0, 80) || null, role: str(fd, "role") === "admin" ? "admin" : "member" }).where(eq(schema.adminUsers.id, str(fd, "id")));
+  await logActivity("content.updated", `${me.name} updated a member's designation`, { actorId: me.id });
+  revalidatePath("/portal", "layout");
+}
+
+export async function saveStats(fd: FormData) {
+  const me = await requireAdmin();
+  const db = await getDb();
+  for (const key of ["community", "builders", "workshops", "partnerships"]) {
+    const v = Math.max(0, Math.floor(Number(str(fd, key)) || 0));
+    await db.insert(schema.siteStats).values({ key, value: v }).onConflictDoUpdate({ target: schema.siteStats.key, set: { value: v } });
+  }
+  await logActivity("content.updated", `${me.name} updated the site numbers`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/site?saved=1");
+}

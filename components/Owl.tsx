@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { owl } from "./owl-paths";
+
+const EYES = [
+  { x: 265, y: 214, d: owl.eyeLeft },
+  { x: 378, y: 214, d: owl.eyeRight },
+];
+const REACH_X = 17;
+const REACH_Y = 13;
+
+/** The owl. Its pupils follow the mouse, a finger, or whatever has keyboard focus. */
+export default function Owl({ className }: { className?: string }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const pupils = useRef<(SVGGElement | null)[]>([]);
+
+  useEffect(() => {
+    let target: { x: number; y: number } | null = null;
+    let frame = 0;
+    const now = EYES.map(() => ({ x: 0, y: 0 }));
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+    const step = () => {
+      frame = 0;
+      const matrix = svg.current?.getScreenCTM();
+      if (!target || !matrix) return;
+      const p = new DOMPoint(target.x, target.y).matrixTransform(matrix.inverse());
+      let moving = false;
+      EYES.forEach((eye, i) => {
+        const dx = p.x - eye.x;
+        const dy = p.y - eye.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        const pull = Math.min(1, distance / 90);
+        const goal = { x: (dx / distance) * pull * REACH_X, y: (dy / distance) * pull * REACH_Y };
+        const ease = still.matches ? 1 : 0.16;
+        now[i].x += (goal.x - now[i].x) * ease;
+        now[i].y += (goal.y - now[i].y) * ease;
+        if (Math.hypot(goal.x - now[i].x, goal.y - now[i].y) > 0.05) moving = true;
+        pupils.current[i]?.setAttribute("transform", `translate(${now[i].x.toFixed(2)} ${now[i].y.toFixed(2)})`);
+      });
+      if (moving) frame = requestAnimationFrame(step);
+    };
+    const look = (x: number, y: number) => {
+      target = { x, y };
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+    const onPointer = (e: PointerEvent) => look(e.clientX, e.clientY);
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target as Element;
+      if (!el.matches?.(":focus-visible")) return;
+      const box = el.getBoundingClientRect();
+      look(box.left + box.width / 2, box.top + box.height / 2);
+    };
+
+    addEventListener("pointermove", onPointer, { passive: true });
+    addEventListener("pointerdown", onPointer, { passive: true });
+    addEventListener("focusin", onFocus);
+    return () => {
+      removeEventListener("pointermove", onPointer);
+      removeEventListener("pointerdown", onPointer);
+      removeEventListener("focusin", onFocus);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <svg ref={svg} className={className} viewBox="140.7 84 321.5 369" aria-hidden="true">
+      <path className="owl-base" fillRule="evenodd" d={owl.base} />
+      <path className="owl-body" fillRule="evenodd" d={owl.body} />
+      <path className="owl-wing" fillRule="evenodd" d={owl.wing} />
+      {/* The white artwork has holes where the pupils sit. Fill them so the pupils can move. */}
+      {EYES.map((eye) => <path key={eye.x} className="owl-white" d={eye.d} />)}
+      {EYES.map((eye, i) => (
+        <g key={eye.x} ref={(el) => { pupils.current[i] = el; }}>
+          <path className="owl-eye" fillRule="evenodd" d={eye.d} />
+        </g>
+      ))}
+      <path className="owl-beak" fillRule="evenodd" d={owl.beak} />
+    </svg>
+  );
+}
