@@ -1,0 +1,91 @@
+/* Signing in to the Team Portal: a dark page where only the owl's eyes show, until it recognises you. */
+.gate { --ink: #fff; --soft: var(--haze); --page: var(--midnight); --rule: #4a5a94; position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; background: var(--page); color: var(--ink); font-size: 18px; line-height: 1.5; transition: background-color .7s, color .7s; }
+.gate.is-day { --ink: var(--midnight); --soft: var(--midnight); --page: var(--azure); --rule: var(--midnight); }
+.adm .gate :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.gate ::selection { background: var(--sapphire); color: #fff; }
+
+.gate-bar { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px var(--gutter); }
+.gate-logo { display: grid; }
+.gate-logo img { grid-area: 1 / 1; transition: opacity .7s; }
+.is-night .on-day, .is-day .on-night { opacity: 0; }
+.adm .gate-back { padding: 11px 18px; border: 2px solid var(--ink); border-radius: 10px; font-weight: 600; font-size: 16px; line-height: 1.2; transition: background-color .2s, color .2s; }
+.adm .gate-back:hover { background: var(--ink); color: var(--page); }
+
+.gate-main { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; width: min(860px, 48vw); padding: 24px 0 clamp(40px, 8vh, 88px) var(--gutter); }
+.gate h1 { font-size: clamp(56px, 7.6vw, 124px); font-weight: 700; line-height: .92; letter-spacing: -.045em; text-wrap: balance; }
+.gate-lead { margin-top: 26px; max-width: 27em; font-size: 20px; color: var(--soft); }
+.gate-lead b { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.gate-error, .gate-note { margin-top: 24px; max-width: 30em; padding: 12px 16px; border-radius: 10px; font-weight: 500; font-size: 17px; background: var(--ember); color: var(--midnight); }
+.gate-note { background: #fff; }
+
+.gate-form { width: 100%; margin-top: 40px; }
+.adm .gate label { display: block; font: 500 17px/1.4 var(--f-d); color: var(--soft); }
+.gate-line { display: flex; align-items: flex-end; gap: 20px; }
+.adm .gate-line input { flex: 1; min-width: 0; padding: 6px 0 12px; border: 0; border-bottom: 3px solid var(--rule); border-radius: 0; background: none; color: var(--ink); caret-color: var(--ember); font: 600 clamp(24px, 2.7vw, 40px)/1.2 var(--f-d); letter-spacing: -.02em; transition: border-color .2s; }
+.adm .gate-line input:focus { border-color: var(--ink); background: none; outline: 0; }
+.adm .gate-line input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+.gate-button { flex: none; display: inline-block; margin-top: 28px; padding: 15px 26px; border-radius: 10px; background: var(--ink); color: var(--page); font-size: 18px; font-weight: 600; line-height: 1.5; transition: opacity .2s, background-color .2s; }
+.adm .gate a.gate-button { color: var(--page); }
+.gate-line .gate-button { margin-top: 0; }
+.is-day .gate-button { background: var(--midnight); color: #fff; }
+.gate-button:hover { opacity: .86; }
+.gate-button:disabled, .gate-link:disabled { cursor: progress; opacity: .7; }
+
+/* Six digits, six lines: one input with the lines painted behind it. */
+.adm .gate-line.is-code input { --slot: 1.5ch; flex: none; box-sizing: content-box; width: calc(6 * var(--slot)); padding: 4px 0 14px; border: 0; font-size: clamp(38px, 4.4vw, 60px); font-variant-numeric: tabular-nums; letter-spacing: calc(var(--slot) - 1ch); text-indent: calc((var(--slot) - 1ch) / 2 - .06ch); overflow: hidden; caret-color: var(--midnight); background: repeating-linear-gradient(90deg, transparent 0 .12ch, var(--rule) .12ch calc(var(--slot) - .12ch), transparent calc(var(--slot) - .12ch) var(--slot)) bottom / 100% 4px no-repeat; }
+
+.gate-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 32px; width: 100%; margin-top: 28px; }
+.adm .gate .gate-link { display: inline-block; padding: 4px 0; font: 600 17px/1.5 var(--f-d); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; }
+.adm .gate .gate-link:hover { text-decoration-color: var(--ember); }
+.adm .gate-pw summary::before, .adm .gate-pw[open] summary::before { content: none; }
+.gate-pw[open] { width: min(420px, 100%); }
+.gate-fields { display: grid; gap: 18px; width: min(420px, 100%); margin-top: 24px; justify-items: start; }
+.adm .gate-fields label { width: 100%; }
+.adm .gate-fields input { margin-top: 6px; padding: 12px 14px; border: 2px solid var(--rule); border-radius: 10px; background: transparent; color: var(--ink); font: 500 18px/1.4 var(--f-d); }
+.adm .gate-fields input:focus { border-color: var(--ink); background: transparent; }
+.gate-fields .gate-button { margin-top: 4px; }
+
+/* The owl: an unlit one, and a lit one on top that shows through a growing circle of light. */
+.gate-owl { position: absolute; z-index: 1; right: -5vh; bottom: -15vh; height: 104vh; max-width: 58vw; aspect-ratio: 321.5 / 369; pointer-events: none; transform-origin: 50% 85%; }
+.gate-owl svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.owl-lit { clip-path: circle(calc(var(--lit) * 112%) at 56% 36%); transition: clip-path .8s cubic-bezier(.2, .7, .2, 1); }
+/* Once lit, the dark copy would show as a thin edge. */
+.owl-unlit { transition: opacity .2s; }
+.is-day .owl-unlit { opacity: 0; transition-delay: .7s; }
+.gate .owl-white { fill: #fff; stroke: #fff; stroke-width: 3; }
+.gate .owl-lamp { fill: #fff; }
+.gate .owl-eye { fill: var(--midnight); }
+.owl-lit .owl-base { fill: #fff; }
+.owl-lit .owl-wing { fill: var(--azure); }
+.owl-lit .owl-beak { fill: var(--ember); }
+.owl-lit .owl-body { fill: var(--sapphire); transition: fill .7s; }
+.is-day .owl-lit .owl-body { fill: var(--midnight); }
+.owl-unlit .owl-base { fill: var(--midnight); }
+.owl-unlit .owl-body { fill: #0f193d; }
+.owl-unlit .owl-wing { fill: #121e48; }
+.owl-unlit .owl-beak { fill: #1b2857; }
+.gate .owl-eye, .owl-unlit .owl-lamp, .owl-unlit .owl-white { transform-box: fill-box; transform-origin: center; animation: gate-blink 6.5s infinite; }
+@keyframes gate-blink { 0%, 95.5%, 100% { transform: none; } 97.5%, 98% { transform: scaleY(.05); } }
+.says-no { animation: gate-no .75s ease-in-out .15s; }
+@keyframes gate-no { 20%, 60% { transform: rotate(-3.5deg); } 40%, 80% { transform: rotate(3.5deg); } }
+
+@media (max-width: 1100px), (orientation: portrait) {
+  .gate-main { flex: none; width: 100%; padding: clamp(12px, 4vw, 48px) var(--gutter) 0; }
+  .gate h1 { font-size: clamp(52px, 15vw, 116px); }
+  .gate-owl { position: relative; inset: auto; flex: 1 0 clamp(250px, 62vw, 560px); align-self: center; width: min(96vw, 780px); height: auto; max-width: none; aspect-ratio: auto; margin-top: 36px; }
+  .gate-owl svg { inset: 0 0 auto; height: auto; }
+}
+@media (max-width: 560px) {
+  .gate-bar { padding-block: 18px; }
+  .gate-logo img { width: 124px; height: auto; }
+  .adm .gate-back { padding: 9px 13px; font-size: 15px; }
+  .gate-lead { margin-top: 18px; font-size: 18px; }
+  .gate-form { margin-top: 30px; }
+  .gate-line { flex-direction: column; align-items: stretch; gap: 18px; }
+  .gate-line.is-code { align-items: flex-start; }
+  .adm .gate-line.is-code input { font-size: clamp(36px, 12.5vw, 52px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate, .gate *, .gate-owl { transition: none !important; animation: none !important; }
+}

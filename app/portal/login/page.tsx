@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { portalEmailReady } from "@/lib/email";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPendingTwoFa, getUser } from "@/lib/auth";
 import { googleConfigured } from "@/lib/user-auth";
 import { cancelTwoFa, login, requestCode, verifyCode, verifyTwoFa } from "../actions";
-import { Logo } from "../Logo";
+import { Gate } from "../Gate";
+import { CodeForm, EmailForm, Submit } from "./Fields";
 
 export const dynamic = "force-dynamic";
 
@@ -23,87 +25,60 @@ const ERRORS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; step?: string }> }) {
   if (await getUser()) redirect("/portal");
   const { error, step } = await searchParams;
+  const attempt = randomUUID(); // a new key empties the code box after each try
   const pending = step === "2fa" ? await getPendingTwoFa() : null;
 
   if (pending) {
     return (
-      <main className="adm-auth">
-        <div className="adm-card">
-          <Logo />
-          <h1>Two-factor check</h1>
-          <p className="adm-mute">Enter the 6-digit code from your authenticator app.</p>
-          {error && <p className="adm-alert">{ERRORS[error] ?? "Couldn't verify that code."}</p>}
-          <form action={verifyTwoFa} style={{ display: "grid", gap: 14 }}>
-            <label>
-              Authenticator code
-              <input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required autoFocus placeholder="123456" />
-            </label>
-            <button className="adm-btn">Verify &amp; sign in</button>
-          </form>
-          <form action={cancelTwoFa} style={{ marginTop: 10 }}>
-            <button className="adm-link" type="submit">Use a different account</button>
-          </form>
-        </div>
-      </main>
+      <Gate tone="day" lit={1}>
+        <h1>One more check</h1>
+        <p className="gate-lead">Enter the 6-digit code from your authenticator app.</p>
+        {error && <p className="gate-error" role="alert">{ERRORS[error] ?? "Couldn't verify that code."}</p>}
+        <CodeForm key={attempt} action={verifyTwoFa} label="Authenticator code" button="Sign in" />
+        <form action={cancelTwoFa} className="gate-more"><button className="gate-link">Use a different account</button></form>
+      </Gate>
     );
   }
 
-  const email = step === "code" ? (await cookies()).get("bz_portal_email")?.value : undefined;
+  const typed = step === "code" || error === "unknown" ? (await cookies()).get("bz_portal_email")?.value : undefined;
   const local = process.env.NODE_ENV !== "production" && !portalEmailReady();
 
-  if (email) {
+  if (typed && step === "code") {
     return (
-      <main className="adm-auth">
-        <div className="adm-card">
-          <Logo />
-          <h1>Enter your code</h1>
-          <p className="adm-mute">We&apos;re sending a 6-digit code to <b>{email}</b>. It expires in 10 minutes. Check your spam folder too.</p>
-          {local && <p className="adm-ok">Email isn&apos;t connected on this computer. The code is in the terminal running the site.</p>}
-          {error && <p className="adm-alert">{ERRORS[error] ?? "Couldn't verify that code."}</p>}
-          <form action={verifyCode} className="adm-code">
-            <label>
-              6-digit code
-              <input name="code" inputMode="numeric" pattern="[0-9 ]{6,7}" maxLength={7} autoComplete="one-time-code" required autoFocus />
-            </label>
-            <button className="adm-btn">Sign in</button>
-          </form>
+      <Gate tone="day" lit={1}>
+        <h1>Check your email</h1>
+        <p className="gate-lead">We&apos;re sending a 6-digit code to <b>{typed}</b>. It expires in 10 minutes. Check your spam folder too.</p>
+        {local && <p className="gate-note">Email isn&apos;t connected on this computer. The code is in the terminal running the site.</p>}
+        {error && <p className="gate-error" role="alert">{ERRORS[error] ?? "Couldn't verify that code."}</p>}
+        <CodeForm key={attempt} action={verifyCode} label="6-digit code" button="Sign in" />
+        <div className="gate-more">
           <form action={requestCode}>
-            <input type="hidden" name="email" value={email} />
-            <button className="adm-link">Send a new code</button>
+            <input type="hidden" name="email" value={typed} />
+            <Submit className="gate-link" busy="Sending…">Send a new code</Submit>
           </form>
-          <a className="adm-link" href="/portal/login">Use a different email</a>
+          <a className="gate-link" href="/portal/login">Use a different email</a>
         </div>
-      </main>
+      </Gate>
     );
   }
 
   return (
-    <main className="adm-auth">
-      <div className="adm-card">
-        <Logo />
-        <h1>Team Portal</h1>
-        <p className="adm-mute">Only Bellorzy team members can sign in.</p>
-        {error && <p className="adm-alert">{ERRORS[error] ?? "Couldn't sign you in."}</p>}
-        {googleConfigured() && (
-          <>
-            <a className="adm-btn ghost" href="/api/auth/google?for=portal">Continue with Google</a>
-            <p className="adm-or">or</p>
-          </>
-        )}
-        <form action={requestCode} className="adm-code">
-          <label>Your email address<input name="email" type="email" autoComplete="email" required autoFocus /></label>
-          <button className="adm-btn">Get code</button>
-        </form>
-        <details className="adm-pw" open={error === "wrong"}>
-          <summary>Use a password instead</summary>
-          <form action={login} style={{ display: "grid", gap: 14, marginTop: 14 }}>
+    <Gate tone="night" no={!!error}>
+      <h1>Team Portal</h1>
+      <p className="gate-lead">Only Bellorzy team members can sign in. Not on the list? Ask an admin to add your email.</p>
+      {error && <p className="gate-error" id="gate-error" role="alert">{ERRORS[error] ?? "Couldn't sign you in."}</p>}
+      <EmailForm wrong={typed} />
+      <div className="gate-more">
+        {googleConfigured() && <a className="gate-link" href="/api/auth/google?for=portal">Continue with Google</a>}
+        <details className="gate-pw" open={error === "wrong"}>
+          <summary className="gate-link">Use a password instead</summary>
+          <form action={login} className="gate-fields">
             <label>Email<input name="email" type="email" autoComplete="email" required /></label>
             <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
-            <button className="adm-btn ghost">Sign in</button>
+            <Submit busy="Checking…">Sign in</Submit>
           </form>
         </details>
-        <p className="adm-mute adm-small">Not on the list? Ask an admin to add your email.</p>
       </div>
-    </main>
+    </Gate>
   );
 }

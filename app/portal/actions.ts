@@ -43,13 +43,14 @@ export async function requestCode(fd: FormData) {
   if ((await checkRateLimit(`portal_code:ip:${ip}`, 20, 15 * 60_000)) || (await checkRateLimit(`portal_code:email:${email}`, 5, 15 * 60_000))) {
     redirect("/portal/login?error=slow");
   }
+  // Kept for both outcomes: the code step needs it, and the error step puts it back in the box to correct.
+  (await cookies()).set(EMAIL_COOKIE, email, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/portal", maxAge: 600 });
   const user = await findTeamMember(email);
   if (!user) redirect("/portal/login?error=unknown");
   // Sent after the response, so nobody waits for the mail server.
   after(async () => {
     await sendPortalCode(user.email, await createPortalCode(user.id));
   });
-  (await cookies()).set(EMAIL_COOKIE, email, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/portal", maxAge: 600 });
   redirect("/portal/login?step=code");
 }
 
