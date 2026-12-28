@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const code = url.searchParams.get("code");
   if (!code || !expected || url.searchParams.get("state") !== expected) return fail("state");
   try {
-    const origin = process.env.SITE_URL || url.origin;
+    const origin = (process.env.SITE_URL || url.origin).replace(/\/+$/, "");
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },

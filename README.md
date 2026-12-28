@@ -9,7 +9,7 @@ Needs Node.js 20.9 or newer.
 Then open http://localhost:3000
 
 Without `DATABASE_URL`, the site uses its own local database in `.data/`. Stop `npm run dev` before you run
-`db:seed` or `admin:invite`, because only one program can open that database at a time.
+`db:seed` or `team:sync`, because only one program can open that database at a time.
 
 ## Team portal
 
