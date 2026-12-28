@@ -2,16 +2,16 @@ import { randomUUID } from "node:crypto";
 import { portalEmailReady } from "@/lib/email";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { GoogleMark } from "@/components/GoogleMark";
 import { getPendingTwoFa, getUser } from "@/lib/auth";
 import { googleConfigured } from "@/lib/user-auth";
-import { cancelTwoFa, login, requestCode, verifyCode, verifyTwoFa } from "../actions";
+import { cancelTwoFa, requestCode, verifyCode, verifyTwoFa } from "../actions";
 import { Gate } from "../Gate";
 import { CodeForm, EmailForm, Submit } from "./Fields";
 
 export const dynamic = "force-dynamic";
 
 const ERRORS: Record<string, string> = {
-  wrong: "Invalid email or password.",
   code: "That code is wrong or has expired. After five wrong tries, ask for a new one.",
   email: "Enter a valid email address.",
   unknown: "This email isn't linked to the Bellorzy team. Try again with the email your team has for you.",
@@ -63,22 +63,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <Gate tone="night" mood={error === "unknown" || error === "wrong" ? "angry" : error ? "no" : undefined}>
+    <Gate tone="night" mood={error === "unknown" || error === "notteam" ? "angry" : error ? "no" : undefined}>
       <h1>Team Portal</h1>
       <p className="gate-lead">Only Bellorzy team members can sign in. Not on the list? Ask an admin to add your email.</p>
       {error && <p className="gate-error" id="gate-error" role="alert">{ERRORS[error] ?? "Couldn't sign you in."}</p>}
       <EmailForm key={attempt} wrong={typed} />
-      <div className="gate-more">
-        {googleConfigured() && <a className="gate-link" href="/api/auth/google?for=portal">Continue with Google</a>}
-        <details className="gate-pw" open={error === "wrong"}>
-          <summary className="gate-link">Use a password instead</summary>
-          <form action={login} className="gate-fields">
-            <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-            <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
-            <Submit busy="Checking…">Sign in</Submit>
-          </form>
-        </details>
-      </div>
+      {googleConfigured() && <a className="gate-google" href="/api/auth/google?for=portal"><GoogleMark />Continue with Google</a>}
     </Gate>
   );
 }

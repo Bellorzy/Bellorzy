@@ -21,7 +21,6 @@ const scryptAsync = (pw: string, salt: Buffer, keylen: number, opts?: { N: numbe
 export const SESSION_COOKIE = "bz_session";
 export const TWO_FA_COOKIE = "bz_2fa";
 const SESSION_DAYS = 14;
-const INVITE_DAYS = 7;
 
 export type AdminUser = { id: string; email: string; name: string; role: "admin" | "member"; designation: string | null; totpEnabled: boolean };
 
@@ -198,26 +197,4 @@ export async function requireAdmin(): Promise<AdminUser> {
   const user = await requireUser();
   if (user.role !== "admin") redirect("/portal?error=admins-only");
   return user;
-}
-
-/** Creates (or refreshes) an invite; returns the raw token to put in the link. */
-export async function createInvite(email: string, name: string, role: "admin" | "member") {
-  const token = newToken();
-  const db = await getDb();
-  const values = { email: email.toLowerCase().trim(), name: name.trim(), role, inviteTokenHash: sha256(token), inviteExpiresAt: new Date(Date.now() + INVITE_DAYS * 864e5) };
-  await db
-    .insert(schema.adminUsers)
-    .values(values)
-    .onConflictDoUpdate({ target: schema.adminUsers.email, set: { name: values.name, role, inviteTokenHash: values.inviteTokenHash, inviteExpiresAt: values.inviteExpiresAt, active: true } });
-  return token;
-}
-
-export async function findInvite(token: string) {
-  const db = await getDb();
-  const [row] = await db
-    .select()
-    .from(schema.adminUsers)
-    .where(and(eq(schema.adminUsers.inviteTokenHash, sha256(token)), isNotNull(schema.adminUsers.inviteExpiresAt), gt(schema.adminUsers.inviteExpiresAt, new Date())))
-    .limit(1);
-  return row ?? null;
 }

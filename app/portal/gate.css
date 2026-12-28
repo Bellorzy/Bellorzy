@@ -38,13 +38,10 @@
 .gate-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 32px; width: 100%; margin-top: 28px; }
 .adm .gate .gate-link { display: inline-block; padding: 4px 0; font: 600 17px/1.5 var(--f-d); color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; }
 .adm .gate .gate-link:hover { text-decoration-color: var(--ember); }
-.adm .gate-pw summary::before, .adm .gate-pw[open] summary::before { content: none; }
-.gate-pw[open] { width: min(420px, 100%); }
-.gate-fields { display: grid; gap: 18px; width: min(420px, 100%); margin-top: 24px; justify-items: start; }
-.adm .gate-fields label { width: 100%; }
-.adm .gate-fields input { margin-top: 6px; padding: 12px 14px; border: 2px solid var(--rule); border-radius: 10px; background: transparent; color: var(--ink); font: 500 18px/1.4 var(--f-d); }
-.adm .gate-fields input:focus { border-color: var(--ink); background: transparent; }
-.gate-fields .gate-button { margin-top: 4px; }
+.adm .gate a.gate-google { display: inline-flex; align-items: center; gap: 14px; margin-top: 32px; padding: 13px 24px; border: 2px solid var(--rule); border-radius: 10px; color: var(--ink); font-size: 18px; font-weight: 600; line-height: 1.5; text-decoration: none; transition: border-color .2s; }
+.adm .gate a.gate-google:hover { border-color: var(--ink); }
+.gate-google svg { flex: none; width: 22px; height: 22px; }
+@media (max-width: 560px) { .adm .gate a.gate-google { justify-content: center; width: 100%; } }
 
 /* The owl: an unlit one, and a lit one on top that shows through a growing circle of light. */
 .gate-owl { position: absolute; z-index: 1; right: -5vh; bottom: -15vh; height: 104vh; max-width: 58vw; aspect-ratio: 321.5 / 369; pointer-events: none; transform-origin: 50% 85%; }

@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const portal = url.searchParams.get("for") === "portal";
   if (!googleConfigured()) return NextResponse.redirect(new URL(portal ? "/portal/login?error=google" : "/login?error=not-configured", url));
   const state = newToken();
-  const origin = process.env.SITE_URL || url.origin;
+  const origin = (process.env.SITE_URL || url.origin).replace(/\/+$/, "");
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   auth.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID!);
   auth.searchParams.set("redirect_uri", `${origin}/api/auth/google/callback`);

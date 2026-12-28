@@ -10,14 +10,10 @@ import {
   clearPendingTwoFa,
   createSession,
   destroySession,
-  findInvite,
   getPendingTwoFa,
-  hashPassword,
-  passwordProblem,
   requireAdmin,
   requireUser,
   revokeAllAdminSessions,
-  verifyPassword,
 } from "@/lib/auth";
 import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type ApplicationStatus } from "@/lib/data";
 import { getDb, schema } from "@/lib/db";
@@ -68,21 +64,9 @@ export async function verifyCode(fd: FormData) {
   redirect(await finishPortalLogin(user, "an email code"));
 }
 
-export async function login(fd: FormData) {
-  const email = str(fd, "email").toLowerCase();
-  const password = String(fd.get("password") ?? "");
-  const ip = clientIp(await headers());
-  if ((await checkRateLimit(`portal_login:ip:${ip}`, 10, 15 * 60_000)) || (await checkRateLimit(`portal_login:email:${email}`, 8, 15 * 60_000))) {
-    redirect("/portal/login?error=slow");
-  }
-  const user = await findTeamMember(email);
-  if (!user || !(await verifyPassword(password, user.passwordHash))) redirect("/portal/login?error=wrong");
-  redirect(await finishPortalLogin(user, "a password"));
-}
-
 export async function verifyTwoFa(fd: FormData) {
   const userId = await getPendingTwoFa();
-  if (!userId) redirect("/portal/login?error=wrong");
+  if (!userId) redirect("/portal/login?error=state");
   const ip = clientIp(await headers());
   if ((await checkRateLimit(`portal_2fa:ip:${ip}`, 10, 15 * 60_000)) || (await checkRateLimit(`portal_2fa:user:${userId}`, 6, 15 * 60_000))) {
     redirect("/portal/login?step=2fa&error=slow");
@@ -113,21 +97,6 @@ export async function logout() {
   await clearPendingTwoFa();
   await destroySession();
   redirect("/portal/login");
-}
-
-export async function acceptInvite(fd: FormData) {
-  const token = str(fd, "token");
-  const password = String(fd.get("password") ?? "");
-  const invite = await findInvite(token);
-  if (!invite) redirect(`/portal/invite/${encodeURIComponent(token)}?error=expired`);
-  if (password !== String(fd.get("confirm") ?? "")) redirect(`/portal/invite/${encodeURIComponent(token)}?error=match`);
-  const problem = passwordProblem(password);
-  if (problem) redirect(`/portal/invite/${encodeURIComponent(token)}?error=${encodeURIComponent(problem)}`);
-  const db = await getDb();
-  await db.update(schema.adminUsers).set({ passwordHash: await hashPassword(password), inviteTokenHash: null, inviteExpiresAt: null, active: true }).where(eq(schema.adminUsers.id, invite.id));
-  await createSession(invite.id);
-  await logActivity("member.joined", `${invite.name} set up their account`, { actorId: invite.id });
-  redirect("/portal");
 }
 
 export async function updateApplicationStatus(fd: FormData) {
@@ -184,24 +153,6 @@ export async function deactivateMember(fd: FormData) {
   revalidatePath("/portal/members");
 }
 
-export async function changePassword(fd: FormData) {
-  const me = await requireUser();
-  const current = String(fd.get("current") ?? "");
-  const next = String(fd.get("password") ?? "");
-  if (next !== String(fd.get("confirm") ?? "")) redirect("/portal/account?error=match");
-  const problem = passwordProblem(next);
-  if (problem) redirect(`/portal/account?error=${encodeURIComponent(problem)}`);
-  const db = await getDb();
-  const [row] = await db.select({ hash: schema.adminUsers.passwordHash }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
-  if (!(await verifyPassword(current, row?.hash ?? null))) redirect("/portal/account?error=current");
-  await db.update(schema.adminUsers).set({ passwordHash: await hashPassword(next) }).where(eq(schema.adminUsers.id, me.id));
-  // Revoke all previous sessions and issue a fresh rotated session after a password change.
-  await revokeAllAdminSessions(me.id);
-  await createSession(me.id);
-  await logActivity("auth.password", `${me.name} changed their password`, { actorId: me.id });
-  redirect("/portal/account?ok=1");
-}
-
 export async function startTotpSetup() {
   const me = await requireUser();
   // Turning 2FA off needs the disable form, so an open session alone can't reset it.
@@ -234,12 +185,9 @@ export async function enableTotp(fd: FormData) {
 
 export async function disableTotp(fd: FormData) {
   const me = await requireUser();
-  const current = String(fd.get("current") ?? "");
   const db = await getDb();
-  const [row] = await db.select({ hash: schema.adminUsers.passwordHash, secret: schema.adminUsers.totpSecret }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
-  // People who sign in by email code have no password, so they confirm with the authenticator instead.
-  const allowed = row?.hash ? await verifyPassword(current, row.hash) : !!row?.secret && verifyTotp(row.secret, str(fd, "code"));
-  if (!allowed) redirect(`/portal/account?error=${row?.hash ? "current" : "totp"}`);
+  const [row] = await db.select({ secret: schema.adminUsers.totpSecret }).from(schema.adminUsers).where(eq(schema.adminUsers.id, me.id)).limit(1);
+  if (!row?.secret || !verifyTotp(row.secret, str(fd, "code"))) redirect("/portal/account?error=totp");
   await db.update(schema.adminUsers).set({ totpSecret: null, totpEnabled: false }).where(eq(schema.adminUsers.id, me.id));
   await logActivity("auth.2fa", `${me.name} disabled 2FA`, { actorId: me.id });
   redirect("/portal/account?ok2fa=off");
