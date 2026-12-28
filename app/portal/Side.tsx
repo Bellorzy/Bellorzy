@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { ThemeButton } from "./(panel)/ThemeButton";
 
 export type NavItem = [href: string, label: string, waiting?: number];
 
@@ -16,6 +17,7 @@ export function Side({ groups, children }: { groups: NavItem[][]; children: Reac
     <aside className={`adm-side${open ? " is-open" : ""}`}>
       <div className="adm-side-top">
         <Link href="/portal" aria-label="Portal overview"><img src="/logo-white.svg" alt="Bellorzy" width="132" height="33" /></Link>
+        <ThemeButton />
         <button type="button" className="adm-menu" aria-expanded={open} aria-controls="portal-menu" onClick={() => setOpenAt(open ? null : path)}>
           {open ? "Close" : "Menu"}{!open && waiting > 0 && <b>{waiting}</b>}
         </button>
