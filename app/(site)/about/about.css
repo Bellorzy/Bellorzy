@@ -2,7 +2,8 @@
 .c-mission { padding: clamp(56px, 9vw, 136px) var(--gutter) 0; text-align: center; }
 .c-mission > * { margin-inline: auto; }
 .c-mission, .c-story, .c-stats, .c-beliefs { --blue-ink: #2b55ff; --azure-ink: #0a80d8; --ember-ink: #e4531c; }
-.c-mission h1 { max-width: 11em; font-size: clamp(40px, 6.2vw, 92px); line-height: 1.08; letter-spacing: -0.04em; }
+/* Lines get a little shorter as they go down, so the headline sits as one centred shape. */
+.c-mission h1 { max-width: 11em; text-wrap: wrap; font-size: clamp(40px, 6.2vw, 92px); line-height: 1.08; letter-spacing: -0.04em; }
 /* See the unseen: the words start faint and come into the light, and the beak lands last. */
 .c-mission h1 > span { animation: c-light 0.6s ease-out both; }
 .c-mission .is-blue { color: var(--blue-ink); }
@@ -11,9 +12,10 @@
 @keyframes c-light { from { color: #cdd4e4; } }
 .beak-end { white-space: nowrap; }
 .beak { display: inline-block; width: 0.2em; height: 0.32em; margin-left: 0.1em; vertical-align: -0.035em; fill: var(--ember); }
-.c-mission .beak { animation: c-land 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 1.5s both; }
+/* The beak hangs outside the line, so the words are what is centred. */
+.c-mission .beak { margin-right: -0.3em; animation: c-land 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 1.5s both; }
 @keyframes c-land { from { opacity: 0; transform: translateY(-0.5em); } }
-.c-mission > p { max-width: 34em; margin-top: 28px; color: var(--slate); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; text-wrap: balance; }
+.c-mission > p { max-width: 41em; margin-top: 28px; color: var(--slate); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; text-wrap: balance; }
 .c-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: min(1160px, 100%); margin-top: clamp(40px, 5vw, 72px); }
 .c-pics img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; }
 
