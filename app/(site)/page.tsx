@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Go from "@/components/Go";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import Partners from "@/components/Partners";
 import Results from "@/components/Results";
 import { getArticles, getEvents, getProjects } from "@/lib/data";
 import { photosOf } from "@/lib/photos";
@@ -85,6 +86,14 @@ export default async function Home() {
                 <Go className="h-go" href="/services/partners">Discuss a partnership</Go>
               </article>
             </div>
+          </div>
+        </section>
+
+        {/* Community partners */}
+        <section aria-labelledby="partners">
+          <div className="wrap is-tight">
+            <h2 id="partners">Our community partners</h2>
+            <Partners />
           </div>
         </section>
 
