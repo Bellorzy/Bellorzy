@@ -16,6 +16,8 @@ export const metadata: Metadata = { title: "Company", description: "What Bellorz
 export const revalidate = 300;
 
 const MISSION = "We help students turn what they learn into things they have built.";
+/** The words that light up in the owl’s colours. */
+const LIT: Record<string, string> = { students: "is-blue", learn: "is-azure", "built.": "is-ember" };
 
 /** When, what, more, and where to read about it. Keep to things that happened. */
 const STORY: [string, string, string, string?, string?][] = [
@@ -48,7 +50,7 @@ export default async function AboutPage() {
     <Page>
       {/* 1. Purpose */}
       <section className="c-mission">
-        <h1 aria-label={MISSION}>{MISSION.split(" ").map((w, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${0.25 + i * 0.13}s` }}>{w} </span>)}</h1>
+        <h1 aria-label={MISSION}>{MISSION.split(" ").map((w, i) => <span key={i} aria-hidden="true" className={LIT[w]} style={{ animationDelay: `${0.25 + i * 0.13}s` }}>{w} </span>)}</h1>
         <p>Bellorzy is a tech community run entirely by students. It started at GLA University and is open to every college in India.</p>
         <div className="c-pics">
           <EventPhoto photo={crowd} sizes="(max-width: 760px) 92vw, 680px" />
