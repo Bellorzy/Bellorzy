@@ -28,10 +28,8 @@ h2 { font-size: clamp(38px, 5.4vw, 76px); }
 .menu-button { display: none; }
 [id] { scroll-margin-top: 84px; }
 
-.hero { --x: 74%; --y: 42%; position: relative; min-height: clamp(600px, calc(100svh - 84px), 940px); padding-bottom: 96px; overflow: hidden; background: var(--azure); }
+.hero { position: relative; min-height: clamp(600px, calc(100svh - 84px), 940px); padding-bottom: 96px; overflow: hidden; background: var(--azure); }
 .hero.is-night { background: radial-gradient(ellipse 52% 74% at 74% 48%, #1f5bd8 0%, #142a78 38%, #0a1230 72%); color: #fff; }
-/* The hidden pattern. It only shows where the light is. */
-.hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, currentColor 1.6px, transparent 2px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(circle 300px at var(--x) var(--y), #000, transparent); mask-image: radial-gradient(circle 300px at var(--x) var(--y), #000, transparent); opacity: 0.75; }
 .is-night .owl-body { fill: #050a1c; }
 .is-night .hero-owl { filter: drop-shadow(0 0 2px #7cc4ff) drop-shadow(0 0 34px rgb(31 162 255 / 0.55)); }
 .hero-text { position: absolute; z-index: 2; left: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter))); top: calc(50% - 40px); transform: translateY(-50%); width: min(680px, 48vw); pointer-events: none; }
@@ -175,8 +173,6 @@ h2 { font-size: clamp(38px, 5.4vw, 76px); }
 }
 @media (max-width: 1000px), (orientation: portrait) {
   .hero { display: flex; flex-direction: column; min-height: max(640px, calc(100svh - 72px)); max-height: none; padding-bottom: 0; }
-  .hero::before { -webkit-mask-image: radial-gradient(circle 190px at var(--x) var(--y), #000, transparent); mask-image: radial-gradient(circle 190px at var(--x) var(--y), #000, transparent); }
-  .hero { --y: 78%; --x: 50%; }
   .hero.is-night { background: radial-gradient(ellipse 90% 46% at 50% 72%, #1f5bd8 0%, #142a78 45%, #0a1230 80%); }
   .hero-text { position: relative; left: 0; top: 0; transform: none; width: auto; margin: 0 var(--gutter); padding-top: clamp(36px, 7vw, 72px); }
   .hero h1 { font-size: clamp(56px, 17vw, 140px); }

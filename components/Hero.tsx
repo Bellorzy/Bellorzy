@@ -1,26 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Go from "./Go";
 import Owl from "./Owl";
 
-/** It opens in the dark. A light follows the mouse and shows the pattern hidden behind the owl. */
+/** It opens in the dark. The button, or a click on the owl, turns the lights on. */
 export default function Hero() {
-  const box = useRef<HTMLElement>(null);
   const [day, setDay] = useState(false);
   const [blink, setBlink] = useState(0);
   const flip = () => {
     setDay((d) => !d);
     setBlink((b) => b + 1);
   };
-  const light = (e: React.PointerEvent) => {
-    const r = box.current!.getBoundingClientRect();
-    box.current!.style.setProperty("--x", `${e.clientX - r.left}px`);
-    box.current!.style.setProperty("--y", `${e.clientY - r.top}px`);
-  };
 
   return (
-    <section ref={box} className={`hero ${day ? "is-day" : "is-night"}`} onPointerMove={light}>
+    <section className={`hero ${day ? "is-day" : "is-night"}`}>
       <div className="hero-text">
         <h1>See the Unseen</h1>
         <p>Join a workshop, build a project or bring Bellorzy to your campus.</p>
