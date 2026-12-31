@@ -150,8 +150,8 @@ export const seedTeam: TeamMember[] = [
     "name": "Parv Mishra",
     "role": "Chief Technology Officer",
     "color": "#38BDF8",
-    "photo": "/assets/team/parv.jpg",
-    "photoPosition": "70% 30%"
+    "photo": "/assets/team/parv-2.jpg",
+    "photoPosition": "50% 50%"
   },
   {
     "name": "Deepak",

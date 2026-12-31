@@ -4,7 +4,6 @@
  * It is listed by file, so a new photo with a new name starts plain and needs no line here.
  */
 const FRAMES: Record<string, { zoom: number; at: string }> = {
-  "/assets/team/parv.jpg": { zoom: 2.5, at: "75% 26%" },
   "/assets/team/anmol.jpg": { zoom: 1.3, at: "98% 0%" },
   "/assets/team/dhruv.jpg": { zoom: 1.8, at: "46% 47%" },
 };
@@ -15,5 +14,6 @@ export const frameOf = (photo: string) => FRAMES[photo] ?? { zoom: 1, at: "50% 5
 const NEWER: Record<string, string> = {
   "/assets/team/abhishek.jpg": "/assets/team/abhishek-2.jpg",
   "/assets/team/anirudh.jpg": "/assets/team/anirudh-2.jpg",
+  "/assets/team/parv.jpg": "/assets/team/parv-2.jpg",
 };
 export const newest = (photo: string | null) => (photo && NEWER[photo]) || photo;
