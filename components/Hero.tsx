@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Header from "./Header";
+import Go from "./Go";
 import Owl from "./Owl";
-import { site } from "@/lib/site";
 
 export default function Hero() {
   const [night, setNight] = useState(false);
@@ -15,25 +14,14 @@ export default function Hero() {
 
   return (
     <section className={`hero ${night ? "is-night" : ""}`}>
-      <Header />
-
       <div className="hero-text">
         <h1>See the Unseen</h1>
-        <div className="swap" aria-live="polite">
-          <p className="day-line" aria-hidden={night}>
-            Bellorzy is a student-run tech community. It is open to every college in India, and to people who have never
-            built anything yet.
-          </p>
-          <p className="night-line" aria-hidden={!night}>
-            The first commit. The demo that crashed. The project you never showed anyone. That is the work we look for.
-          </p>
-        </div>
+        <p>Join a workshop, build a project or bring Bellorzy to your campus.</p>
         <div className="actions">
-          <a className="button" href={site.actionHref} target="_blank" rel="noreferrer">{site.actionLabel}</a>
-          <button type="button" className="text-button" onClick={flip}>
-            {night ? "Turn the lights on" : "Turn the lights off"}
-          </button>
+          <Go className="button" href="/events">Explore events</Go>
+          <Go className="button is-line" href="/services">Work with us</Go>
         </div>
+        <button type="button" className="text-button" onClick={flip}>{night ? "Turn the lights on" : "Turn the lights off"}</button>
       </div>
 
       {/* Mouse shortcut for the lights button above, so it is hidden from keyboards and screen readers. */}

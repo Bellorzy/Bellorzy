@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { PENDING, site } from "./lib/site";
 
 const nextConfig: NextConfig = {
   // This folder is the project root (stops Next.js picking up stray lockfiles in parent folders).
@@ -31,6 +32,10 @@ const nextConfig: NextConfig = {
       { source: "/about.html", destination: "/about", permanent: true },
       { source: "/projects.html", destination: "/projects", permanent: true },
       { source: "/links.html", destination: "/links", permanent: true },
+      // Short links from the website plan. Temporary, because where they go can change.
+      { source: "/join", destination: site.actionHref, permanent: false },
+      { source: "/host", destination: "/events#host", permanent: false },
+      ...PENDING.flatMap(([source, destination]) => [source, `${source}/:path*`].map((from) => ({ source: from, destination, permanent: false }))),
       { source: "/admin", destination: "/portal", permanent: false },
       { source: "/admin/:path*", destination: "/portal/:path*", permanent: false },
     ];

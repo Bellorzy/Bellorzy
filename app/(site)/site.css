@@ -1,6 +1,5 @@
 /* Inner pages, forms, shop. The x- prefix came with the components from the old site. */
 .page { background: #fff; }
-.page:has(.head) > .bar { background: var(--azure); }
 .head { position: relative; overflow: hidden; background: var(--azure); }
 .head .wrap { padding-block: clamp(40px, 6vw, 88px) clamp(56px, 7vw, 104px); min-height: clamp(300px, 30vw, 440px); }
 .head h1 { max-width: 9em; font-size: clamp(52px, 8.4vw, 128px); line-height: 0.95; letter-spacing: -0.045em; }
