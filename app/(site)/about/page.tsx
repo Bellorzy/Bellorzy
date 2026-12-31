@@ -4,7 +4,6 @@ import { ArticleArt, PartnershipArt, WorkshopArt } from "@/components/Art";
 import EventPhoto from "@/components/EventPhoto";
 import Gaze from "@/components/Gaze";
 import Go from "@/components/Go";
-import Owl from "@/components/Owl";
 import Page from "@/components/Page";
 import { Terminal } from "@/components/site/Terminal";
 import { getEvents, getProjects, getStats, getTeam } from "@/lib/data";
@@ -51,8 +50,7 @@ export default async function AboutPage() {
         <p className="c-purpose">We help students turn what they learn into things they have built.</p>
         <p>Bellorzy is a tech community run entirely by students. It started at GLA University and is open to every college in India.</p>
         <div className="c-pics">
-          <EventPhoto photo={crowd} sizes="(max-width: 760px) 92vw, 680px" />
-          <div className="c-owl"><Owl /></div>
+          <EventPhoto photo={crowd} sizes="(max-width: 760px) 92vw, 570px" />
           <img src="/assets/projects/codeorbit-800.webp" alt="CodeOrbit, our open-source study tracker" width={800} height={450} />
         </div>
       </section>
