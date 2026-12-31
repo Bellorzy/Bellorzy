@@ -3,6 +3,9 @@ import { SOCIAL } from "@/lib/social";
 import Go from "./Go";
 import { SocialIcon } from "./site/Icon";
 
+/** The servers run on UTC, so a new year would reach India five and a half hours late. */
+const yearInIndia = () => new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
+
 export default function Footer() {
   return (
     <footer className="footer">
@@ -21,7 +24,7 @@ export default function Footer() {
           ))}
         </nav>
         <div className="foot-end">
-          <p>© {new Date().getFullYear()} Bellorzy</p>
+          <p>© {yearInIndia()} Bellorzy</p>
           <ul className="foot-legal">{LEGAL.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
           <ul className="foot-social">
             {SOCIAL.filter((s) => s.k !== "mail").map((s) => (
