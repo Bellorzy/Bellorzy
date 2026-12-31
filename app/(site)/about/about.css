@@ -63,9 +63,9 @@
 .c-story h3 { margin: 2px 0 4px; font-size: 24px; line-height: 1.25; }
 .c-story li p { max-width: 32em; color: var(--slate); }
 
-/* Why Bellorzy: a picture and a piece of writing, with no boxes. */
-.c-why { display: grid; grid-template-columns: 5fr 6fr; gap: 48px clamp(48px, 8vw, 120px); align-items: start; }
-.c-sight { position: sticky; top: 112px; }
+/* Why Bellorzy: a piece of writing and a picture, with no boxes. The picture is on the right, the opposite of Our story above it. */
+.c-why { display: grid; grid-template-columns: 6fr 5fr; gap: 48px clamp(48px, 8vw, 120px); align-items: start; }
+.c-sight { position: sticky; top: 112px; order: 1; }
 .c-sight > svg:first-child { display: block; width: 100%; height: auto; }
 .c-sight > svg:last-child { position: absolute; left: 50%; bottom: 2%; width: 44%; transform: translateX(-50%); }
 .c-why .lead { margin-top: 16px; text-wrap: pretty; }
@@ -128,7 +128,7 @@
   .c-pics { grid-template-columns: 1fr; gap: 12px; }
   .c-story, .c-why, .c-beliefs, .c-links { grid-template-columns: 1fr; }
   .c-story > div:first-child { position: static; }
-  .c-sight { position: relative; top: 0; width: min(300px, 78%); margin-inline: auto; }
+  .c-sight { position: relative; top: 0; order: 0; width: min(300px, 78%); margin-inline: auto; }
   .c-team { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) { .c-cards { grid-template-columns: 1fr; } }
