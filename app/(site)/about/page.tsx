@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArticleArt, PartnershipArt, WorkshopArt } from "@/components/Art";
 import EventPhoto from "@/components/EventPhoto";
+import Gaze from "@/components/Gaze";
 import Go from "@/components/Go";
 import Owl from "@/components/Owl";
 import Page from "@/components/Page";
@@ -14,10 +15,6 @@ import "./about.css";
 export const metadata: Metadata = { title: "Company", description: "What Bellorzy is for, how it started, what we have done and who runs it." };
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
 export const revalidate = 300;
-
-const MISSION = "We help students turn what they learn into things they have built.";
-/** The words that light up in the owl’s colours. */
-const LIT: Record<string, string> = { students: "is-blue", learn: "is-azure", "built.": "is-ember" };
 
 /** When, what, more, and where to read about it. Keep to things that happened. */
 const STORY: [string, string, string, string?, string?][] = [
@@ -50,7 +47,8 @@ export default async function AboutPage() {
     <Page>
       {/* 1. Purpose */}
       <section className="c-mission">
-        <h1 aria-label={MISSION}>{MISSION.split(" ").map((w, i) => <span key={i} aria-hidden="true" className={LIT[w]} style={{ animationDelay: `${0.25 + i * 0.13}s` }}>{w} </span>)}</h1>
+        <Gaze />
+        <p className="c-purpose">We help students turn what they learn into things they have built.</p>
         <p>Bellorzy is a tech community run entirely by students. It started at GLA University and is open to every college in India.</p>
         <div className="c-pics">
           <EventPhoto photo={crowd} sizes="(max-width: 760px) 92vw, 680px" />
