@@ -10,7 +10,7 @@ export const seedEvents: EventItem[] = [
     "status": "past",
     "dateLabel": "10 Oct 2026",
     "startsOn": "2026-10-10",
-    "location": "GLA University",
+    "location": "Online, Google Meet",
     "format": "Workshop + ideathon, 6 hrs",
     "summary": "Six hours on how hackathons really work, then an ideathon to try it.",
     "description": "Our first event. An afternoon on how hackathons actually work: picking a problem, scoping it down, building a demo and pitching it. That was followed by an ideathon where teams tried it for real.",

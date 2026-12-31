@@ -5,6 +5,7 @@
 export type Photo = { name: string; alt: string; /** Only the 800 file exists, so it is never shown large. */ small?: boolean };
 
 const PHOTOS: Record<string, Photo[]> = {
+  artifact: [{ name: "artifact-portfolio", small: true, alt: "The portfolio site shown on screen during the workshop, with a menu and a portrait photo" }],
   origin: [{ name: "origin-idea-collision", small: true, alt: "A slide from the workshop called Idea Collision: late assignment submissions plus food delivery apps makes live assignment tracking" }],
   "corporate-glitch-26": [
     { name: "corporate-glitch-26-everyone", alt: "A room full of hackathon participants posing for a group photo, with laptops on the tables in front" },

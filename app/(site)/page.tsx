@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Art, { artFor, type ArtKind } from "@/components/Art";
 import EventPhoto from "@/components/EventPhoto";
 import Footer from "@/components/Footer";
@@ -76,7 +77,11 @@ export default async function Home() {
                 <div className="card-pic"><Art kind="desks" /></div>
                 <h3>Campus workshops</h3>
                 <p>Hands-on sessions for beginners, with laptops open. We bring the people and the material.</p>
-                {onCampus && <p className="h-proof">Already done: <Go href={`/events/${onCampus.id}`}>{onCampus.title}</Go> at {onCampus.location}, {onCampus.dateLabel}.</p>}
+                {onCampus ? (
+                  <p className="h-proof">Already done: <Go href={`/events/${onCampus.id}`}>{onCampus.title}</Go> at {onCampus.location}, {onCampus.dateLabel}.</p>
+                ) : own.length > 0 && (
+                  <p className="h-proof">Taught online so far: {own.slice(0, 2).map((e, i) => <Fragment key={e.id}>{i > 0 && " and "}<Go href={`/events/${e.id}`}>{e.title}</Go></Fragment>)}.</p>
+                )}
                 <Go className="button" href="/services/campus">Bring one to your campus</Go>
               </article>
               <article>
