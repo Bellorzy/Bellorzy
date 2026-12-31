@@ -22,8 +22,8 @@ export default async function EventsPage() {
   const past = events.filter((e) => e.status === "past").sort((a, b) => (b.startsOn ?? "").localeCompare(a.startsOn ?? ""));
   return (
     <Page title="Events" lead="Our own workshops, and the hackathons we partner on. Most of them start from zero.">
-      {upcoming.map((e) => (
-        <section className="x-next" key={e.id}>
+      {upcoming.map((e, i) => (
+        <section className="x-next" id={i === 0 ? "upcoming" : undefined} key={e.id}>
           <div className="wrap split">
             <div>
               <p>Next up</p>
@@ -37,7 +37,7 @@ export default async function EventsPage() {
           </div>
         </section>
       ))}
-      <section className="light"><div className="wrap"><h2>Past events</h2><EventRows events={past} /></div></section>
+      <section className="light" id="past"><div className="wrap"><h2>Past events</h2><EventRows events={past} /></div></section>
       <section className="mist" id="host">
         <div className="wrap split">
           <div>

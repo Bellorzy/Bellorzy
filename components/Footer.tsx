@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { PAGES, site } from "@/lib/site";
+import { FOOTER, site } from "@/lib/site";
 import { SOCIAL } from "@/lib/social";
+import Go from "./Go";
 import { SocialIcon } from "./site/Icon";
 
 export default function Footer() {
@@ -9,20 +9,25 @@ export default function Footer() {
       <div className="wrap foot">
         <div className="foot-brand">
           <img src="/logo-white.svg" alt="Bellorzy" width="180" height="45" loading="lazy" />
-          <p>By students, for students. Bellorzy was called Let’s Cook until December 2026.</p>
+          <p>A tech community run by students. Bellorzy was called Let’s Cook until December 2026.</p>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>
-        <ul className="foot-pages">
-          {PAGES.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}
-          <li><Link href="/links">All links</Link></li>
-          <li><Link href="/account">Your account</Link></li>
-          <li><a href="/portal">Team portal</a></li>
-        </ul>
-        <ul className="foot-social">
-          {SOCIAL.filter((s) => s.k !== "mail").map((s) => (
-            <li key={s.k}><a href={s.u} target="_blank" rel="noreferrer" aria-label={s.n}><SocialIcon name={s.k} /></a></li>
+        <nav className="foot-cols" aria-label="Footer">
+          {FOOTER.map(([title, links]) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <ul>{links.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
+            </div>
           ))}
-        </ul>
+        </nav>
+        <div className="foot-end">
+          <p>© {new Date().getFullYear()} Bellorzy</p>
+          <ul className="foot-social">
+            {SOCIAL.filter((s) => s.k !== "mail").map((s) => (
+              <li key={s.k}><a href={s.u} target="_blank" rel="noreferrer" aria-label={s.n}><SocialIcon name={s.k} /></a></li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );
