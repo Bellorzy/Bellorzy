@@ -3,6 +3,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import { cache } from "react";
 import { getDb, schema } from "./db";
 import { seedArticle, seedEvents, seedProducts, seedProjects, seedStats, seedTeam } from "./seed-data";
+import { newest } from "./portraits";
 import type { EventItem, Product, SiteStats, TeamMember } from "./types";
 
 /**
@@ -45,7 +46,7 @@ export function getTeam(): Promise<TeamMember[]> {
   return safely("team", async () => {
     const db = await getDb();
     const rows = await db.select().from(schema.teamMembers).orderBy(asc(schema.teamMembers.sortOrder));
-    return rows.length ? rows.map(({ name, role, color, photo, photoPosition }) => ({ name, role, color, photo, photoPosition })) : null;
+    return rows.length ? rows.map(({ name, role, color, photo, photoPosition }) => ({ name, role, color, photo: newest(photo), photoPosition })) : null;
   }, seedTeam);
 }
 

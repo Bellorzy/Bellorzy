@@ -136,15 +136,15 @@ export const seedTeam: TeamMember[] = [
     "name": "Abhishek Goswami",
     "role": "Founder & Executive Chairman",
     "color": "#ff5a1f",
-    "photo": "/assets/team/abhishek.jpg",
-    "photoPosition": "30% 30%"
+    "photo": "/assets/team/abhishek-2.jpg",
+    "photoPosition": "50% 50%"
   },
   {
     "name": "Anirudh Kumar",
     "role": "Chief Executive Officer",
     "color": "#7b5cff",
-    "photo": "/assets/team/anirudh.jpg",
-    "photoPosition": "50% 55%"
+    "photo": "/assets/team/anirudh-2.jpg",
+    "photoPosition": "50% 50%"
   },
   {
     "name": "Parv Mishra",
