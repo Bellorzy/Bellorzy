@@ -89,12 +89,12 @@ export const seedEvents: EventItem[] = [
     "title": "RavenX 2026",
     "kind": "partner",
     "status": "past",
-    "dateLabel": "Nov 2026",
-    "startsOn": "2026-11-01",
-    "location": "Organised by Hack4Tech",
+    "dateLabel": "26 Nov 2026",
+    "startsOn": "2026-11-26",
+    "location": "GLA University, by Hack4Tech",
     "format": "All-girls hackathon, community partner",
-    "summary": "Community partner, under an MOU, for an all-girls hackathon.",
-    "description": "We were community partner, under a signed MOU, for RavenX 2026, an all-girls hackathon organised by Hack4Tech.",
+    "summary": "Community partner, under an MOU, for an all-girls hackathon at GLA.",
+    "description": "We were community partner, under a signed MOU, for RavenX 2026, an all-girls hackathon at GLA University organised by Hack4Tech.",
     "facts": [
       [
         "MOU",
@@ -105,8 +105,8 @@ export const seedEvents: EventItem[] = [
         "hackathon"
       ],
       [
-        "Hack4Tech",
-        "organiser"
+        "GLA",
+        "University"
       ]
     ],
     "link": null
@@ -155,7 +155,7 @@ export const seedTeam: TeamMember[] = [
   },
   {
     "name": "Deepak",
-    "role": "Chief Operations Officer & Design Lead",
+    "role": "Chief Operating Officer & Design Lead",
     "color": "#00b9f5",
     "photo": "/assets/team/deepak.jpg",
     "photoPosition": "50% 30%"

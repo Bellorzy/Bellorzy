@@ -6,9 +6,11 @@ import EventPhoto from "@/components/EventPhoto";
 import Go from "@/components/Go";
 import Owl from "@/components/Owl";
 import Page from "@/components/Page";
+import { SocialIcon } from "@/components/site/Icon";
 import { Terminal } from "@/components/site/Terminal";
 import { getEvents, getProjects, getStats, getTeam } from "@/lib/data";
 import { photosOf } from "@/lib/photos";
+import { profilesOf } from "@/lib/people";
 import { frameOf } from "@/lib/portraits";
 import { site } from "@/lib/site";
 import "./about.css";
@@ -26,10 +28,9 @@ const STORY: [string, string, string, string?, string?][] = [
   ["2026", "Where it all began", "Let’s Cook began with a simple idea: give students more opportunities to build, experiment and learn together."],
   ["10 October 2026", "Origin — Our first workshop", "Our first online workshop introduced students to hackathons and gave them an opportunity to put their ideas into practice through an ideathon.", "Read about Origin", "/events/origin"],
   ["7 November 2026", "Our first open-source project", "We launched CodeOrbit, a free, open-source study tracker designed for people learning to code.", "See CodeOrbit", "/projects/codeorbit"],
-  ["21 November 2026", "Corporate Glitch’26 — Noida", "We were community partner for Corporate Glitch’26, a hackathon held at the Paytm office in Noida, helping connect students with the opportunity.", "Read about Corporate Glitch’26", "/events/corporate-glitch-26"],
+  ["21 November 2026", "Our first hackathon partnership", "We were community partner for Corporate Glitch’26, a hackathon held at the Paytm office in Noida, helping connect students with the opportunity.", "Read about Corporate Glitch’26", "/events/corporate-glitch-26"],
   ["22 November 2026", "Building portfolios with Artifact", "Students built and deployed their own portfolio websites from scratch during a live, hands-on workshop.", "Read about Artifact", "/events/artifact"],
-  // Our records give only the month for RavenX, so it closes November instead of claiming a place between the dated events.
-  ["November 2026", "RavenX 2026", "We were community partner for this all-girls hackathon, organised by Hack4Tech.", "Read about RavenX 2026", "/events/ravenx-2026"],
+  ["26 November 2026", "RavenX 2026", "We were community partner for this all-girls hackathon, organised by Hack4Tech.", "Read about RavenX 2026", "/events/ravenx-2026"],
   ["December 2026", "A new identity. A bigger vision.", "Let’s Cook became Bellorzy. Our community continued, with a broader ambition to build technology, develop products and create new opportunities."],
   ["Next", "The road ahead", "We are expanding our services, strengthening our open-source initiatives and exploring the development of our own technology products.", "See where we are going", "/#going"],
 ];
@@ -163,6 +164,7 @@ export default async function AboutPage() {
                   </div>
                   <h3>{m.name}</h3>
                   <p>{m.role}</p>
+                  <div className="c-social">{profilesOf(m.name).map((s) => <a key={s.k} href={s.url} target="_blank" rel="noreferrer" aria-label={`${m.name} on ${s.label}`}><SocialIcon name={s.k} /></a>)}</div>
                 </li>
               );
             })}
