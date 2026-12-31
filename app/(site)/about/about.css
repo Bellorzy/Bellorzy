@@ -1,31 +1,17 @@
 /* Company page */
-.c-mission { text-align: center; }
-.c-mission > :not(.gaze-box) { margin-inline: auto; }
+.c-mission { padding: clamp(56px, 9vw, 136px) var(--gutter) 0; text-align: center; }
+.c-mission > * { margin-inline: auto; }
 .c-story, .c-stats, .c-beliefs { --blue-ink: #2b55ff; --azure-ink: #0a80d8; --ember-ink: #e4531c; }
-
-/* Bellorzy's signature. From back to front: the sentence, the owl's head, what its eyes see, the rims and beak. */
-.gaze-box { position: relative; }
-.gaze { --r: 100px; --ry: 100px; --x: 65%; --y: 50%; --x1: 58%; --y1: 50%; --x2: 72%; --y2: 50%; --tilt: 0rad; --open: 1; position: relative; height: clamp(530px, 66vh, 680px); overflow: hidden; cursor: none; touch-action: pan-y; user-select: none; }
-.gaze-say { position: absolute; inset: 0; display: grid; place-items: center; padding: 56px 20px 0; font-size: clamp(46px, 7vw, 108px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
-.gaze-line { white-space: nowrap; }
-.gaze-line span { display: inline-block; }
-.gaze-line span + span { margin-left: 0.74em; }
-.gaze-lead { position: relative; }
-.gaze-lead > * { display: inline-block; font-style: normal; font-weight: inherit; transition: opacity 0.3s; }
-.gaze-lead i { position: absolute; right: 0; top: 0; opacity: 0; }
-.is-seeing .gaze-lead b:not(:only-child) { opacity: 0; }
-.is-seeing .gaze-lead i { opacity: 1; }
-.gaze-unseen { position: absolute; inset: 0; background: var(--sapphire); color: #fff; opacity: 0; -webkit-mask-image: radial-gradient(ellipse var(--r) var(--ry) at var(--x1) var(--y1), #000 98.5%, transparent), radial-gradient(ellipse var(--r) var(--ry) at var(--x2) var(--y2), #000 98.5%, transparent); mask-image: radial-gradient(ellipse var(--r) var(--ry) at var(--x1) var(--y1), #000 98.5%, transparent), radial-gradient(ellipse var(--r) var(--ry) at var(--x2) var(--y2), #000 98.5%, transparent); }
-.gaze-unseen > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gaze-owl { position: absolute; left: 0; top: 0; width: calc(4.8 * var(--r)); height: calc(3.6 * var(--r)); opacity: 0; transform-origin: 50% 58.333%; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 58.333%)) rotate(var(--tilt)); }
-.gaze-lids { transform: scaleY(var(--open)); }
-.gaze.is-ready :is(.gaze-unseen, .gaze-owl) { opacity: 1; transition: opacity 0.4s; }
-.gaze-blink { position: absolute; right: clamp(20px, 3vw, 48px); bottom: 14px; padding: 10px 20px; border: 1px solid #c5ccdc; border-radius: 99px; background: #fff; color: var(--sapphire); font-weight: 500; }
-.gaze-blink:hover { background: #eef2ff; }
-.c-mission .c-purpose { max-width: 22em; margin-top: 32px; padding: 0 20px; color: var(--midnight); font-size: clamp(26px, 2.8vw, 40px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; }
-.c-mission .c-purpose + p { margin-top: 16px; padding: 0 20px; }
-.c-mission > p { max-width: 34em; color: var(--slate); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; text-wrap: balance; }
-.c-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: min(1160px, 100% - 2 * var(--gutter)); margin-top: clamp(40px, 5vw, 72px); }
+.c-mission h1 { max-width: 14em; font-size: clamp(40px, 6.2vw, 92px); line-height: 1.08; letter-spacing: -0.04em; }
+/* See the unseen: the words start faint and come into the light, and the beak lands last. */
+.c-mission h1 > span { animation: c-light 0.6s ease-out both; }
+@keyframes c-light { from { color: #cdd4e4; } }
+.beak-end { white-space: nowrap; }
+.beak { display: inline-block; width: 0.2em; height: 0.32em; margin-left: 0.1em; vertical-align: -0.035em; fill: var(--ember); }
+.c-mission .beak { animation: c-land 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 1.5s both; }
+@keyframes c-land { from { opacity: 0; transform: translateY(-0.5em); } }
+.c-mission > p { max-width: 34em; margin-top: 28px; color: var(--slate); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; text-wrap: balance; }
+.c-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: min(1160px, 100%); margin-top: clamp(40px, 5vw, 72px); }
 .c-pics img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; }
 
 .page h3 { font-weight: 500; letter-spacing: -0.012em; }
@@ -91,12 +77,6 @@
   .c-stats { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
-  .gaze { height: 480px; }
-  .gaze-say { padding-top: 0; }
-  .gaze-line span { display: block; }
-  .gaze-lead i { left: 0; }
-  .gaze-line span + span { margin: 100px 0 0; }
-  .gaze-blink { right: 50%; bottom: 0; transform: translateX(50%); }
   .c-pics { grid-template-columns: 1fr; gap: 12px; }
   .c-story, .c-beliefs, .c-links { grid-template-columns: 1fr; }
   .c-story > div { position: static; }
