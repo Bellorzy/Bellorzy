@@ -1,4 +1,4 @@
-import { FOOTER, site } from "@/lib/site";
+import { FOOTER, LEGAL, site } from "@/lib/site";
 import { SOCIAL } from "@/lib/social";
 import Go from "./Go";
 import { SocialIcon } from "./site/Icon";
@@ -22,6 +22,7 @@ export default function Footer() {
         </nav>
         <div className="foot-end">
           <p>© {new Date().getFullYear()} Bellorzy</p>
+          <ul className="foot-legal">{LEGAL.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
           <ul className="foot-social">
             {SOCIAL.filter((s) => s.k !== "mail").map((s) => (
               <li key={s.k}><a href={s.u} target="_blank" rel="noreferrer" aria-label={s.n}><SocialIcon name={s.k} /></a></li>

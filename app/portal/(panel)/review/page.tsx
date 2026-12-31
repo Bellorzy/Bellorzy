@@ -34,6 +34,7 @@ export default async function Review({ searchParams }: { searchParams: Promise<{
               {e.description && <p className="adm-said">{e.description}</p>}
               {e.facts.length > 0 && <Tags of={e.facts.map((f) => f.filter(Boolean).join(" "))} />}
               <p className="adm-mute">{e.kind === "own" ? "Hosted by us" : "Hosted by a partner"}, {e.status === "past" ? "already happened" : "coming up"}</p>
+              {e.posterUrl && <p><a className="adm-link" href={e.posterUrl} target="_blank" rel="noreferrer nofollow">See the poster</a></p>}
               {e.link && <p><a className="adm-link" href={e.link} target="_blank" rel="noreferrer nofollow">{e.link}</a></p>}
               <Decide kind="event" id={e.id} />
             </Entry>

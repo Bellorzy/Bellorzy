@@ -50,6 +50,13 @@
       "when": 1798493000000,
       "tag": "0006_member_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798752000000,
+      "tag": "0007_event_posters",
+      "breakpoints": true
     }
   ]
 }

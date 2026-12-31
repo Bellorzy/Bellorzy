@@ -25,7 +25,9 @@ export default function Partners() {
           ))}
         </div>
       </div>
-      <button type="button" className="h-partners-stop" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
+      <button type="button" className="h-partners-stop" onClick={() => setPaused(!paused)} aria-label={paused ? "Play the partner logos" : "Pause the partner logos"}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">{paused ? <path d="M8 5.5v13l11-6.5z" /> : <path d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z" />}</svg>
+      </button>
     </>
   );
 }

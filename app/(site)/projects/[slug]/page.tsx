@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Page from "@/components/Page";
 import { Markdown } from "@/components/site/Markdown";
+import Featured from "@/components/Featured";
 import { getProject, getProjects } from "@/lib/data";
+import { showcaseOf } from "@/lib/showcase";
 
 type Props = { params: Promise<{ slug: string }> };
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
@@ -19,6 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const p = await getProject((await params).slug);
   if (!p) notFound();
+  const show = showcaseOf(p.slug);
+  if (show) return (
+    <Page title={p.title} lead={p.tagline}>
+      <section><div className="wrap">
+        <Featured title={p.title} repo={p.repoUrl} s={show} more={<a className="h-go" href={show.issues} target="_blank" rel="noreferrer">Good first issues for new contributors</a>} />
+      </div></section>
+    </Page>
+  );
   return (
     <Page>
       <article className="x-reader">

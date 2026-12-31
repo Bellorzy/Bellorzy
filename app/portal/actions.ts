@@ -375,7 +375,7 @@ function eventValues(fd: FormData) {
   return {
     title: str(fd, "title").slice(0, 120), kind: str(fd, "kind") === "partner" ? "partner" : "own", status: str(fd, "status") === "past" ? "past" : "upcoming",
     dateLabel: str(fd, "dateLabel") || "TBA", startsOn: str(fd, "startsOn") || null, location: str(fd, "location"), format: str(fd, "format"),
-    summary: str(fd, "summary").slice(0, 200), description: str(fd, "description"), facts, link: webLink(str(fd, "link")),
+    summary: str(fd, "summary").slice(0, 200), description: str(fd, "description"), facts, link: webLink(str(fd, "link")), posterUrl: webLink(str(fd, "posterUrl")),
   };
 }
 

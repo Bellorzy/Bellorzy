@@ -11,6 +11,7 @@ export type EventItem = {
   description: string;
   facts: [string, string][];
   link: string | null;
+  posterUrl?: string | null;
 };
 
 export type TeamMember = {

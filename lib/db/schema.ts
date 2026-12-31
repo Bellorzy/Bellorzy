@@ -15,6 +15,7 @@ export const events = pgTable("events", {
   description: text("description").notNull().default(""),
   facts: jsonb("facts").$type<[string, string][]>().notNull().default(sql`'[]'::jsonb`),
   link: text("link"),
+  posterUrl: text("poster_url"),
   sortOrder: integer("sort_order").notNull().default(0),
   published: boolean("published").notNull().default(true),
   // Events sent in by members wait for an admin. Everything an admin adds is approved from the start.

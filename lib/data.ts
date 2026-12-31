@@ -26,7 +26,7 @@ const orSeed = <T,>(rows: T[]): T[] | null => (rows.length || process.env.DATABA
 const toEvent = (r: typeof schema.events.$inferSelect): EventItem => ({
   id: r.id, title: r.title, kind: r.kind === "partner" ? "partner" : "own", status: r.status === "upcoming" ? "upcoming" : "past",
   dateLabel: r.dateLabel, startsOn: r.startsOn, location: r.location, format: r.format, summary: r.summary,
-  description: r.description, facts: r.facts, link: r.link,
+  description: r.description, facts: r.facts, link: r.link, posterUrl: r.posterUrl,
 });
 
 export function getEvents(): Promise<EventItem[]> {

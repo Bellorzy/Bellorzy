@@ -23,6 +23,9 @@ export const FOOTER: [string, [string, string][]][] = [
   ["Company", [["/about", "About"], ["/team", "The team"], ["/links", "All links"], ["/portal", "Team portal"]]],
 ];
 
+/** The small links at the bottom of every page. */
+export const LEGAL = [["/privacy", "Privacy"], ["/terms", "Terms"], ["/accessibility", "Accessibility"], ["/guidelines", "Guidelines"]] as const;
+
 /** Pages in the website plan that are not built yet, and the closest thing we have. Delete each line when its page exists. */
 export const PENDING = [
   ["/services", "/events#host"],

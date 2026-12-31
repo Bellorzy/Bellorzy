@@ -231,3 +231,9 @@ fieldset.x-fld { border: 0; padding: 0; }
 .x-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; margin-top: clamp(36px, 4vw, 56px); }
 .x-photos img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .x-photos img.is-small { max-width: 600px; }
+.x-recap { display: grid; grid-template-columns: 5fr 7fr; gap: 24px clamp(40px, 6vw, 96px); margin-top: clamp(48px, 5vw, 72px); }
+.x-poster { display: block; max-width: min(100%, 560px); margin-top: 48px; border-radius: 12px; }
+@media (max-width: 760px) { .x-recap { grid-template-columns: 1fr; } }
+.x-legal { max-width: 780px; margin: 0 auto; padding: 0 20px 112px; }
+.x-legal .x-prose { padding-top: 48px; font-size: 18px; }
+.x-legal .x-prose h2 { font-size: 26px; }

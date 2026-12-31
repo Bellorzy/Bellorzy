@@ -25,6 +25,7 @@ export function EventForm({ e, send }: { e?: PortalEvent; send?: boolean }) {
       <label>Up to 3 facts, one per line: big | small<textarea name="facts" defaultValue={e?.facts.map((f) => f.join(" | ")).join("\n")} placeholder={"50+ | participants\n6 hrs | 12 – 6 PM"} /></label>
       <div className="row">
         <label>Link to register or read more<input name="link" type="url" defaultValue={e?.link ?? ""} placeholder="https://" /></label>
+        <label>Link to the poster image<input name="posterUrl" type="url" defaultValue={e?.posterUrl ?? ""} placeholder="https://" /></label>
         {!send && <label>Order, lowest first<input name="sortOrder" type="number" defaultValue={e?.sortOrder ?? 0} /></label>}
         {!send && <label className="adm-check"><input type="checkbox" name="published" defaultChecked={e?.published ?? true} /> Show on the site</label>}
       </div>
