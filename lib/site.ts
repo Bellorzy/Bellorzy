@@ -20,7 +20,7 @@ export const FOOTER: [string, [string, string][]][] = [
   ["Explore", [["/articles", "Articles"], ["/events", "Events"], ["/projects", "Projects"], ["/merch", "Merch"]]],
   ["Take part", [["/ambassador", "Campus ambassadors"], ["/articles/new", "Write an article"], ["/projects/new", "Add a project"], ["/account", "Your account"]]],
   ["Work with us", [["/services", "Services"], ["/events#host", "Host an event"], ["/partner", "Partner with us"]]],
-  ["Company", [["/about", "About"], ["/team", "The team"], ["/links", "All links"], ["/portal", "Team portal"]]],
+  ["Company", [["/about", "About Bellorzy"], ["/about#story", "Our story"], ["/team", "The Foundry"], ["/links", "All links"], ["/portal", "Team portal"]]],
 ];
 
 /** The small links at the bottom of every page. */
