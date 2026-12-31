@@ -50,6 +50,35 @@ export function PartnershipArt() {
   );
 }
 
+/** Code in an editor, with other people's pieces being joined to it. */
+export function BuildArt() {
+  const code = [[112, 118, 96, AZURE], [218, 118, 58, "#5a6aa3"], [140, 148, 132, "#5a6aa3"], [140, 178, 62, EMBER], [212, 178, 88, "#5a6aa3"], [140, 208, 108, "#5a6aa3"], [112, 238, 74, AZURE]] as const;
+  return (
+    <svg viewBox="0 0 640 360" aria-hidden="true">
+      <rect x="78" y="48" width="286" height="238" rx="14" fill={INK} />
+      {[104, 124, 144].map((x, i) => <circle key={x} cx={x} cy="76" r="6" fill={[EMBER, AZURE, "#5a6aa3"][i]} />)}
+      {code.map(([x, y, w, c]) => <rect key={`${x}${y}`} x={x} y={y} width={w} height="10" rx="5" fill={c} />)}
+      <g fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round"><path d="M364 167H450" /><path d="M392 167c30 0 16-79 58-79" /><path d="M392 167c30 0 16 79 58 79" /></g>
+      <rect x="450" y="50" width="76" height="76" rx="14" fill={BLUE} /><rect x="450" y="129" width="76" height="76" rx="14" fill={AZURE} /><rect x="462" y="216" width="76" height="76" rx="14" fill={EMBER} transform="rotate(9 500 254)" />
+      <g fill="none" stroke={WHITE} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><path d="M480 74l-13 14 13 14M496 74l13 14-13 14" /><path d="M474 167h28M488 153v28" /><path d="M485 254l11 11 20-23" /></g>
+      <rect x="46" y="296" width="350" height="10" rx="5" fill={INK} />
+    </svg>
+  );
+}
+
+/** See the unseen: a field of faint dots, and the ones the owl looks at come into colour. The owl itself sits on top of this. */
+export function SightArt() {
+  const dots = [];
+  for (let row = 0; row < 14; row++) for (let col = 0; col < 14; col++) {
+    const x = 20 + col * 36, y = 18 + row * 36, dx = x - 254, up = 372 - y;
+    const seen = up > 96 && Math.abs(Math.atan2(dx, up)) < 0.62;
+    if (!seen && Math.hypot(dx, up + 20) < 150) continue;
+    const k = (row * 7 + col * 4 + ((row * col) % 5)) % 13;
+    dots.push(<circle key={`${row}-${col}`} cx={x} cy={y} r={seen ? 3.5 + (up / 354) * (k % 3 === 0 ? 7.5 : 4) : 2.6} fill={seen ? (k === 4 ? EMBER : [AZURE, INK, BLUE, INK][k % 4]) : "#dfe4ef"} />);
+  }
+  return <svg viewBox="0 0 508 504" aria-hidden="true">{dots}</svg>;
+}
+
 /** The cover for an article that has none: a page, and a pen made from the owl's wing. */
 export function ArticleArt() {
   return (

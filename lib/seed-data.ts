@@ -91,10 +91,10 @@ export const seedEvents: EventItem[] = [
     "status": "past",
     "dateLabel": "Nov 2026",
     "startsOn": "2026-11-01",
-    "location": "GLA University, by Hack4Tech",
+    "location": "Organised by Hack4Tech",
     "format": "All-girls hackathon, community partner",
-    "summary": "Community partner, under an MOU, for an all-girls hackathon at GLA.",
-    "description": "We were community partner, under a signed MOU, for RavenX 2026, an all-girls hackathon at GLA University organised by Hack4Tech.",
+    "summary": "Community partner, under an MOU, for an all-girls hackathon.",
+    "description": "We were community partner, under a signed MOU, for RavenX 2026, an all-girls hackathon organised by Hack4Tech.",
     "facts": [
       [
         "MOU",
@@ -105,8 +105,8 @@ export const seedEvents: EventItem[] = [
         "hackathon"
       ],
       [
-        "GLA",
-        "University"
+        "Hack4Tech",
+        "organiser"
       ]
     ],
     "link": null

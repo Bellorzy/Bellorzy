@@ -2,7 +2,7 @@
 .c-mission { padding: clamp(56px, 9vw, 136px) var(--gutter) 0; text-align: center; }
 .c-mission > * { margin-inline: auto; }
 .c-mission, .c-story, .c-stats, .c-beliefs { --blue-ink: #2b55ff; --azure-ink: #0a80d8; --ember-ink: #e4531c; }
-.c-mission h1 { max-width: 14em; font-size: clamp(40px, 6.2vw, 92px); line-height: 1.08; letter-spacing: -0.04em; }
+.c-mission h1 { max-width: 11em; font-size: clamp(40px, 6.2vw, 92px); line-height: 1.08; letter-spacing: -0.04em; }
 /* See the unseen: the words start faint and come into the light, and the beak lands last. */
 .c-mission h1 > span { animation: c-light 0.6s ease-out both; }
 .c-mission .is-blue { color: var(--blue-ink); }
@@ -22,6 +22,7 @@
 .c-mission + section > .c-tight { padding-top: clamp(72px, 8vw, 120px); }
 .c-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: clamp(28px, 3vw, 44px); }
 .c-cards a { display: block; height: 100%; padding-bottom: 22px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; text-decoration: none; }
+.c-cards li:nth-child(3) .c-pic { background: #e2f3ff; }
 .c-pic { overflow: hidden; aspect-ratio: 16 / 9; background: #eaf0fd; }
 .c-cards li:nth-child(2) .c-pic { background: #fff1ea; }
 .c-pic > * { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
@@ -46,6 +47,18 @@
 .c-story h3 { margin: 2px 0 4px; font-size: 24px; line-height: 1.25; }
 .c-story li p { max-width: 32em; color: var(--slate); }
 
+/* Why Bellorzy: a picture and a piece of writing, with no boxes. */
+.c-why { display: grid; grid-template-columns: 5fr 6fr; gap: 48px clamp(48px, 8vw, 120px); align-items: start; }
+.c-sight { position: sticky; top: 112px; }
+.c-sight > svg:first-child { display: block; width: 100%; height: auto; }
+.c-sight > svg:last-child { position: absolute; left: 50%; bottom: 2%; width: 44%; transform: translateX(-50%); }
+.c-why .lead { margin-top: 16px; text-wrap: pretty; }
+.c-why h3 { margin: 36px 0 4px; font-size: 24px; line-height: 1.25; }
+.c-why div p { max-width: 36em; color: var(--slate); }
+.c-why .c-ambition { margin: 44px 0 14px; max-width: 26em; color: var(--midnight); font-size: clamp(20px, 1.7vw, 24px); line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; }
+/* These sections have no space of their own above the heading, so links to them stop a little earlier. */
+#impact, #values, #foundry { scroll-margin-top: 112px; }
+
 .c-stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 40px 32px; margin-top: clamp(32px, 4vw, 56px); }
 .c-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; max-width: 11em; }
 .c-stats dd { font-size: clamp(52px, 6vw, 88px); font-weight: 500; line-height: 1; letter-spacing: -0.05em; }
@@ -64,9 +77,15 @@
 .c-beliefs dd { margin-top: 6px; max-width: 30em; color: #45506b; }
 
 .c-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px; }
-.c-team { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; margin-top: clamp(28px, 3vw, 44px); }
-.c-team img, .c-team .x-ini { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 12px; object-fit: cover; }
-.c-team h3 { margin-top: 12px; font-size: 17px; line-height: 1.3; }
+.c-team { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; margin-top: clamp(28px, 3vw, 44px); }
+.c-row + .lead { margin-top: 12px; }
+/* Photo, name and job line up across the row, even when one name needs two lines. */
+.c-team li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+.c-face { overflow: hidden; aspect-ratio: 4 / 5; border-radius: 12px; background: #e9edf7; }
+.c-face img, .c-face .x-ini { display: block; width: 100%; height: 100%; object-fit: cover; }
+.c-face .x-ini { display: grid; }
+.c-team h3 { margin-top: 12px; font-size: 16px; line-height: 1.35; letter-spacing: -0.02em; }
+.c-team h3, .c-team p { text-wrap: balance; }
 .c-team p { margin-top: 2px; color: var(--slate); font-size: 15px; line-height: 1.4; }
 
 .c-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: clamp(28px, 3vw, 44px); }
@@ -74,15 +93,20 @@
 .c-links p { margin: 6px 0 20px; color: var(--slate); }
 .c-links span { margin-top: auto; color: var(--sapphire); font-weight: 500; overflow-wrap: anywhere; }
 
+.c-ask > div { min-width: 0; }
+.c-ask > div:first-child > svg { display: block; width: 76px; margin-bottom: 20px; }
+
+@media (max-width: 1240px) { .c-team { grid-template-columns: repeat(4, 1fr); }
+  .c-team li:not(:nth-last-child(-n + 1)) { margin-bottom: 28px; } }
 @media (max-width: 1000px) {
   .c-cards { grid-template-columns: 1fr 1fr; }
-  .c-team { grid-template-columns: repeat(4, 1fr); row-gap: 28px; }
   .c-stats { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
   .c-pics { grid-template-columns: 1fr; gap: 12px; }
-  .c-story, .c-beliefs, .c-links { grid-template-columns: 1fr; }
+  .c-story, .c-why, .c-beliefs, .c-links { grid-template-columns: 1fr; }
   .c-story > div { position: static; }
+  .c-sight { position: relative; top: 0; width: min(300px, 78%); margin-inline: auto; }
   .c-team { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) { .c-cards { grid-template-columns: 1fr; } }
