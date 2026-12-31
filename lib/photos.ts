@@ -2,9 +2,10 @@
  * Real event photos, by event id. Files live in public/assets/events as <name>-1600.webp and <name>-800.webp, cropped to 16:9.
  * The first one is the event's main picture. Only add photos that we may publish.
  */
-export type Photo = { name: string; alt: string };
+export type Photo = { name: string; alt: string; /** Only the 800 file exists, so it is never shown large. */ small?: boolean };
 
 const PHOTOS: Record<string, Photo[]> = {
+  origin: [{ name: "origin-idea-collision", small: true, alt: "A slide from the workshop called Idea Collision: late assignment submissions plus food delivery apps makes live assignment tracking" }],
   "corporate-glitch-26": [
     { name: "corporate-glitch-26-everyone", alt: "A room full of hackathon participants posing for a group photo, with laptops on the tables in front" },
     { name: "corporate-glitch-26-paytm", alt: "Seven people standing in front of the Paytm sign on an office wall" },
