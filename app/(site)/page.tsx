@@ -4,10 +4,10 @@ import Footer from "@/components/Footer";
 import Go from "@/components/Go";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import Next from "@/components/Next";
 import Partners from "@/components/Partners";
-import Results from "@/components/Results";
 import { getArticles, getEvents, getProjects } from "@/lib/data";
-import { photosOf } from "@/lib/photos";
+import { COVERS, photosOf } from "@/lib/photos";
 
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
 export const revalidate = 300;
@@ -35,7 +35,7 @@ export default async function Home() {
   const partner = past.find((e) => e.kind === "partner" && photosOf(e.id).length) ?? past.find((e) => e.kind === "partner");
   const partnerPhoto = photosOf(partner?.id)[0];
   const next = events.find((e) => e.status === "upcoming");
-  const shown = past.filter((e) => photosOf(e.id).length).slice(0, 3); // Only events with a real picture. The rest are on /events.
+  const shown = past.filter((e) => COVERS[e.id] || photosOf(e.id).length).slice(0, 3); // Only events with a picture. The rest are on /events.
   const starter = projects.find((p) => p.official && p.repoUrl);
 
   return (
@@ -121,14 +121,12 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 05 After the results */}
-        <section aria-labelledby="after">
+        {/* 05 Where we are going */}
+        <section aria-labelledby="going">
           <div className="wrap">
-            <h2 id="after">Most results stop at third place</h2>
-            <p className="lead">We don’t. Any team can ask us for feedback, wherever it finished.</p>
-            <Results />
-            <p className="h-note">Send your demo link and the one thing you are stuck on. Someone from our core team will reply.</p>
-            <Go className="button" href="/contact?topic=mentoring">Request feedback</Go>
+            <h2 id="going">Where we are going</h2>
+            <p className="lead">We started as a community. Services come next, and then products of our own.</p>
+            <Next />
           </div>
         </section>
 
@@ -164,7 +162,7 @@ export default async function Home() {
                 {shown.map((e) => (
                   <li key={e.id}>
                     <Go href={`/events/${e.id}`}>
-                      <EventPhoto photo={photosOf(e.id).at(-1)!} sizes="(max-width: 760px) 92vw, 370px" />
+                      {COVERS[e.id] ? <img src={COVERS[e.id]} alt="" width={1600} height={900} loading="lazy" /> : <EventPhoto photo={photosOf(e.id).at(-1)!} sizes="(max-width: 760px) 92vw, 370px" />}
                       <h3>{e.title}</h3>
                       <p>{e.summary}</p>
                       <small>{e.kind === "own" ? "Organised by us" : "Community partner"}, {e.dateLabel}</small>

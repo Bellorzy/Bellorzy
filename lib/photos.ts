@@ -14,3 +14,9 @@ const PHOTOS: Record<string, Photo[]> = {
 };
 
 export const photosOf = (eventId?: string): Photo[] => (eventId && PHOTOS[eventId]) || [];
+
+/** Drawn covers for homepage cards, for events that only have screenshots. Real pictures stay on the event's own page. */
+export const COVERS: Record<string, string> = {
+  origin: "/assets/events/cover-origin.svg",
+  artifact: "/assets/events/cover-artifact.svg",
+};
