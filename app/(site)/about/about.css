@@ -1,10 +1,13 @@
 /* Company page */
 .c-mission { padding: clamp(56px, 9vw, 136px) var(--gutter) 0; text-align: center; }
 .c-mission > * { margin-inline: auto; }
-.c-story, .c-stats, .c-beliefs { --blue-ink: #2b55ff; --azure-ink: #0a80d8; --ember-ink: #e4531c; }
+.c-mission, .c-story, .c-stats, .c-beliefs { --blue-ink: #2b55ff; --azure-ink: #0a80d8; --ember-ink: #e4531c; }
 .c-mission h1 { max-width: 14em; font-size: clamp(40px, 6.2vw, 92px); line-height: 1.08; letter-spacing: -0.04em; }
 /* See the unseen: the words start faint and come into the light, and the beak lands last. */
 .c-mission h1 > span { animation: c-light 0.6s ease-out both; }
+.c-mission .is-blue { color: var(--blue-ink); }
+.c-mission .is-azure { color: var(--azure-ink); }
+.c-mission .is-ember { color: var(--ember-ink); }
 @keyframes c-light { from { color: #cdd4e4; } }
 .beak-end { white-space: nowrap; }
 .beak { display: inline-block; width: 0.2em; height: 0.32em; margin-left: 0.1em; vertical-align: -0.035em; fill: var(--ember); }
