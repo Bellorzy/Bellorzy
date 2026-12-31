@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArticleArt, BuildArt, PartnershipArt, SightArt, WorkshopArt } from "@/components/Art";
+import { ArticleArt, BuildArt, PartnershipArt, WorkshopArt } from "@/components/Art";
 import Beak from "@/components/Beak";
 import EventPhoto from "@/components/EventPhoto";
 import Go from "@/components/Go";
 import Journey from "@/components/Journey";
 import Owl from "@/components/Owl";
 import Page from "@/components/Page";
+import Sight from "@/components/Sight";
 import { SocialIcon } from "@/components/site/Icon";
 import { Terminal } from "@/components/site/Terminal";
 import { getEvents, getProjects, getStats, getTeam } from "@/lib/data";
@@ -117,10 +118,10 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Why Bellorzy. The owl's eyes follow the pointer, which is the only movement here. */}
+      {/* Why Bellorzy. The owl looks around, and what it looks at comes into colour. */}
       <section id="why-bellorzy">
         <div className="wrap c-why">
-          <div className="c-sight"><SightArt /><Owl /></div>
+          <Sight />
           <div>
             <h2>Why Bellorzy?</h2>
             <p className="lead">We began with a simple belief that students should have the opportunity to build something of their own. That belief grew into Let’s Cook, and eventually, into Bellorzy.</p>

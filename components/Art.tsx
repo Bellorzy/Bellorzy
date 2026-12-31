@@ -66,19 +66,6 @@ export function BuildArt() {
   );
 }
 
-/** See the unseen: a field of faint dots, and the ones the owl looks at come into colour. The owl itself sits on top of this. */
-export function SightArt() {
-  const dots = [];
-  for (let row = 0; row < 14; row++) for (let col = 0; col < 14; col++) {
-    const x = 20 + col * 36, y = 18 + row * 36, dx = x - 254, up = 372 - y;
-    const seen = up > 96 && Math.abs(Math.atan2(dx, up)) < 0.62;
-    if (!seen && Math.hypot(dx, up + 20) < 150) continue;
-    const k = (row * 7 + col * 4 + ((row * col) % 5)) % 13;
-    dots.push(<circle key={`${row}-${col}`} cx={x} cy={y} r={seen ? 3.5 + (up / 354) * (k % 3 === 0 ? 7.5 : 4) : 2.6} fill={seen ? (k === 4 ? EMBER : [AZURE, INK, BLUE, INK][k % 4]) : "#dfe4ef"} />);
-  }
-  return <svg viewBox="0 0 508 504" aria-hidden="true">{dots}</svg>;
-}
-
 /** The cover for an article that has none: a page, and a pen made from the owl's wing. */
 export function ArticleArt() {
   return (
