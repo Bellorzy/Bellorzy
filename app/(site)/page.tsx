@@ -1,8 +1,10 @@
+import Art, { artFor, type ArtKind } from "@/components/Art";
 import Footer from "@/components/Footer";
 import Go from "@/components/Go";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Owl from "@/components/Owl";
+import Rail from "@/components/Rail";
 import Results from "@/components/Results";
 import { getArticles, getEvents, getProjects } from "@/lib/data";
 
@@ -18,6 +20,20 @@ const paths = [
 
 const byDate = (a: { startsOn: string | null }, b: { startsOn: string | null }) => (b.startsOn ?? "").localeCompare(a.startsOn ?? "");
 
+/** One card in a sliding row. The label says what it is, and the whole card is the link. */
+function Card({ kind, image, label, title, text, go, href }: { kind: ArtKind; image?: string | null; label: string; title: string; text: string; go: string; href: string }) {
+  const inside = (
+    <>
+      <div className="card-pic">{image ? <img src={image} alt="" loading="lazy" /> : <Art kind={kind} />}</div>
+      <p className="card-label">{label}</p>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <span>{go}</span>
+    </>
+  );
+  return <li className="card">{href.startsWith("http") ? <a href={href} target="_blank" rel="noreferrer">{inside}</a> : <Go href={href}>{inside}</Go>}</li>;
+}
+
 export default async function Home() {
   const [events, articles, projects] = await Promise.all([getEvents(), getArticles(), getProjects()]);
   const past = events.filter((e) => e.status === "past").sort(byDate);
@@ -26,8 +42,7 @@ export default async function Home() {
   const partnered = past.filter((e) => e.kind === "partner");
   const upcoming = events.find((e) => e.status === "upcoming");
   const event = upcoming ?? own[0]; // With nothing coming up, show the last recap.
-  const article = articles[0];
-  const project = projects.find((p) => p.official) ?? projects[0];
+  const starter = projects.find((p) => p.official && p.repoUrl);
 
   return (
     <div className="home">
@@ -47,49 +62,49 @@ export default async function Home() {
         </section>
 
         {/* 03 Services */}
-        <section className="h-services" aria-labelledby="services">
-          <div className="wrap h-top">
-            <h2 id="services">Services for colleges and organisers</h2>
-            <p className="lead">We teach the workshop, or help you fill the hackathon. You talk to the students who do the work.</p>
-          </div>
-          <div className="h-halves">
-            <article className="is-dark">
-              <h3>Campus workshops</h3>
-              <p>Hands-on sessions for beginners, with laptops open. We bring the people and the material.</p>
-              {onCampus && <p className="h-proof">Already done: <Go href={`/events/${onCampus.id}`}>{onCampus.title}</Go> at {onCampus.location}, {onCampus.dateLabel}.</p>}
-              <Go className="h-go" href="/services/campus">Bring one to your campus</Go>
-            </article>
-            <article className="is-blue">
-              <h3>Event partnerships</h3>
-              <p>We tell our community about your event and bring teams to take part.</p>
-              {partnered[0] && <p className="h-proof">Already done: community partner for <Go href={`/events/${partnered[0].id}`}>{partnered[0].title}</Go>, {partnered[0].location}.</p>}
-              <Go className="h-go" href="/services/partners">Discuss a partnership</Go>
-            </article>
+        <section className="light" aria-labelledby="services">
+          <div className="wrap">
+            <div className="h-top">
+              <h2 id="services">Services for colleges and organisers</h2>
+              <p className="lead">We teach the workshop, or help you fill the hackathon. You talk to the students who do the work.</p>
+            </div>
+            <div className="h-pair">
+              <article>
+                <div className="card-pic"><Art kind="desks" /></div>
+                <h3>Campus workshops</h3>
+                <p>Hands-on sessions for beginners, with laptops open. We bring the people and the material.</p>
+                {onCampus && <p className="h-proof">Already done: <Go href={`/events/${onCampus.id}`}>{onCampus.title}</Go> at {onCampus.location}, {onCampus.dateLabel}.</p>}
+                <Go className="button" href="/services/campus">Bring one to your campus</Go>
+              </article>
+              <article>
+                <div className="card-pic"><Art kind="rings" /></div>
+                <h3>Event partnerships</h3>
+                <p>We tell our community about your event and bring teams to take part.</p>
+                {partnered[0] && <p className="h-proof">Already done: community partner for <Go href={`/events/${partnered[0].id}`}>{partnered[0].title}</Go>, {partnered[0].location}.</p>}
+                <Go className="button" href="/services/partners">Discuss a partnership</Go>
+              </article>
+            </div>
           </div>
         </section>
 
         {/* 04 Next event */}
         {event && (
-          <section className="light" aria-labelledby="next">
-            <div className="wrap h-event">
-              <div>
-                <p className="h-kind">{upcoming ? "Our next event" : "Our latest event"}</p>
-                <h2 id="next">{event.title}</h2>
-                <p className="lead">{event.description || event.summary}</p>
+          <section className="h-event" aria-labelledby="next">
+            <div className="h-event-pic"><Art kind={artFor(`${event.title} ${event.summary}`)} /></div>
+            <div className="h-event-text">
+              <p className="h-kind">{upcoming ? "Our next event" : "Our latest event"}</p>
+              <h2 id="next">{event.title}</h2>
+              <p className="lead">{event.description || event.summary}</p>
+              <dl>
+                <div><dt>Date</dt><dd>{upcoming && !event.startsOn ? "To be announced" : event.dateLabel}</dd></div>
+                <div><dt>Place</dt><dd>{event.location}</dd></div>
+                <div><dt>Our role</dt><dd>{event.kind === "own" ? "Organiser" : "Community partner"}</dd></div>
+              </dl>
+              <div className="actions">
+                <Go className="button is-light" href={`/events/${event.id}`}>{upcoming ? "Event details" : "Read the recap"}</Go>
+                {upcoming && !event.startsOn && <a className="text-button" href="/join" target="_blank" rel="noreferrer">Hear the date first on WhatsApp</a>}
               </div>
-              <div>
-                <dl>
-                  <div><dt>Date</dt><dd>{upcoming && !event.startsOn ? "To be announced" : event.dateLabel}</dd></div>
-                  <div><dt>Place</dt><dd>{event.location}</dd></div>
-                  <div><dt>Format</dt><dd>{event.format}</dd></div>
-                  <div><dt>Our role</dt><dd>{event.kind === "own" ? "Organiser" : "Community partner"}</dd></div>
-                </dl>
-                <div className="actions">
-                  <Go className="button" href={`/events/${event.id}`}>{upcoming ? "Event details" : "Read the recap"}</Go>
-                  {upcoming && !event.startsOn && <a className="text-button" href="/join" target="_blank" rel="noreferrer">Hear the date first on WhatsApp</a>}
-                </div>
-                <Go className="x-link" href="/events">All events</Go>
-              </div>
+              <Go className="h-go" href="/events">All events</Go>
             </div>
           </section>
         )}
@@ -109,67 +124,33 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 06 Read and build */}
-        {article && (
-          <section className="mist" aria-labelledby="read">
-            <div className="wrap h-read">
-              <h2 id="read">From our articles</h2>
-              <div>
-                <h3><Go href={`/articles/${article.slug}`}>{article.title}</Go></h3>
-                {article.subtitle && <p className="lead">{article.subtitle}</p>}
-                <p className="h-by">{article.authorName}, {article.readMinutes} min read</p>
-                <Go className="x-link" href="/articles">Read all articles</Go>
-              </div>
-            </div>
+        <div className="h-rails">
+          {/* 06 Read and build */}
+          <section aria-labelledby="read">
+            <Rail id="read" title="Articles" intro={<><p>What our members learned from building, competing and teaching.</p><Go className="h-go" href="/articles">Read all articles</Go></>}>
+              {articles.slice(0, 6).map((a) => <Card key={a.id} kind="writing" image={a.coverUrl} label={`Article, ${a.readMinutes} min read`} title={a.title} text={a.subtitle || `By ${a.authorName}`} go="Read it" href={`/articles/${a.slug}`} />)}
+              <Card kind="stage" label="Write for us" title="Tell people what you built" text="Build logs, event stories and simple guides are all welcome. An editor reads every one before it goes live." go="Write an article" href="/articles/new" />
+            </Rail>
           </section>
-        )}
 
-        {/* 07 Inside Labs */}
-        {project && (
-          <section className="light" aria-labelledby="labs">
-            <div className="wrap">
-              <div className="h-top">
-                <h2 id="labs">Inside Bellorzy Labs</h2>
-                <p className="lead">Labs is where our members build things in the open.</p>
-              </div>
-              <div className="h-cols">
-                <article>
-                  <h3>{project.title}</h3>
-                  <p>{project.tagline} New contributors are welcome.</p>
-                  <Go className="h-go" href={`/projects/${project.slug}`}>See the project</Go>
-                  {project.repoUrl && <a className="h-go" href={`${project.repoUrl}/issues`} target="_blank" rel="noreferrer">Pick a first task on GitHub</a>}
-                </article>
-                <article>
-                  <h3>Build something in pairs</h3>
-                  <p>Find one teammate and make one small thing that works. Write down what each of you did, so you both get the credit.</p>
-                  <Go className="h-go" href="/projects/new">Add your project</Go>
-                </article>
-              </div>
-            </div>
+          {/* 07 Inside Labs */}
+          <section aria-labelledby="labs">
+            <Rail id="labs" title="Bellorzy Labs" intro={<><p>Labs is where our members build things in the open. New contributors are welcome.</p><Go className="h-go" href="/labs">Visit Labs</Go></>}>
+              {projects.slice(0, 5).map((p) => <Card key={p.id} kind={artFor(p.title, "orbit")} label={p.official ? "Open source, by Bellorzy" : `Project, by ${p.authorName}`} title={p.title} text={p.tagline} go="See the project" href={`/projects/${p.slug}`} />)}
+              {starter && <Card kind="tasks" label="Starter task" title="Make your first contribution" text={`Pick an open issue in ${starter.title}, fix it and send a pull request.`} go="See open issues on GitHub" href={`${starter.repoUrl}/issues`} />}
+              <Card kind="pair" label="Build in pairs" title="Make one small thing together" text="Find a teammate and finish something. Write down what each of you did, so you both get the credit." go="Add your project" href="/projects/new" />
+            </Rail>
           </section>
-        )}
 
-        {/* 08 Work and results */}
-        {own.length > 0 && (
-          <section className="mist" aria-labelledby="work">
-            <div className="wrap">
-              <div className="h-top">
-                <h2 id="work">What we have done so far</h2>
-                <Go className="x-link" href="/events#past">All past events</Go>
-              </div>
-              <div className="h-cols">
-                {own.slice(0, 2).map((e) => (
-                  <article key={e.id}>
-                    <p className="h-kind">{e.dateLabel}, {e.location}</p>
-                    <h3><Go href={`/events/${e.id}`}>{e.title}</Go></h3>
-                    <p>{e.description || e.summary}</p>
-                    <p className="h-proof">Organised by Bellorzy</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+          {/* 08 Work and results */}
+          {past.length > 0 && (
+            <section aria-labelledby="work">
+              <Rail id="work" title="What we have done" intro={<><p>Workshops we ran, and hackathons we supported as a community partner.</p><Go className="h-go" href="/events#past">All past events</Go></>}>
+                {[...own, ...partnered].slice(0, 6).map((e) => <Card key={e.id} kind={artFor(`${e.title} ${e.summary}`)} label={`${e.kind === "own" ? "Organised by us" : "Community partner"}, ${e.dateLabel}`} title={e.title} text={e.summary} go="Read more" href={`/events/${e.id}`} />)}
+              </Rail>
+            </section>
+          )}
+        </div>
 
         {/* 09 Closing invitation */}
         <section className="h-closing" aria-labelledby="closing">
