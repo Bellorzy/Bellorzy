@@ -120,7 +120,7 @@ export const seedProjects = [
     "tagline": "Our open-source project, built in the open.",
     "description": "CodeOrbit is our first open-source project, maintained by the team. Contributors from outside the team are welcome. Pick an issue, open a pull request and make your first open-source contribution with us.",
     "url": null,
-    "repoUrl": "https://github.com/LetsCook-Organization/CodeOrbit",
+    "repoUrl": "https://github.com/Bellorzy/CodeOrbit",
     "tags": [
       "open source",
       "github",
