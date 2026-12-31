@@ -35,17 +35,31 @@
 :is(.c-cards, .c-links) a:hover h3 { color: var(--sapphire); }
 
 .c-story { display: grid; grid-template-columns: 5fr 7fr; gap: 40px clamp(40px, 6vw, 96px); align-items: start; }
-.c-story > div { position: sticky; top: 120px; }
+.c-story > div:first-child { position: sticky; top: 120px; }
+.c-journey { position: relative; }
 .c-story .lead { margin-top: 16px; }
 .c-story ol { position: relative; }
 .c-story li { position: relative; padding: 0 0 40px 40px; }
-.c-story li::before { content: ""; position: absolute; left: 0; top: 7px; width: 13px; height: 13px; border-radius: 50%; background: var(--sapphire); }
+.c-story li::before { content: ""; position: absolute; left: 0; top: 7px; z-index: 2; width: 13px; height: 13px; border-radius: 50%; background: var(--sapphire); }
 .c-story li:nth-child(3n + 2)::before { background: var(--azure); }
 .c-story li:nth-child(3n)::before { background: var(--midnight); }
-.c-story li::after { content: ""; position: absolute; left: 6px; top: 27px; bottom: 0; width: 1px; background: #c5ccdc; }
+.c-story li::after { content: ""; position: absolute; left: 5.5px; top: 14px; bottom: -14px; width: 2px; background: #d5dbe8; }
 .c-story li:last-child { padding-bottom: 0; }
 .c-story li:last-child::after { display: none; }
 .c-story li.is-next::before { background: var(--ember); }
+/* The road to "Next" is dotted, because we have not walked it yet. */
+.c-story li:nth-last-child(2)::after { background: repeating-linear-gradient(#b9c2d6 0 4px, transparent 4px 11px); }
+
+/* The journey: a line that fills, a beak that leads, and stops that light up. See components/Journey.tsx. */
+.c-trail, .c-guide { display: none; position: absolute; pointer-events: none; }
+.is-moving .c-trail { display: block; left: 5.5px; top: 14px; width: 2px; height: var(--at); background: linear-gradient(var(--azure), var(--sapphire)); }
+.is-moving .c-guide { display: block; z-index: 3; left: -5.5px; top: -3px; width: 24px; height: 33.6px; transform: translateY(var(--at)); }
+.c-guide path { fill: var(--ember); stroke: var(--mist); stroke-width: 9; paint-order: stroke; stroke-linejoin: round; }
+.is-moving li::before { transition: background-color 0.3s, box-shadow 0.3s, transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.is-moving li :is(h3, p, a) { transition: color 0.4s; }
+.is-moving li.is-ahead::before { background: var(--mist); box-shadow: inset 0 0 0 2px #b9c2d6; transform: scale(0.8); }
+.is-moving li.is-ahead :is(h3, p, a) { color: #636d86; }
+
 .c-story h3 { margin: 2px 0 4px; font-size: 24px; line-height: 1.25; }
 .c-story li p { max-width: 32em; color: var(--slate); }
 
@@ -113,7 +127,7 @@
 @media (max-width: 760px) {
   .c-pics { grid-template-columns: 1fr; gap: 12px; }
   .c-story, .c-why, .c-beliefs, .c-links { grid-template-columns: 1fr; }
-  .c-story > div { position: static; }
+  .c-story > div:first-child { position: static; }
   .c-sight { position: relative; top: 0; width: min(300px, 78%); margin-inline: auto; }
   .c-team { grid-template-columns: 1fr 1fr; }
 }

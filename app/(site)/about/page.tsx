@@ -4,6 +4,7 @@ import { ArticleArt, BuildArt, PartnershipArt, SightArt, WorkshopArt } from "@/c
 import Beak from "@/components/Beak";
 import EventPhoto from "@/components/EventPhoto";
 import Go from "@/components/Go";
+import Journey from "@/components/Journey";
 import Owl from "@/components/Owl";
 import Page from "@/components/Page";
 import { SocialIcon } from "@/components/site/Icon";
@@ -103,7 +104,7 @@ export default async function AboutPage() {
             <h2>Our story</h2>
             <p className="lead">Every milestone has shaped who we are today.</p>
           </div>
-          <ol>
+          <Journey>
             {STORY.map(([when, title, text, go, href]) => (
               <li key={title} className={when === "Next" ? "is-next" : ""}>
                 <p>{when}</p>
@@ -112,7 +113,7 @@ export default async function AboutPage() {
                 {go && href && <Go className="x-link" href={href}>{go}</Go>}
               </li>
             ))}
-          </ol>
+          </Journey>
         </div>
       </section>
 
