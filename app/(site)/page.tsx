@@ -1,4 +1,5 @@
 import Art, { artFor, type ArtKind } from "@/components/Art";
+import EventPhoto from "@/components/EventPhoto";
 import Footer from "@/components/Footer";
 import Go from "@/components/Go";
 import Header from "@/components/Header";
@@ -7,6 +8,7 @@ import Owl from "@/components/Owl";
 import Rail from "@/components/Rail";
 import Results from "@/components/Results";
 import { getArticles, getEvents, getProjects } from "@/lib/data";
+import { photosOf, type Photo } from "@/lib/photos";
 
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
 export const revalidate = 300;
@@ -21,10 +23,10 @@ const paths = [
 const byDate = (a: { startsOn: string | null }, b: { startsOn: string | null }) => (b.startsOn ?? "").localeCompare(a.startsOn ?? "");
 
 /** One card in a sliding row. The label says what it is, and the whole card is the link. */
-function Card({ kind, image, label, title, text, go, href }: { kind: ArtKind; image?: string | null; label: string; title: string; text: string; go: string; href: string }) {
+function Card({ kind, image, photo, label, title, text, go, href }: { kind: ArtKind; image?: string | null; photo?: Photo; label: string; title: string; text: string; go: string; href: string }) {
   const inside = (
     <>
-      <div className="card-pic">{image ? <img src={image} alt="" loading="lazy" /> : <Art kind={kind} />}</div>
+      <div className="card-pic">{photo ? <EventPhoto photo={photo} sizes="372px" /> : image ? <img src={image} alt="" loading="lazy" /> : <Art kind={kind} />}</div>
       <p className="card-label">{label}</p>
       <h3>{title}</h3>
       <p>{text}</p>
@@ -42,6 +44,7 @@ export default async function Home() {
   const partnered = past.filter((e) => e.kind === "partner");
   const upcoming = events.find((e) => e.status === "upcoming");
   const event = upcoming ?? own[0]; // With nothing coming up, show the last recap.
+  const partnerPhoto = photosOf(partnered[0]?.id)[0];
   const starter = projects.find((p) => p.official && p.repoUrl);
 
   return (
@@ -77,7 +80,7 @@ export default async function Home() {
                 <Go className="button" href="/services/campus">Bring one to your campus</Go>
               </article>
               <article>
-                <div className="card-pic"><Art kind="rings" /></div>
+                <div className="card-pic">{partnerPhoto ? <EventPhoto photo={partnerPhoto} sizes="(max-width: 700px) 92vw, 640px" /> : <Art kind="rings" />}</div>
                 <h3>Event partnerships</h3>
                 <p>We tell our community about your event and bring teams to take part.</p>
                 {partnered[0] && <p className="h-proof">Already done: community partner for <Go href={`/events/${partnered[0].id}`}>{partnered[0].title}</Go>, {partnered[0].location}.</p>}
@@ -146,7 +149,7 @@ export default async function Home() {
           {past.length > 0 && (
             <section aria-labelledby="work">
               <Rail id="work" title="What we have done" intro={<><p>Workshops we ran, and hackathons we supported as a community partner.</p><Go className="h-go" href="/events#past">All past events</Go></>}>
-                {[...own, ...partnered].slice(0, 6).map((e) => <Card key={e.id} kind={artFor(`${e.title} ${e.summary}`)} label={`${e.kind === "own" ? "Organised by us" : "Community partner"}, ${e.dateLabel}`} title={e.title} text={e.summary} go="Read more" href={`/events/${e.id}`} />)}
+                {[...own, ...partnered].slice(0, 6).map((e) => <Card key={e.id} photo={photosOf(e.id).at(-1)} kind={artFor(`${e.title} ${e.summary}`)} label={`${e.kind === "own" ? "Organised by us" : "Community partner"}, ${e.dateLabel}`} title={e.title} text={e.summary} go="Read more" href={`/events/${e.id}`} />)}
               </Rail>
             </section>
           )}

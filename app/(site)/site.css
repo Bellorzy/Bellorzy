@@ -229,3 +229,7 @@ fieldset.x-fld { border: 0; padding: 0; }
 }
 
 .split h2 + .lead { margin-top: 24px; }
+
+/* Event photos */
+.x-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; margin-top: clamp(36px, 4vw, 56px); }
+.x-photos img { display: block; width: 100%; height: auto; border-radius: 4px; }
