@@ -110,35 +110,8 @@ export const seedEvents: EventItem[] = [
       ]
     ],
     "link": null
-  },
-  {
-    "id": "git-github-bsa",
-    "title": "Git & GitHub @ BSA",
-    "kind": "own",
-    "status": "upcoming",
-    "dateLabel": "Coming soon",
-    "startsOn": null,
-    "location": "BSA College, Mathura",
-    "format": "Offline workshop, beginner-first",
-    "summary": "A beginner-first Git & GitHub workshop at BSA College, Mathura.",
-    "description": "An offline, beginner-first Git & GitHub workshop at BSA College, Mathura. It covers commits, branches, pull requests and a first open-source contribution.",
-    "facts": [
-      [
-        "Offline",
-        "in college"
-      ],
-      [
-        "Beginner",
-        "first"
-      ],
-      [
-        "Soon",
-        "date announced shortly"
-      ]
-    ],
-    "link": null
   }
-];
+  ];
 
 export const seedProjects = [
   {

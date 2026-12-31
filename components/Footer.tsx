@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="wrap foot">
         <div className="foot-brand">
-          <img src="/logo-white.svg" alt="Bellorzy" width="180" height="45" loading="lazy" />
+          <img src="/logo-midnight.svg" alt="Bellorzy" width="180" height="45" loading="lazy" />
           <p>A tech community run by students. Bellorzy was called Let’s Cook until December 2026.</p>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>

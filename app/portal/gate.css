@@ -1,6 +1,6 @@
 /* Signing in. For visitors (/login) it is daytime. For the team it is a dark page where only the owl's eyes show, until it recognises you. */
 .gate { --ink: #fff; --soft: var(--haze); --page: var(--midnight); --rule: #4a5a94; position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; background: var(--page); color: var(--ink); font-size: 18px; line-height: 1.5; transition: background-color .7s, color .7s; }
-.gate.is-day { --ink: var(--midnight); --soft: var(--midnight); --page: var(--azure); --rule: var(--midnight); }
+.gate.is-day { --ink: var(--midnight); --soft: #566079; --page: #fff; --rule: #b3bbcc; }
 .adm .gate :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 .gate ::selection { background: var(--sapphire); color: #fff; }
@@ -28,7 +28,7 @@
 .gate-button { flex: none; display: inline-block; margin-top: 28px; padding: 15px 26px; border-radius: 10px; background: var(--ink); color: var(--page); font-size: 18px; font-weight: 600; line-height: 1.5; transition: opacity .2s, background-color .2s; }
 .adm .gate a.gate-button { color: var(--page); }
 .gate-line .gate-button { margin-top: 0; }
-.is-day .gate-button { background: var(--midnight); color: #fff; }
+.is-day .gate-button { border-radius: 99px; background: var(--sapphire); color: #fff; font-weight: 500; }
 .gate-button:hover { opacity: .86; }
 .gate-button:disabled, .gate-link:disabled { cursor: progress; opacity: .7; }
 
@@ -52,6 +52,15 @@
 .adm .gate-fields input { margin-top: 6px; padding: 12px 14px; border: 2px solid var(--rule); border-radius: 10px; background: #fff; color: var(--midnight); font: 500 18px/1.4 var(--f-d); }
 .gate-google svg { flex: none; width: 22px; height: 22px; }
 @media (max-width: 560px) { .adm .gate a.gate-google { justify-content: center; width: 100%; } }
+
+/* Daytime follows the public site: white page, dark text, one blue. */
+.is-day h1 { font-size: clamp(48px, 6vw, 88px); font-weight: 500; line-height: 1; }
+.is-day .gate-note { background: #f6f7fb; }
+.adm .is-day .gate-back { border: 1px solid var(--rule); border-radius: 99px; font-weight: 500; }
+.adm .is-day a.gate-google.is-main { border: 1px solid var(--rule); border-radius: 99px; padding: 15px 28px; font-size: 18px; font-weight: 500; }
+.adm .is-day .gate-link { color: var(--sapphire); font-weight: 500; text-decoration: none; }
+.adm .is-day .gate-link:hover { text-decoration: underline; }
+.adm .is-day .gate-fields input { border-width: 1px; }
 
 /* The owl: an unlit one, and a lit one on top that shows through a growing circle of light. */
 .gate-owl { position: absolute; z-index: 1; right: -5vh; bottom: -15vh; height: 104vh; max-width: 58vw; aspect-ratio: 321.5 / 369; pointer-events: none; transform-origin: 50% 85%; }

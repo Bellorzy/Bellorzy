@@ -22,7 +22,7 @@ export default async function AboutPage() {
           </dl>
         </div>
       </section>
-      <section className="dark">
+      <section className="mist">
         <div className="wrap split">
           <h2>Ask the owl</h2>
           <Terminal info={{ members: stats.community, events: events.map((e) => `${e.dateLabel}: ${e.title}, ${e.location}`), team: team.map((m) => `${m.name}, ${m.role}`) }} />
