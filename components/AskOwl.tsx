@@ -19,7 +19,7 @@ type Spot = { x: number; y: number };
 type Said =
   | { is: "answer"; q: string; parts: { title: string; a: Answer }[]; next: string[]; typed: boolean }
   | { is: "choose"; q: string; choices: Asked[] }
-  | { is: "unsure"; q: string; choices: Asked[] }
+  | { is: "unsure"; q: string; choices: Asked[]; hindi: boolean }
   | { is: "group"; q: string; topics: string[] }
   | { is: "how"; q: string };
 /** People in the questions are found by first name, in lower case. */
@@ -220,7 +220,7 @@ export default function AskOwl({ facts, taught }: { facts: Omit<OwlFacts, "team"
     memory.current = t.memory;
     if (t.level === "sure") return reply(q, t.parts, t.lang, true);
     if (t.level === "maybe") return show({ is: "choose", q, choices: t.choices }, t.choices.map((c) => c.topic), "is-asking");
-    show({ is: "unsure", q, choices: t.choices }, [], "is-unsure");
+    show({ is: "unsure", q, choices: t.choices, hindi: t.lang !== "en" }, [], "is-unsure");
   };
   /** A button under an answer. It already knows its topic, so there is nothing to guess. */
   const pick = (p: Asked, text = label(p)) => { turn.current++; memory.current = { ...(p.event ? { event: p.event } : p.person ? { person: p.person } : {}), topic: p.topic }; void owl.current!.ask(text).then(({ thought }) => { if (thought.parts[0]?.topic === p.topic) memory.current = thought.memory; }); reply(text, [p], "en", false); };
@@ -290,7 +290,7 @@ export default function AskOwl({ facts, taught }: { facts: Omit<OwlFacts, "team"
             {more.length > 0 && <details className="o-more"><summary>Learn more</summary>{more.map((m) => <p key={m}>{m}</p>)}</details>}
             {said.is === "answer" && said.parts[0].a.options && <div className="o-near">{said.parts[0].a.options.map(([text, topic]) => <button key={text} type="button" onClick={() => pick({ topic }, text)}>{text}</button>)}</div>}
             {said.is === "choose" && <><p className="o-line">Which one do you mean?</p><div className="o-near">{said.choices.map((p) => <button key={p.topic} type="button" onClick={() => pick(p)}>{label(p)}</button>)}</div></>}
-            {said.is === "unsure" && <><p className="o-line">I’m not sure about that yet.</p><p className="o-line">I can help with Bellorzy: our people, events, projects and services.</p>{said.choices.length > 0 && <div className="o-near"><span>Close to</span>{said.choices.map((p) => <button key={p.topic} type="button" onClick={() => pick(p)}>{label(p)}</button>)}</div>}</>}
+            {said.is === "unsure" && <><p className="o-line">{said.hindi ? "Yeh mujhe abhi nahi pata." : "I’m not sure about that yet."}</p><p className="o-line">{said.hindi ? "Bellorzy ke bare mein poocho: log, events, projects ya services." : "I can help with Bellorzy: our people, events, projects and services."}</p>{said.choices.length > 0 && <div className="o-near"><span>Close to</span>{said.choices.map((p) => <button key={p.topic} type="button" onClick={() => pick(p)}>{label(p)}</button>)}</div>}</>}
             {said.is === "group" && <div className="o-near">{said.topics.map((t) => <button key={t} type="button" onClick={() => pick({ topic: t })}>{LABELS[t]}</button>)}</div>}
             {said.is === "how" && (
               <ul className="o-how">

@@ -25,6 +25,15 @@ The 45 questions in the brief: 45 of 45. Three failed at first and were fixed wi
 - The exam lost one question after this was measured, because that person left the team. It has 501 single questions now.
 - 99.9% on its own lessons is not a measure of quality.
 
+## Chat spelling, added the same day
+
+A real question, "kya kaam krte ho aap?", failed. The exam's Hinglish was spelled too neatly: people type "krte", "kse", "hmare".
+On 75 new questions typed that way, the first version got 52 right (69%). The fixed version got 66 (88%) before its misses were studied.
+Use 88% for chat Hinglish, not the 94% in the table. Those questions are in `practice.ts` now, so they no longer measure quality.
+
+The exam on the fixed version: single 471 of 501 (94.0%), two in one 40 of 49 (81.6%), follow-ups 35 of 39 (89.7%), other subjects turned down 72 of 80 (90.0%).
+Three of its questions ("mujhe join karna hai" and two greetings) now read the same as a lesson.
+
 ## Speed
 
 Measured on the test machine in Chrome. Not on a real phone.

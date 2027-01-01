@@ -50,6 +50,7 @@ const NEXT: Record<string, string> = {
 };
 /** Short answers in Hinglish for the questions students ask most. Given when someone asks in Hindi or Hinglish. */
 const HINGLISH: Record<string, string[]> = {
+  about: ["Hum students ko seekhi hui cheezon se kuch banane mein madad karte hain.", "Hum workshops karte hain, hackathons ke partner bante hain, aur open-source software banate hain."],
   join: ["Community WhatsApp par hai, aur join karna free hai."], free: ["Haan, join karna free hai.", "Kisi event ki fees hui to uske page par likha hoga."],
   beginner: ["Haan, aa sakte ho. Coding aana zaruri nahi hai.", "Hamari workshops basics se shuru hoti hain."], campus: ["Haan. India ke kisi bhi college se aa sakte ho, koi bhi year, koi bhi branch."],
   nontech: ["Haan. Design, media, events aur strategy, sab mein log chahiye."], price: ["Haan, hum campus workshops karte hain. Abhi koi fixed price nahi hai.", "Apni zarurat team ko bhejo, woh quotation denge."],
