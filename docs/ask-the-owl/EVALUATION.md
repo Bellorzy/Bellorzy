@@ -22,6 +22,7 @@ The 45 questions in the brief: 45 of 45. Three failed at first and were fixed wi
 - The exam ran twice: 92.0% on the first try, 93.2% on the final version. Between them, only totals and the names of weak topics were read.
 - 41 of the brief's 45 questions are also in the exam, and three of the 45 were fixed after they failed. So the first score, 92%, is the cleaner one. The website shows 92%.
 - It fell short of two targets: two-in-one questions (90%) and turning down other subjects (95%).
+- The exam lost one question after this was measured, because that person left the team. It has 501 single questions now.
 - 99.9% on its own lessons is not a measure of quality.
 
 ## Speed

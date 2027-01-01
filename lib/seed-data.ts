@@ -161,13 +161,6 @@ export const seedTeam: TeamMember[] = [
     "photoPosition": "50% 30%"
   },
   {
-    "name": "Anmol Gola",
-    "role": "Chief Strategy Officer",
-    "color": "#ff3d8b",
-    "photo": "/assets/team/anmol.jpg",
-    "photoPosition": "50% 20%"
-  },
-  {
     "name": "Shreyash Shukla",
     "role": "Chief Management Officer",
     "color": "#ffd23f",

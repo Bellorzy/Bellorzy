@@ -19,7 +19,7 @@ letscook: why did lets cook become bellorzy | what was lets cook | are lets cook
 founder: who is the founder of bellorzy | who started this whole thing | whose brainchild is bellorzy | name the person who founded this | who set up bellorzy | may i know who your founder is
 cofounder: does bellorzy have a cofounder | who are the co founders | who is the co-founder
 role: who is your ceo | who is the cto of bellorzy | who takes care of finances | who heads design | who is responsible for strategy | name your chief operating officer | who is the chief of staff | who is your executive chairman
-person: tell me about anirudh kumar | who is shreyash | what does deepak do at bellorzy | what is parv mishras position | who is anmol gola | which role does dhruv have | introduce abhishek goswami
+person: tell me about anirudh kumar | who is shreyash | what does deepak do at bellorzy | what is parv mishras position | which role does dhruv have | introduce abhishek goswami
 foundry: what is the foundry | who leads bellorzy | what does the foundry do | who is in the leadership | who takes decisions at bellorzy | how is bellorzy structured
 team: show me the team | i want to see who works there | can i see the faces behind bellorzy | list your team members
 join: how do i become part of the community | i would like to join bellorzy | whats the process for joining | where do i sign up for the community | send me the whatsapp invite | how can i get into your whatsapp community
