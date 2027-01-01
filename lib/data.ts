@@ -3,6 +3,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import { cache } from "react";
 import { getDb, schema } from "./db";
 import { seedArticle, seedEvents, seedProducts, seedProjects, seedStats, seedTeam } from "./seed-data";
+import type { Taught } from "./owl-lessons";
 import { newest } from "./portraits";
 import type { EventItem, Product, SiteStats, TeamMember } from "./types";
 
@@ -206,6 +207,23 @@ export async function setMessageHandled(id: string, handled: boolean) {
   return row;
 }
 
+/** What the team taught the owl. The page works without it, so a problem here never takes it down. */
+export async function getTaught(): Promise<Taught[]> {
+  try {
+    const db = await getDb();
+    const l = schema.owlLessons;
+    return await db.select({ id: l.id, topic: l.topic, label: l.label, asks: l.asks, answer: l.answer, link: l.link }).from(l).orderBy(asc(l.id)).limit(200);
+  } catch (err) {
+    console.warn("[owl]", (err as Error).message);
+    return [];
+  }
+}
+
+export async function listOwlQuestions() {
+  const db = await getDb();
+  return db.select().from(schema.owlQuestions).orderBy(desc(schema.owlQuestions.createdAt)).limit(200);
+}
+
 /** All the numbers in the portal sidebar and overview, in one query. Shared by the layout and the page within a request. */
 export const dashboardCounts = cache(async (meId: string) => {
   const db = await getDb();
@@ -221,6 +239,7 @@ export const dashboardCounts = cache(async (meId: string) => {
     paidOrders: n(schema.orders, eq(schema.orders.status, "paid")),
     openMsgs: n(schema.messages, eq(schema.messages.handled, false)),
     members: n(schema.adminUsers, eq(schema.adminUsers.active, true)),
+    owlAsked: n(schema.owlQuestions, sql`true`),
   }).from(sql`(select 1) as one`);
   return row;
 });

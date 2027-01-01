@@ -278,3 +278,22 @@ export const activity = pgTable(
   },
   (t) => [index("activity_created_idx").on(t.createdAt)],
 );
+
+/** What the team taught the owl on the Company page. With `topic`, it adds ways of asking to an answer in lib/owl-answers.ts. Otherwise it is a new answer. */
+export const owlLessons = pgTable("owl_lessons", {
+  id: serial("id").primaryKey(),
+  topic: text("topic"),
+  label: text("label").notNull(),
+  asks: jsonb("asks").$type<string[]>().notNull(),
+  answer: text("answer").notNull().default(""),
+  link: text("link"),
+  taughtById: uuid("taught_by_id").references(() => adminUsers.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Questions visitors chose to send because the owl did not know. Nothing about who asked is kept. */
+export const owlQuestions = pgTable("owl_questions", {
+  id: serial("id").primaryKey(),
+  question: text("question").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

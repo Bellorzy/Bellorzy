@@ -19,7 +19,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     [["/portal/review", "Review", (c?.pendingArticles ?? 0) + (c?.pendingProjects ?? 0) + (c?.pendingEvents ?? 0)], ["/portal/write", "Write a post"], ["/portal/published", "Posts and projects"], ["/portal/events", "Events", c?.newEventReq]],
     [["/portal/ambassadors", "Ambassadors", c?.newAmb], ["/portal/applications", "Applications", c?.newApps], ["/portal/messages", "Messages", c?.openMsgs]],
     [["/portal/orders", "Orders", c?.paidOrders], ["/portal/merch", "Products"]],
-    [["/portal/members", "Members"], ["/portal/site", "Site numbers"], ["/portal/account", "Your account"]],
+    [["/portal/members", "Members"], ["/portal/owl", "Teach the owl", c?.owlAsked], ["/portal/site", "Site numbers"], ["/portal/account", "Your account"]],
   ] : [
     [["/portal", "Overview"], ["/portal/tasks", "Tasks", c?.myTasks]],
     [["/portal/write", "Write a post"], ["/portal/events", "Send in an event"]],

@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArticleArt, BuildArt, PartnershipArt, WorkshopArt } from "@/components/Art";
+import AskOwl from "@/components/AskOwl";
 import Beak from "@/components/Beak";
 import EventPhoto from "@/components/EventPhoto";
 import Go from "@/components/Go";
 import Journey from "@/components/Journey";
-import Owl from "@/components/Owl";
 import Page from "@/components/Page";
 import Sight from "@/components/Sight";
 import { SocialIcon } from "@/components/site/Icon";
-import { Terminal } from "@/components/site/Terminal";
-import { getEvents, getProjects, getStats, getTeam } from "@/lib/data";
-import { photosOf } from "@/lib/photos";
+import { getEvents, getProjects, getStats, getTaught, getTeam } from "@/lib/data";
+import { COVERS, photosOf } from "@/lib/photos";
 import { profilesOf } from "@/lib/people";
 import { frameOf } from "@/lib/portraits";
 import { site } from "@/lib/site";
 import "./about.css";
+import "./ask.css";
 
 export const metadata: Metadata = { title: "Company", description: "What Bellorzy does, how it started, why we chose the name and who leads it." };
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
@@ -33,7 +33,7 @@ const STORY: { when: string; title: string; text: string; href?: string; pic?: s
   { when: "21 November 2026", title: "Our first hackathon partnership", text: "Community partner for Corporate Glitch’26, at Paytm in Noida.", href: "/events/corporate-glitch-26", pic: "/assets/events/corporate-glitch-26-paytm-800.webp", alt: "Seven of us in front of the Paytm sign" },
   { when: "22 November 2026", title: "Artifact, portfolios built live", text: "Students built their own websites and put them online.", href: "/events/artifact", pic: "/assets/events/cover-artifact.svg" },
   { when: "26 November 2026", title: "RavenX 2026", text: "Community partner for Hack4Tech’s all-girls hackathon.", href: "/events/ravenx-2026", pic: "/assets/partners/hack4tech.webp", tile: true },
-  { when: "December 2026", title: "A new identity. A bigger vision.", text: "Let’s Cook becomes Bellorzy.", pic: "/logo-midnight.svg", tile: true },
+  { when: "December 2026", title: "A new identity. A bigger vision.", text: "Let’s Cook becomes Bellorzy.", pic: "/submark.svg", tile: true },
   { when: "Next", title: "The road ahead", text: "More services, more open source, then products of our own.", href: "/#going" },
 ];
 
@@ -51,8 +51,11 @@ const BELIEFS = [
   ["Build in the open", "We share our work, and welcome yours."],
 ];
 
+/** A small picture for an event: its drawn cover, its poster, its photo, or our logo. */
+const picOf = (e: { id: string; posterUrl?: string | null }) => STORY.find((s) => s.href === `/events/${e.id}`)?.pic ?? COVERS[e.id] ?? e.posterUrl ?? (photosOf(e.id)[0] ? `/assets/events/${photosOf(e.id)[0].name}-800.webp` : "/logo-midnight.svg");
+
 export default async function AboutPage() {
-  const [stats, events, team, projects] = await Promise.all([getStats(), getEvents(), getTeam(), getProjects()]);
+  const [stats, events, team, projects, lessons] = await Promise.all([getStats(), getEvents(), getTeam(), getProjects(), getTaught()]);
   const past = events.filter((e) => e.status === "past");
   const taught = past.filter((e) => e.kind === "own").length;
   const partnered = past.filter((e) => e.kind === "partner").length;
@@ -177,20 +180,13 @@ export default async function AboutPage() {
       </section>
 
       {/* 5. Ask the owl */}
-      <section className="mist" id="ask-the-owl">
-        <div className="wrap split c-ask">
-          <div>
-            <Owl />
-            <h2>Ask the Owl</h2>
-            <p className="lead">Curious about Bellorzy? Ask here.</p>
-          </div>
-          <Terminal facts={{
-            members: stats.community,
-            events: [...events].sort((a, b) => (a.startsOn ?? "9").localeCompare(b.startsOn ?? "9")).map((e) => ({ when: e.dateLabel, title: e.title, where: e.location, own: e.kind === "own", past: e.status === "past" })),
-            team: team.map(({ name, role }) => ({ name, role })),
-            values: BELIEFS.map(([t]) => t),
-          }} />
-        </div>
+      <section className="o-night" id="ask-the-owl">
+        <AskOwl taught={lessons} facts={{
+          members: stats.community,
+          events: [...events].sort((a, b) => (a.startsOn ?? "9").localeCompare(b.startsOn ?? "9")).map((e) => ({ when: e.dateLabel, title: e.title, href: `/events/${e.id}`, pic: picOf(e), own: e.kind === "own" })),
+          team: team.map((m) => ({ name: m.name, role: m.role, photo: m.photo, at: m.photoPosition ?? undefined })),
+          values: BELIEFS.map(([t]) => t),
+        }} />
       </section>
 
       {/* Get involved */}

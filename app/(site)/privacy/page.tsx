@@ -14,6 +14,7 @@ Bellorzy is a tech community run by students in India. This page covers bellorzy
 - **If you log in with Google:** your name, email address and profile picture. We never see your Google password.
 - **If you send us a form:** what you type into it. That can include your name, email, phone number and college.
 - **If you write an article or add a project:** the text, links and name you publish. These are public once we approve them.
+- **If you ask the owl something:** the owl works in your own browser, so we do not see it. If you press “Send my question to the team”, we get the question and nothing about who you are. Please do not put personal details in it.
 - **When you use a form or log in:** your internet address, kept for a short time to stop spam and repeated login attempts.
 
 We do not use advertising or analytics trackers, and we do not sell your details.

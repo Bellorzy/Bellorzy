@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { owl } from "./owl-paths";
+import { owl, submarkArt } from "./owl-paths";
 
 const EYES = [
   { x: 265, y: 214, d: owl.eyeLeft },
@@ -15,8 +15,9 @@ const REACH_Y = 13;
 /**
  * The owl. Its pupils follow the mouse, a finger, or whatever has keyboard focus.
  * Other code can point them somewhere with `owlLook(x, y)`. `lamps` adds round eyes, for when the rest of it is dark. `asleep` closes them.
+ * `submark` draws the brand's submark instead of the whole owl: the head, looking over the name.
  */
-export default function Owl({ className, lamps, asleep }: { className?: string; lamps?: boolean; asleep?: boolean }) {
+export default function Owl({ className, lamps, asleep, submark }: { className?: string; lamps?: boolean; asleep?: boolean; submark?: boolean }) {
   const svg = useRef<SVGSVGElement>(null);
   const pupils = useRef<(SVGGElement | null)[]>([]);
 
@@ -72,11 +73,11 @@ export default function Owl({ className, lamps, asleep }: { className?: string; 
     };
   }, []);
 
-  return (
-    <svg ref={svg} className={className} viewBox="140.7 84 321.5 369" aria-hidden="true">
-      <path className="owl-base" fillRule="evenodd" d={owl.base} />
-      <path className="owl-body" fillRule="evenodd" d={owl.body} />
-      <path className="owl-wing" fillRule="evenodd" d={owl.wing} />
+  const bird = (
+    <>
+      <path className="owl-base" fillRule="evenodd" d={submark ? submarkArt.face : owl.base} />
+      <path className="owl-body" fillRule="evenodd" d={submark ? submarkArt.head : owl.body} />
+      {!submark && <path className="owl-wing" fillRule="evenodd" d={owl.wing} />}
       {asleep && EYES.map((eye) => <path key={eye.d} className="owl-white" d={eye.d} />)}
       {asleep && EYES.map((eye) => <path key={eye.x} className="owl-shut" d={`M${eye.x - 32} ${eye.y + 2}q32 30 64 0`} />)}
       {!asleep && EYES.map((eye, i) => (
@@ -90,6 +91,14 @@ export default function Owl({ className, lamps, asleep }: { className?: string; 
         </g>
       ))}
       <path className="owl-beak" fillRule="evenodd" d={owl.beak} />
+    </>
+  );
+  if (submark) return (
+    <svg ref={svg} className={className} viewBox="146 84 339 268" aria-hidden="true">
+      <clipPath id="owl-peek"><path d="M0 0H600V248.2H0z" /></clipPath>
+      <g clipPath="url(#owl-peek)">{bird}</g>
+      <g className="owl-name" fillRule="evenodd" transform="translate(146 262) scale(0.31) translate(-528 -148.2)"><path d={submarkArt.letters} /><path transform="translate(151 0)" d={submarkArt.last} /></g>
     </svg>
   );
+  return <svg ref={svg} className={className} viewBox="140.7 84 321.5 369" aria-hidden="true">{bird}</svg>;
 }
