@@ -30,6 +30,7 @@ For Google, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The portal uses t
 - First content (events, team, merch, numbers): `lib/seed-data.ts`. Later, edit most of it in the portal.
 - Pages: `app/(site)/`. Portal: `app/portal/`. Forms and payments: `app/api/`
 - Homepage styles: `app/(site)/home.css`. Other pages: `app/(site)/site.css`
+- Ask the Owl: `lib/owl/`. Start with `docs/ask-the-owl/MAINTENANCE.md`
 - Database tables: `lib/db/schema.ts`
 
 ## Speed

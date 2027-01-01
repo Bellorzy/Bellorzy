@@ -19,7 +19,7 @@ import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type App
 import { getDb, schema } from "@/lib/db";
 import { sendNotice, sendPortalCode } from "@/lib/email";
 import { clientIp } from "@/lib/http";
-import { LABELS } from "@/lib/owl-lessons";
+import { LABELS } from "@/lib/owl/knowledge/topics";
 import { tellAdmins, tellMember } from "@/lib/notify";
 import { createPortalCode, findTeamMember, finishPortalLogin, usePortalCode } from "@/lib/portal-login";
 import { checkRateLimit } from "@/lib/rate-limit";

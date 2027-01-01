@@ -3,7 +3,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import { cache } from "react";
 import { getDb, schema } from "./db";
 import { seedArticle, seedEvents, seedProducts, seedProjects, seedStats, seedTeam } from "./seed-data";
-import type { Taught } from "./owl-lessons";
+import type { Taught } from "./owl/book";
 import { newest } from "./portraits";
 import type { EventItem, Product, SiteStats, TeamMember } from "./types";
 

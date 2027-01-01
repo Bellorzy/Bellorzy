@@ -11,7 +11,11 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
-    "team:sync": "tsx scripts/team-sync.ts"
+    "team:sync": "tsx scripts/team-sync.ts",
+    "owl:test": "tsx scripts/owl/must.ts && tsx scripts/owl/test.ts",
+    "owl:tune": "tsx scripts/owl/tune.ts",
+    "owl:exam": "tsx scripts/owl/test.ts exam",
+    "owl:facts": "tsx scripts/owl/facts.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { ROLES } from "./roles";
 
-export const ROLES = ["Tech", "Design", "PR & media", "Events", "Strategy", "Chapter lead"] as const;
+export { ROLES };
 
 const name = z.string().trim().min(2, "Please enter your name").max(80);
 const email = z.string().trim().toLowerCase().email("Please enter a valid email").max(160);

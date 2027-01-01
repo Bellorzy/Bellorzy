@@ -9,7 +9,7 @@ import Journey from "@/components/Journey";
 import Page from "@/components/Page";
 import Sight from "@/components/Sight";
 import { SocialIcon } from "@/components/site/Icon";
-import { getEvents, getProjects, getStats, getTaught, getTeam } from "@/lib/data";
+import { getArticles, getEvents, getProjects, getStats, getTaught, getTeam } from "@/lib/data";
 import { COVERS, photosOf } from "@/lib/photos";
 import { profilesOf } from "@/lib/people";
 import { frameOf } from "@/lib/portraits";
@@ -55,7 +55,7 @@ const BELIEFS = [
 const picOf = (e: { id: string; posterUrl?: string | null }) => STORY.find((s) => s.href === `/events/${e.id}`)?.pic ?? COVERS[e.id] ?? e.posterUrl ?? (photosOf(e.id)[0] ? `/assets/events/${photosOf(e.id)[0].name}-800.webp` : "/logo-midnight.svg");
 
 export default async function AboutPage() {
-  const [stats, events, team, projects, lessons] = await Promise.all([getStats(), getEvents(), getTeam(), getProjects(), getTaught()]);
+  const [stats, events, team, projects, lessons, articles] = await Promise.all([getStats(), getEvents(), getTeam(), getProjects(), getTaught(), getArticles()]);
   const past = events.filter((e) => e.status === "past");
   const taught = past.filter((e) => e.kind === "own").length;
   const partnered = past.filter((e) => e.kind === "partner").length;
@@ -183,7 +183,8 @@ export default async function AboutPage() {
       <section className="o-night" id="ask-the-owl">
         <AskOwl taught={lessons} facts={{
           members: stats.community,
-          events: [...events].sort((a, b) => (a.startsOn ?? "9").localeCompare(b.startsOn ?? "9")).map((e) => ({ when: e.dateLabel, title: e.title, href: `/events/${e.id}`, pic: picOf(e), own: e.kind === "own" })),
+          articles: articles.length, projects: projects.length,
+          events: [...events].sort((a, b) => (a.startsOn ?? "9").localeCompare(b.startsOn ?? "9")).map((e) => ({ id: e.id, title: e.title, when: e.dateLabel, where: e.location, about: e.summary, upcoming: e.status === "upcoming", own: e.kind === "own", link: e.link, pic: picOf(e) })),
           team: team.map((m) => ({ name: m.name, role: m.role, photo: m.photo, at: m.photoPosition ?? undefined })),
           values: BELIEFS.map(([t]) => t),
         }} />
