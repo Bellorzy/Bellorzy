@@ -58,7 +58,7 @@ export default function AskOwl({ facts, taught }: { facts: Omit<OwlFacts, "lesso
       cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
       const cx = W / 2, cy = H - (small ? 46 : 70), n = shown.length, one = Math.round(n * 0.17), two = Math.round(n * 0.33);
       const rings = [[0, one, 0.2, 0.47], [one, two, 0.33, 0.71], [one + two, n - one - two, 0.455, 0.94]];
-      home = lessons.map(() => ({ x: cx, y: cy - H * 0.08 }));
+      home = lessons.map(() => ({ x: cx, y: cy + 14 }));
       for (const [from, count, rx, ry] of rings) for (let i = 0; i < count; i++) {
         const a = (count < 2 ? 0 : -1 + (2 * i) / (count - 1)) * (small ? 1.43 : 1.36);
         home[shown[from + i]] = { x: cx + Math.sin(a) * rx * W, y: cy - Math.cos(a) * ry * (H - (small ? 46 : 70)) + (small ? 6 : 12) };

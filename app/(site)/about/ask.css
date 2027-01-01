@@ -7,12 +7,12 @@
 .o-top button { padding: 4px 0; border: 0; background: none; color: #7cc7ff; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .o-sky { position: relative; height: 455px; max-width: 1500px; margin: 0 auto; }
 .o-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.o-owl { position: absolute; left: 50%; bottom: 18px; width: 216px; margin-left: -108px; transform-origin: 50% 100%; }
+.o-owl { position: absolute; left: 50%; bottom: -1px; width: 210px; margin-left: -105px; transform-origin: 50% 100%; }
 .o-owl .owl-body { fill: #2b55ff; }
-.o-owl .owl-name { fill: #fff; }
 .is-glad .o-owl { animation: o-hop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .is-unsure .o-owl { animation: o-no 0.6s ease-in-out; }
-@keyframes o-hop { 30% { transform: translateY(-12px) scale(1.03); } }
+/* It stretches up, and stays on the bar. */
+@keyframes o-hop { 30% { transform: scale(1.03, 1.13); } }
 @keyframes o-no { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
 
 .o-ask form { position: relative; z-index: 2; display: flex; width: min(640px, 100% - 2 * var(--gutter)); margin: 0 auto; padding: 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 0 rgb(31 162 255 / 0); transition: box-shadow 0.3s; }
@@ -34,7 +34,7 @@
 @media (max-width: 759px) {
   .o-sky { height: 300px; }
   .o-top p { min-height: 52px; }
-  .o-owl { bottom: 14px; width: 132px; margin-left: -66px; }
+  .o-owl { width: 130px; margin-left: -65px; }
   .o-stars { display: flex; gap: 8px; margin-top: 16px; padding: 4px var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .o-stars button { min-height: 44px; padding: 8px 16px; border-radius: 99px; background: rgb(255 255 255 / calc(0.1 + var(--heat) * 0.3)); font-size: 15px; }
   .o-try button:nth-of-type(n + 3) { display: none; }

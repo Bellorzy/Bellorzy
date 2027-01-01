@@ -15,7 +15,7 @@ const REACH_Y = 13;
 /**
  * The owl. Its pupils follow the mouse, a finger, or whatever has keyboard focus.
  * Other code can point them somewhere with `owlLook(x, y)`. `lamps` adds round eyes, for when the rest of it is dark. `asleep` closes them.
- * `submark` draws the brand's submark instead of the whole owl: the head, looking over the name.
+ * `submark` draws only the head from the brand's submark, cut flat at the bottom, so it can look over the edge of something.
  */
 export default function Owl({ className, lamps, asleep, submark }: { className?: string; lamps?: boolean; asleep?: boolean; submark?: boolean }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -94,10 +94,9 @@ export default function Owl({ className, lamps, asleep, submark }: { className?:
     </>
   );
   if (submark) return (
-    <svg ref={svg} className={className} viewBox="146 84 339 268" aria-hidden="true">
+    <svg ref={svg} className={className} viewBox="170 84 297 164" aria-hidden="true">
       <clipPath id="owl-peek"><path d="M0 0H600V248.2H0z" /></clipPath>
       <g clipPath="url(#owl-peek)">{bird}</g>
-      <g className="owl-name" fillRule="evenodd" transform="translate(146 262) scale(0.31) translate(-528 -148.2)"><path d={submarkArt.letters} /><path transform="translate(151 0)" d={submarkArt.last} /></g>
     </svg>
   );
   return <svg ref={svg} className={className} viewBox="140.7 84 321.5 369" aria-hidden="true">{bird}</svg>;
