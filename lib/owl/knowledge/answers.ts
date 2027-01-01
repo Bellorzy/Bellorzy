@@ -103,7 +103,7 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
     case "letscook": return { say: ["Let’s Cook was our first name. Same people, same community.", "We became Bellorzy in December 2026, because we wanted to do more than events."], go: [{ text: "Our story", href: "/about#story" }] };
     case "founder": return { say: [boss ? `${boss.name}, our ${boss.role}.` : "You can meet our founder on the team page.", "He started Let’s Cook in 2026. It is now Bellorzy."], pics: boss ? faces([boss]) : [], faces: true, go: [TEAM] };
     case "cofounder": return { say: [`We list one founder, ${boss?.name ?? "on our team page"}.`, `${f.team.length} people lead Bellorzy together. We call them the Foundry.`], go: [TEAM] };
-    case "role": return person(holderOf(a.role ?? "", f.team));
+    case "role": { const m = holderOf(a.role ?? "", f.team); return m ? person(m) : { say: ["Nobody has that title right now. Here is who leads Bellorzy."], pics: faces(f.team), faces: true, go: [TEAM] }; }
     case "person": return person(f.team.find((m) => m.id === a.person));
     case "foundry": { const ceo = holderOf("ceo", f.team); return { say: [`The Foundry is the team that leads Bellorzy. It has ${f.team.length} people.`, ceo ? `${ceo.name} is our CEO.` : ""].filter(Boolean), pics: faces(f.team), faces: true, go: [{ text: "See who does what", href: "/team" }] }; }
     case "team": return { say: [`These ${f.team.length} people lead Bellorzy, and more students work with them.`], pics: faces(f.team), faces: true, go: [TEAM] };

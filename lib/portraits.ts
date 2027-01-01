@@ -4,7 +4,6 @@
  * It is listed by file, so a new photo with a new name starts plain and needs no line here.
  */
 const FRAMES: Record<string, { zoom: number; at: string }> = {
-  "/assets/team/anmol.jpg": { zoom: 1.3, at: "98% 0%" },
   "/assets/team/dhruv.jpg": { zoom: 1.8, at: "46% 47%" },
 };
 

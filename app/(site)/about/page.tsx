@@ -160,7 +160,7 @@ export default async function AboutPage() {
       <section id="foundry">
         <div className="wrap c-tight">
           <div className="c-row"><h2>The Foundry</h2><Go className="x-link" href="/team">Meet the team</Go></div>
-          <p className="lead">The seven people who lead Bellorzy.</p>
+          <p className="lead">The people who lead Bellorzy.</p>
           <ul className="c-team">
             {team.map((m) => {
               const { zoom, at } = frameOf(m.photo ?? "");

@@ -14,7 +14,7 @@ letscook: why are you not called lets cook now | did lets cook shut down
 founder: who came up with bellorzy | tell me who founded this community | bellorzy was started by whom
 cofounder: did anyone co-found bellorzy
 role: who is the chief technology officer | who is your cfo | who looks after the design side
-person: who exactly is parv | tell me something about deepak | what is anmol in charge of
+person: who exactly is parv | tell me something about deepak | what is shreyash in charge of
 foundry: who is at the top of bellorzy | what does foundry mean here
 team: who all are in your team | let me see the people
 join: how to be a part of bellorzy | is there a link to join the group | i want to get added to the community
@@ -144,5 +144,5 @@ tell me about ravenx > event_about:ravenx-2026 | did you organise it > event_rol
 origin kya tha > event_about:origin | kab hua > event_when:origin
 what is codeorbit > codeorbit | do you have an email > contact
 how do i write an article > write | how long does it take to get approved > review
-who is deepak > person:deepak | and anmol > person:anmol
+who is deepak > person:deepak | and shreyash > person:shreyash
 `;
