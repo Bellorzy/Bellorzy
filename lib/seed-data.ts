@@ -10,7 +10,7 @@ export const seedEvents: EventItem[] = [
     "status": "past",
     "dateLabel": "10 Oct 2026",
     "startsOn": "2026-10-10",
-    "location": "GLA University",
+    "location": "Online, Google Meet",
     "format": "Workshop + ideathon, 6 hrs",
     "summary": "Six hours on how hackathons really work, then an ideathon to try it.",
     "description": "Our first event. An afternoon on how hackathons actually work: picking a problem, scoping it down, building a demo and pitching it. That was followed by an ideathon where teams tried it for real.",
@@ -89,8 +89,8 @@ export const seedEvents: EventItem[] = [
     "title": "RavenX 2026",
     "kind": "partner",
     "status": "past",
-    "dateLabel": "Nov 2026",
-    "startsOn": "2026-11-01",
+    "dateLabel": "26 Nov 2026",
+    "startsOn": "2026-11-26",
     "location": "GLA University, by Hack4Tech",
     "format": "All-girls hackathon, community partner",
     "summary": "Community partner, under an MOU, for an all-girls hackathon at GLA.",
@@ -110,35 +110,8 @@ export const seedEvents: EventItem[] = [
       ]
     ],
     "link": null
-  },
-  {
-    "id": "git-github-bsa",
-    "title": "Git & GitHub @ BSA",
-    "kind": "own",
-    "status": "upcoming",
-    "dateLabel": "Coming soon",
-    "startsOn": null,
-    "location": "BSA College, Mathura",
-    "format": "Offline workshop, beginner-first",
-    "summary": "A beginner-first Git & GitHub workshop at BSA College, Mathura.",
-    "description": "An offline, beginner-first Git & GitHub workshop at BSA College, Mathura. It covers commits, branches, pull requests and a first open-source contribution.",
-    "facts": [
-      [
-        "Offline",
-        "in college"
-      ],
-      [
-        "Beginner",
-        "first"
-      ],
-      [
-        "Soon",
-        "date announced shortly"
-      ]
-    ],
-    "link": null
   }
-];
+  ];
 
 export const seedProjects = [
   {
@@ -147,7 +120,7 @@ export const seedProjects = [
     "tagline": "Our open-source project, built in the open.",
     "description": "CodeOrbit is our first open-source project, maintained by the team. Contributors from outside the team are welcome. Pick an issue, open a pull request and make your first open-source contribution with us.",
     "url": null,
-    "repoUrl": "https://github.com/LetsCook-Organization/CodeOrbit",
+    "repoUrl": "https://github.com/Bellorzy/CodeOrbit",
     "tags": [
       "open source",
       "github",
@@ -163,26 +136,26 @@ export const seedTeam: TeamMember[] = [
     "name": "Abhishek Goswami",
     "role": "Founder & Executive Chairman",
     "color": "#ff5a1f",
-    "photo": "/assets/team/abhishek.jpg",
-    "photoPosition": "30% 30%"
+    "photo": "/assets/team/abhishek-2.jpg",
+    "photoPosition": "50% 50%"
   },
   {
     "name": "Anirudh Kumar",
     "role": "Chief Executive Officer",
     "color": "#7b5cff",
-    "photo": "/assets/team/anirudh.jpg",
-    "photoPosition": "50% 55%"
+    "photo": "/assets/team/anirudh-2.jpg",
+    "photoPosition": "50% 50%"
   },
   {
     "name": "Parv Mishra",
     "role": "Chief Technology Officer",
     "color": "#38BDF8",
-    "photo": "/assets/team/parv.jpg",
-    "photoPosition": "70% 30%"
+    "photo": "/assets/team/parv-2.jpg",
+    "photoPosition": "50% 50%"
   },
   {
     "name": "Deepak",
-    "role": "Chief Operations Officer & Design Lead",
+    "role": "Chief Operating Officer & Design Lead",
     "color": "#00b9f5",
     "photo": "/assets/team/deepak.jpg",
     "photoPosition": "50% 30%"

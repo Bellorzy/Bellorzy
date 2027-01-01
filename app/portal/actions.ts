@@ -19,9 +19,11 @@ import { APPLICATION_STATUSES, setApplicationStatus, setMessageHandled, type App
 import { getDb, schema } from "@/lib/db";
 import { sendNotice, sendPortalCode } from "@/lib/email";
 import { clientIp } from "@/lib/http";
+import { LABELS } from "@/lib/owl-lessons";
 import { tellAdmins, tellMember } from "@/lib/notify";
 import { createPortalCode, findTeamMember, finishPortalLogin, usePortalCode } from "@/lib/portal-login";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { lessonSchema } from "@/lib/validation";
 import { generateTotpSecret, verifyTotp } from "@/lib/totp";
 import { AMB_STATUSES, ORDER_STATUSES, PRIORITIES, REQUEST_STATUSES, TASK_STATUSES } from "@/lib/statuses";
 
@@ -375,7 +377,7 @@ function eventValues(fd: FormData) {
   return {
     title: str(fd, "title").slice(0, 120), kind: str(fd, "kind") === "partner" ? "partner" : "own", status: str(fd, "status") === "past" ? "past" : "upcoming",
     dateLabel: str(fd, "dateLabel") || "TBA", startsOn: str(fd, "startsOn") || null, location: str(fd, "location"), format: str(fd, "format"),
-    summary: str(fd, "summary").slice(0, 200), description: str(fd, "description"), facts, link: webLink(str(fd, "link")),
+    summary: str(fd, "summary").slice(0, 200), description: str(fd, "description"), facts, link: webLink(str(fd, "link")), posterUrl: webLink(str(fd, "posterUrl")),
   };
 }
 
@@ -467,6 +469,39 @@ export async function setDesignation(fd: FormData) {
   await revokeAllAdminSessions(id);
   if (id === me.id) await createSession(me.id);
   await logActivity("content.updated", `${me.name} updated a member's designation`, { actorId: me.id });
+  revalidatePath("/portal", "layout");
+}
+
+/** Teaches the owl: more ways to ask for an answer it has, or a new answer. The question it came from is then done with. */
+export async function teachOwl(fd: FormData) {
+  const me = await requireAdmin();
+  const parsed = lessonSchema.safeParse({ topic: str(fd, "topic"), label: str(fd, "label"), asks: str(fd, "asks"), answer: str(fd, "answer"), link: str(fd, "link") });
+  if (!parsed.success || (parsed.data.topic && !LABELS[parsed.data.topic])) redirect("/portal/owl?error=1");
+  const { topic, label, asks, answer, link } = parsed.data;
+  const db = await getDb();
+  await db.insert(schema.owlLessons).values({ topic: topic || null, label: topic ? LABELS[topic] : label, asks, answer: topic ? "" : answer, link: topic ? null : link || null, taughtById: me.id });
+  const from = Number(str(fd, "question"));
+  if (Number.isInteger(from) && from > 0) await db.delete(schema.owlQuestions).where(eq(schema.owlQuestions.id, from));
+  await logActivity("content.updated", `${me.name} taught the owl about “${topic ? LABELS[topic] : label}”`, { actorId: me.id });
+  revalidatePath("/", "layout");
+  redirect("/portal/owl?taught=1");
+}
+
+export async function forgetLesson(fd: FormData) {
+  const me = await requireAdmin();
+  const id = Number(str(fd, "id"));
+  if (!Number.isInteger(id)) return;
+  const db = await getDb();
+  const [row] = await db.delete(schema.owlLessons).where(eq(schema.owlLessons.id, id)).returning({ label: schema.owlLessons.label });
+  if (row) await logActivity("content.updated", `${me.name} made the owl forget a lesson about “${row.label}”`, { actorId: me.id });
+  revalidatePath("/", "layout");
+}
+
+export async function dropOwlQuestion(fd: FormData) {
+  await requireAdmin();
+  const id = Number(str(fd, "id"));
+  if (!Number.isInteger(id)) return;
+  await (await getDb()).delete(schema.owlQuestions).where(eq(schema.owlQuestions.id, id));
   revalidatePath("/portal", "layout");
 }
 

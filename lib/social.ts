@@ -14,6 +14,6 @@ export const SOCIAL = [
   { k: "instagram", n: "Instagram", h: "@letscook_com", u: "https://www.instagram.com/letscook_com/" },
   { k: "linkedin", n: "LinkedIn", h: "The Foundry", u: "https://www.linkedin.com/company/let-s-cook-community-the-foundry/" },
   { k: "x", n: "X", h: "@letscook_com", u: "https://x.com/letscook_com" },
-  { k: "github", n: "GitHub", h: "LetsCook-Organization", u: "https://github.com/LetsCook-Organization" },
+  { k: "github", n: "GitHub", h: "Bellorzy", u: "https://github.com/Bellorzy" },
   { k: "mail", n: "Email", h: site.email, u: `mailto:${site.email}` },
 ];

@@ -3,6 +3,8 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import { cache } from "react";
 import { getDb, schema } from "./db";
 import { seedArticle, seedEvents, seedProducts, seedProjects, seedStats, seedTeam } from "./seed-data";
+import type { Taught } from "./owl-lessons";
+import { newest } from "./portraits";
 import type { EventItem, Product, SiteStats, TeamMember } from "./types";
 
 /**
@@ -26,7 +28,7 @@ const orSeed = <T,>(rows: T[]): T[] | null => (rows.length || process.env.DATABA
 const toEvent = (r: typeof schema.events.$inferSelect): EventItem => ({
   id: r.id, title: r.title, kind: r.kind === "partner" ? "partner" : "own", status: r.status === "upcoming" ? "upcoming" : "past",
   dateLabel: r.dateLabel, startsOn: r.startsOn, location: r.location, format: r.format, summary: r.summary,
-  description: r.description, facts: r.facts, link: r.link,
+  description: r.description, facts: r.facts, link: r.link, posterUrl: r.posterUrl,
 });
 
 export function getEvents(): Promise<EventItem[]> {
@@ -45,7 +47,7 @@ export function getTeam(): Promise<TeamMember[]> {
   return safely("team", async () => {
     const db = await getDb();
     const rows = await db.select().from(schema.teamMembers).orderBy(asc(schema.teamMembers.sortOrder));
-    return rows.length ? rows.map(({ name, role, color, photo, photoPosition }) => ({ name, role, color, photo, photoPosition })) : null;
+    return rows.length ? rows.map(({ name, role, color, photo, photoPosition }) => ({ name, role, color, photo: newest(photo), photoPosition })) : null;
   }, seedTeam);
 }
 
@@ -205,6 +207,23 @@ export async function setMessageHandled(id: string, handled: boolean) {
   return row;
 }
 
+/** What the team taught the owl. The page works without it, so a problem here never takes it down. */
+export async function getTaught(): Promise<Taught[]> {
+  try {
+    const db = await getDb();
+    const l = schema.owlLessons;
+    return await db.select({ id: l.id, topic: l.topic, label: l.label, asks: l.asks, answer: l.answer, link: l.link }).from(l).orderBy(asc(l.id)).limit(200);
+  } catch (err) {
+    console.warn("[owl]", (err as Error).message);
+    return [];
+  }
+}
+
+export async function listOwlQuestions() {
+  const db = await getDb();
+  return db.select().from(schema.owlQuestions).orderBy(desc(schema.owlQuestions.createdAt)).limit(200);
+}
+
 /** All the numbers in the portal sidebar and overview, in one query. Shared by the layout and the page within a request. */
 export const dashboardCounts = cache(async (meId: string) => {
   const db = await getDb();
@@ -220,6 +239,7 @@ export const dashboardCounts = cache(async (meId: string) => {
     paidOrders: n(schema.orders, eq(schema.orders.status, "paid")),
     openMsgs: n(schema.messages, eq(schema.messages.handled, false)),
     members: n(schema.adminUsers, eq(schema.adminUsers.active, true)),
+    owlAsked: n(schema.owlQuestions, sql`true`),
   }).from(sql`(select 1) as one`);
   return row;
 });

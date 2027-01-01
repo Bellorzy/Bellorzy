@@ -12,8 +12,7 @@ export default function Header() {
   return (
     <header className={`bar ${open ? "is-open" : ""}`}>
       <Go href="/" className="logo" aria-label="Bellorzy home" onClick={close}>
-        <img className="logo-day" src="/logo-midnight.svg" alt="" width="148" height="37" />
-        <img className="logo-night" src="/logo-white.svg" alt="" width="148" height="37" />
+        <img src="/logo-midnight.svg" alt="" width="148" height="37" />
       </Go>
       <button type="button" className="menu-button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
         {open ? "Close" : "Menu"}

@@ -1,4 +1,4 @@
-const when = (d: Date | null) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
+export const when = (d: Date | null) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "");
 
 export function Byline({ name, avatar, team, date, mins }: { name: string; avatar: string | null; team: boolean; date: Date | null; mins: number }) {
   return (

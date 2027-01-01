@@ -4,6 +4,7 @@ import { useState } from "react";
 import Go from "./Go";
 import Owl from "./Owl";
 
+/** White, with the owl as the only colour. The corner button, or a click on the owl, turns the lights off. */
 export default function Hero() {
   const [night, setNight] = useState(false);
   const [blink, setBlink] = useState(0);
@@ -14,20 +15,17 @@ export default function Hero() {
 
   return (
     <section className={`hero ${night ? "is-night" : ""}`}>
-      <div className="hero-text">
-        <h1>See the Unseen</h1>
-        <p>Join a workshop, build a project or bring Bellorzy to your campus.</p>
-        <div className="actions">
-          <Go className="button" href="/events">Explore events</Go>
-          <Go className="button is-line" href="/services">Work with us</Go>
-        </div>
-        <button type="button" className="text-button" onClick={flip}>{night ? "Turn the lights on" : "Turn the lights off"}</button>
+      <h1>See the Unseen</h1>
+      <p>Join a workshop, build a project or bring Bellorzy to your campus.</p>
+      <div className="actions">
+        <Go className="button" href="/events">Explore events</Go>
+        <Go className="button is-line" href="/services">Work with us</Go>
       </div>
-
-      {/* Mouse shortcut for the lights button above, so it is hidden from keyboards and screen readers. */}
+      {/* Mouse shortcut for the lights button below, so it is hidden from keyboards and screen readers. */}
       <button type="button" className="owl-button" onClick={flip} tabIndex={-1} aria-hidden="true">
         <span key={blink} className={blink ? "blink" : ""}><Owl className="hero-owl" /></span>
       </button>
+      <button type="button" className="lights" onClick={flip}>{night ? "Lights on" : "Lights off"}</button>
     </section>
   );
 }

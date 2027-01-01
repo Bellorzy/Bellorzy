@@ -18,6 +18,15 @@ export const applicationSchema = z.object({
 
 export const messageSchema = z.object({ name, email, body: z.string().trim().min(5, "Please write a little more").max(3000), website: z.string().optional() });
 
+/** Teaching the owl. Each line of `asks` is one way to ask. */
+export const lessonSchema = z.object({
+  topic: z.string().trim().max(40).default(""),
+  label: z.string().trim().max(24).default(""),
+  asks: z.string().max(4000).transform((s) => Array.from(new Set(s.split("\n").map((l) => l.trim().slice(0, 140)).filter((l) => l.length > 1))).slice(0, 40)),
+  answer: z.string().trim().max(400).default(""),
+  link: z.string().trim().max(300).refine((v) => !v || /^\/(?!\/)/.test(v) || /^https:\/\/[^\s]+\.[^\s]+/.test(v)).default(""),
+}).refine((l) => l.asks.length > 0 && (l.topic || (l.label.length > 1 && l.answer.length > 1 && l.asks.length > 2)));
+
 export const EVENT_TYPES = ["Workshop", "Hackathon", "Speaker session", "Community partnership", "Other"] as const;
 export const eventRequestSchema = z.object({
   organisation: z.string().trim().min(2, "Who is hosting?").max(120),
