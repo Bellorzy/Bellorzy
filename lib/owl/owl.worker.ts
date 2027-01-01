@@ -6,7 +6,7 @@ import { type Taught, bookOf } from "./book";
 import { keep, recall } from "./keep";
 import { GROUPS, GROUP_OF } from "./knowledge/topics";
 
-const ENGINE = "1";
+const ENGINE = "2";
 export type ToOwl = { do: "start"; names: Names; taught: Taught[]; fresh?: boolean; stars: number; still: boolean } | { do: "ask"; id: number; text: string; memory: Memory };
 export type FromOwl =
   | { is: "stars"; group: number[]; topic: number[]; ids: string[]; lessons: number }

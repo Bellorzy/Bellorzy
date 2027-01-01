@@ -18,4 +18,4 @@ When one is decided, change its answer and take it out of `MISSING` in `answers.
 
 ## Languages
 
-It understands English, Hinglish, and some Hindi script. Ten answers also have a Hinglish version. The rest are in English.
+It understands English, Hinglish, and some Hindi script. Eleven answers also have a Hinglish version. The rest are in English.
