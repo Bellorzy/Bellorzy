@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Brain, PASSES, decide } from "@/lib/owl-brain";
-import { LABELS, lessonsWith, type Taught } from "@/lib/owl-lessons";
+import { useEffect, useRef, useState } from "react";
+import type { Taught } from "@/lib/owl/book";
+import { type OwlClient, wakeOwl } from "@/lib/owl/client";
+import type { Thought } from "@/lib/owl/engine/brain";
+import type { Names } from "@/lib/owl/engine/names";
+import { GROUPS, GROUP_OF, LABELS } from "@/lib/owl/knowledge/topics";
 import { teachOwl } from "../../actions";
 import { Save } from "../controls";
 
@@ -15,7 +18,7 @@ export function Teach({ question, guess }: { question?: { id: number; text: stri
       <label>Which answer should it give?
         <select name="topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
           <option value="">A new answer, which I will write</option>
-          {Object.entries(LABELS).map(([id, l]) => <option key={id} value={id}>{l}</option>)}
+          {Object.entries(GROUPS).map(([g, name]) => <optgroup key={g} label={name}>{Object.entries(LABELS).filter(([id]) => GROUP_OF[id] === g).map(([id, l]) => <option key={id} value={id}>{l}</option>)}</optgroup>)}
         </select>
       </label>
       {!topic && <>
@@ -30,15 +33,21 @@ export function Teach({ question, guess }: { question?: { id: number; text: stri
 }
 
 /** The same brain as the website, to try questions on. */
-export function TryOut({ taught }: { taught: Taught[] }) {
-  const [q, setQ] = useState("");
-  const brain = useMemo(() => { const b = new Brain(lessonsWith(taught)); while (b.epoch < PASSES) b.learn(); return b; }, [taught]);
-  const name = (id: string) => LABELS[id] ?? taught.find((t) => `t${t.id}` === id)?.label ?? id;
-  const r = q.trim() ? decide(brain, q) : null;
+export function TryOut({ taught, names }: { taught: Taught[]; names: Names }) {
+  const owl = useRef<OwlClient | null>(null);
+  const [lessons, setLessons] = useState(0);
+  const [r, setR] = useState<Thought | null>(null);
+  useEffect(() => {
+    const o = (owl.current = wakeOwl((m) => { if (m.is === "stars") setLessons(m.lessons); }));
+    o.start(names, taught, 1, true);
+    return () => o.stop();
+  }, [taught, names]);
+  const name = (id: string) => LABELS[id] ?? taught.find((t) => `t${t.id}` === id)?.label ?? { hello: "a hello", thanks: "a thank you", rude: "an apology" }[id] ?? id;
+  const list = (p: Thought["parts"]) => p.map((x) => name(x.topic)).join(", ");
   return (
     <div className="adm-form">
-      <label>Try a question<input value={q} onChange={(e) => setQ(e.target.value)} maxLength={140} placeholder="Ask it the way a student would" /></label>
-      <p aria-live="polite">{!r ? `It knows ${brain.samples.length} example questions.` : r.topic ? <>It would answer with <b>{name(r.topic)}</b>, {Math.round(r.sure * 100)}% sure.</> : <>It would say it does not know{r.near.length ? <>, and suggest <b>{r.near.map(name).join(", ")}</b></> : null}.</>}</p>
+      <label>Try a question<input onChange={async (e) => { const q = e.target.value; if (!q.trim()) return setR(null); const { thought } = await owl.current!.ask(q); setR(thought); }} maxLength={140} placeholder="Ask it the way a student would" /></label>
+      <p aria-live="polite">{!r ? `It knows ${lessons.toLocaleString("en-IN")} example questions.` : r.level === "sure" ? <>It would answer with <b>{list(r.parts)}</b>.</> : r.level === "maybe" ? <>It would ask which one they mean: <b>{list(r.choices)}</b>.</> : <>It would say it is not sure{r.choices.length ? <>, and offer <b>{list(r.choices)}</b></> : null}.</>}</p>
     </div>
   );
 }

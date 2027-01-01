@@ -279,7 +279,7 @@ export const activity = pgTable(
   (t) => [index("activity_created_idx").on(t.createdAt)],
 );
 
-/** What the team taught the owl on the Company page. With `topic`, it adds ways of asking to an answer in lib/owl-answers.ts. Otherwise it is a new answer. */
+/** What the team taught the owl on the Company page. With `topic`, it adds ways of asking to an answer in lib/owl/knowledge/answers.ts. Otherwise it is a new answer. */
 export const owlLessons = pgTable("owl_lessons", {
   id: serial("id").primaryKey(),
   topic: text("topic"),
