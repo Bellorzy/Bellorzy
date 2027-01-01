@@ -63,7 +63,7 @@ export const VERIFIED = "2027-01-01";
 /** Answers that change with time. They are built from live data, never written by hand. */
 export const LIVE = ["next_event", "past_events", "last_event", "register", "event_mode", "size", "articles", "foundry", "team", "role", "person"];
 /** We have not published these facts yet, so the owl says that. */
-export const MISSING = ["price", "certificate", "prizes", "team_size", "legal", "sponsor", "private"];
+export const MISSING = ["price", "prizes", "legal", "sponsor", "private"];
 
 export function answerTo(a: Asked, f: OwlFacts, taught: Taught[], size: Size, lang: Lang = "en"): Answer {
   const mine = taught.find((t) => !t.topic && `t${t.id}` === a.topic);
@@ -127,9 +127,9 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
     case "event_where": return event ? { say: [`${event.title} ${event.upcoming ? "is at" : "was at"} ${event.where.replace(/, by .*/, "")}.`.replace(/(is|was) at Online, /, "$1 online, on ")], go: [about(event)] } : soon;
     case "event_role": return event ? event.own ? { say: [`Yes, ${event.title} was our own event.`], go: [about(event)] } : { say: [`We were the community partner for ${event.title}. We did not organise it.`, recap?.host ? `The organiser was ${recap.host.split(",")[0]}.` : ""].filter(Boolean), more: recap?.parts.map(([, s]) => s), go: [about(event)] } : soon;
     case "event_fee": return { say: ["If an event has a fee, its page will say so before you register.", "Joining the community is always free."], go: [EVENTS] };
-    case "certificate": return { say: ["We haven’t published a rule for event certificates yet, so I can’t promise one.", "Ambassadors do get a certificate after one term."], go: [MAIL] };
+    case "certificate": return { say: ["Yes, we give certificates for our workshops.", "For a hackathon, check its event page. Ambassadors get a certificate after one term."], go: [MAIL] };
     case "prizes": return { say: ["We haven’t announced any prizes. If an event has them, its page will say so."], go: [EVENTS] };
-    case "team_size": return { say: ["It is different for every hackathon. The organiser’s page has the exact number.", "We haven’t announced our next one yet."], go: [EVENTS] };
+    case "team_size": return { say: ["We announce the team size with each event, so check that event’s page."], go: [EVENTS] };
     case "solo": return { say: ["Yes, join our community and look for teammates there.", "Each hackathon decides if you can take part alone, so check its page."], go: [WHATSAPP] };
     case "event_mode": return next ? { say: [`${next.title}: ${next.where || "the place isn’t announced yet"}.`, next.when], go: soon.go } : { say: ["Our next event hasn’t been announced, so I can’t say yet.", past.filter((e) => e.own).every((e) => /^online/i.test(e.where)) ? "Our own events so far were all online." : "Each event page says where it is."], go: [WHATSAPP] };
 

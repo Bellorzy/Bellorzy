@@ -13,7 +13,7 @@ Events, people, member count, projects and articles come from the live site. The
 
 ## Facts we have not decided
 
-The owl says so for: workshop prices, event certificates, prizes, team size, company registration, sponsorship.
+The owl says so for: workshop prices, prizes, company registration, sponsorship.
 When one is decided, change its answer and take it out of `MISSING` in `answers.ts`.
 
 ## Languages
