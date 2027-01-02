@@ -41,9 +41,9 @@ export const STATIC: Entry[] = [
   { h: "/team/join", t: "Join the team", d: "What each role does, and how to apply.", c: "Company", k: "careers jobs apply volunteer roles recruitment" },
   { h: "/contact", t: "Contact", d: "Pick what it is about, and it reaches the right person.", c: "Company", k: "email phone message reach support help" },
   { h: "/partner", t: "Partner with Bellorzy", d: "How we can work together.", c: "Company", k: "partnership sponsor collaborate company" },
-  { h: "/privacy", t: "Privacy", d: "What we collect, why, and how to have it deleted.", c: "Company", k: "data delete policy" },
+  { h: "/privacy", t: "Privacy policy", d: "What we collect, why, and how to have it deleted.", c: "Company", k: "data delete policy" },
   { h: "/cookies", t: "Cookies policy", d: "The cookies we use and how to remove them.", c: "Company", k: "cookie policy tracking storage browser" },
-  { h: "/terms", t: "Terms", d: "The rules for using this site.", c: "Company", k: "legal conditions" },
+  { h: "/terms", t: "Terms of use", d: "The rules for using this site.", c: "Company", k: "legal conditions" },
   { h: "/accessibility", t: "Accessibility", d: "How we make the site work for everyone.", c: "Company", k: "screen reader keyboard" },
 ];
 /** Questions people can find. They open the page that answers them. */

@@ -246,8 +246,7 @@ fieldset.x-fld { border: 0; padding: 0; }
 @media (max-width: 760px) { .x-recap { grid-template-columns: 1fr; } }
 .x-legal { max-width: 780px; margin: 0 auto; padding: 0 20px 112px; }
 .x-legal .x-prose { padding-top: 48px; font-size: 18px; }
-.x-legal .x-prose h2 { font-size: 26px; }
-.x-legal.is-numbered .x-prose h2 { font-size: clamp(26px, 2.4vw, 32px); }
+.x-legal .x-prose h2 { font-size: clamp(26px, 2.4vw, 32px); }
 
 /* Services, Partner, Labs and Community. They use the same parts as the rest of the site, with these few layouts on top. */
 .wrap.is-close { padding-top: 0; }
