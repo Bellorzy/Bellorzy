@@ -181,7 +181,7 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
     case "owl_net": return { say: ["No, I don’t search the internet.", "Our events, people and projects come from this website, so those stay up to date."] };
     case "contact": return { say: ["Email us. A person from the team reads every message."], go: [MAIL, { text: "Use the form", href: "/contact" }] };
     case "social": return { say: ["We are on Instagram, LinkedIn, X and GitHub."], go: SOCIAL.filter((s) => ["instagram", "linkedin", "x"].includes(s.k)).map((s) => ({ text: { instagram: "Instagram", linkedin: "LinkedIn", x: "X" }[s.k]!, href: s.u })) };
-    case "policies": return { say: ["Here they are. We wrote them to be easy to read."], go: [{ text: "Privacy", href: "/privacy" }, { text: "Terms", href: "/terms" }, { text: "Accessibility", href: "/accessibility" }] };
+    case "policies": return { say: ["Here they are. We wrote them to be easy to read."], go: [{ text: "Privacy", href: "/privacy" }, { text: "Cookies", href: "/cookies" }, { text: "Terms", href: "/terms" }, { text: "Accessibility", href: "/accessibility" }] };
 
     case "new_here": return { say: ["Welcome. What would you like to do first?"], options: [["Learn a skill", "workshops"], ["Build a project", "new_build"], ["Take part in a hackathon", "next_event"], ["Meet the community", "join"], ["Join the team", "team_join"], ["Work with Bellorzy", "services"]] };
     case "new_build": return { say: ["Good choice. Have you worked on a project before?"], options: [["I am a beginner", "contribute"], ["I have some experience", "codeorbit"], ["I already have a project", "submit"]] };

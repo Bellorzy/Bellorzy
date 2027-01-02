@@ -53,7 +53,7 @@ export const FOOTER: { title: string; href: string; links: Links }[][] = [
    { title: "Events", href: "/events", links: [["/events/upcoming", "Upcoming events"], ["/events/past", "Past events"], ["/events/host", "Host an event"]] }],
 ];
 /** The small links at the bottom of every page. */
-export const LEGAL: Links = [["/privacy", "Privacy"], ["/terms", "Terms"], ["/accessibility", "Accessibility"], ["/contact", "Contact"], ["/portal", "Team portal"]];
+export const LEGAL: Links = [["/privacy", "Privacy"], ["/cookies", "Cookies"], ["/terms", "Terms"], ["/accessibility", "Accessibility"], ["/contact", "Contact"], ["/portal", "Team portal"]];
 /** Shown in the search box before anything is typed. */
 export const QUICK: Links = [["/products/codeorbit", "CodeOrbit"], ["/services/campus", "Campus workshops"], ["/events/upcoming", "Upcoming events"], ["/community/join", "Join Bellorzy"], ["/contact", "Contact us"]];
 /** Pages people can open from the links page. */

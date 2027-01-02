@@ -26,7 +26,7 @@ To reply to you, run events, review what you send in, show your name on your own
 
 ## Cookies and storage
 
-We set a cookie to keep you logged in, and one for a few minutes while Google logs you in. The merch cart, and what the owl has learned from our example questions, are saved only in your own browser.
+We use cookies only to log people in and remember a setting. Our [cookies page](/cookies) lists every one. The merch cart, and what the owl has learned from our example questions, are saved only in your own browser.
 
 ## Who else handles it
 
