@@ -1,13 +1,10 @@
 import { seo } from "@/lib/seo";
-import Page from "@/components/Page";
-import { Markdown } from "@/components/site/Markdown";
+import Legal from "@/components/site/Legal";
 import { site } from "@/lib/site";
 
-export const metadata = seo("/terms", "Terms", "The rules for using this website and joining our events.");
+export const metadata = seo("/terms", "Terms of use", "The rules for using this website and joining our events.");
 
-const TEXT = `Last updated: 1 January 2027.
-
-By using this website you agree to these terms. If you do not agree, please do not use it.
+const TEXT = `By using this website you agree to these terms. If you do not agree, please do not use it.
 
 ## Your account
 
@@ -41,9 +38,5 @@ Questions: [${site.email}](mailto:${site.email}).
 `;
 
 export default function TermsPage() {
-  return (
-    <Page title="Terms" lead="The rules for using this website and joining our events.">
-      <section><div className="x-legal"><div className="x-prose"><Markdown>{TEXT}</Markdown></div></div></section>
-    </Page>
-  );
+  return <Legal title="Terms of use" updated="1 January 2027" text={TEXT} />;
 }

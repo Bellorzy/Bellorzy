@@ -1,13 +1,10 @@
 import { seo } from "@/lib/seo";
-import Page from "@/components/Page";
-import { Markdown } from "@/components/site/Markdown";
+import Legal from "@/components/site/Legal";
 import { site } from "@/lib/site";
 
-export const metadata = seo("/privacy", "Privacy", "What we collect, why, and how to have it deleted.");
+export const metadata = seo("/privacy", "Privacy policy", "What we collect, why, and how to have it deleted.");
 
-const TEXT = `Last updated: 2 January 2027.
-
-Bellorzy is a tech community run by students in India. This page covers bellorzy.vercel.app and the website address that replaces it.
+const TEXT = `Bellorzy is a tech community run by students in India. This page covers bellorzy.vercel.app and the website address that replaces it.
 
 ## What we collect
 
@@ -46,9 +43,5 @@ Write to [${site.email}](mailto:${site.email}).
 `;
 
 export default function PrivacyPage() {
-  return (
-    <Page title="Privacy" lead="What we collect, why, and how to have it deleted.">
-      <section><div className="x-legal"><div className="x-prose"><Markdown>{TEXT}</Markdown></div></div></section>
-    </Page>
-  );
+  return <Legal title="Privacy policy" updated="2 January 2027" text={TEXT} />;
 }

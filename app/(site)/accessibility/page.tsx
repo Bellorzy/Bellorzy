@@ -1,11 +1,10 @@
 import { seo } from "@/lib/seo";
-import Page from "@/components/Page";
-import { Markdown } from "@/components/site/Markdown";
+import Legal from "@/components/site/Legal";
 import { site } from "@/lib/site";
 
 export const metadata = seo("/accessibility", "Accessibility", "We want everyone to be able to use this site.");
 
-const TEXT = `Last updated: 2 January 2027.
+const TEXT = `We want everyone to be able to use this site. This page says what we do about it, and what is not good enough yet.
 
 ## What we do
 
@@ -26,9 +25,5 @@ If something does not work for you, email [${site.email}](mailto:${site.email}).
 `;
 
 export default function AccessibilityPage() {
-  return (
-    <Page title="Accessibility" lead="We want everyone to be able to use this site.">
-      <section><div className="x-legal"><div className="x-prose"><Markdown>{TEXT}</Markdown></div></div></section>
-    </Page>
-  );
+  return <Legal title="Accessibility" updated="2 January 2027" text={TEXT} />;
 }
