@@ -3,7 +3,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import { kindOf, KINDS } from "../../lib/enquiry";
 import { lastDay, statusOn, todayInIndia } from "../../lib/event-time";
-import { FOOTER, LEGAL, MENU, PAGES } from "../../lib/menu";
+import { find } from "../../lib/find";
+import { activeIn, FOOTER, LEGAL, MENU, PAGES, QUICK, SECTIONS, sectionOf, topOf } from "../../lib/menu";
+import { QUESTIONS, STATIC } from "../../lib/pages";
 import { seedEvents } from "../../lib/seed-data";
 import { SERVICES } from "../../lib/services";
 import { timeline } from "../../lib/timeline";
@@ -50,11 +52,27 @@ test("every link in the menus has a page", () => {
   const pages: string[] = [];
   const walk = (dir: string, at: string) => { for (const n of readdirSync(dir)) { const p = `${dir}/${n}`; if (statSync(p).isDirectory()) walk(p, n.startsWith("(") ? at : `${at}/${n}`); else if (n === "page.tsx") pages.push(at || "/"); } };
   walk("app", "");
-  const links = [...MENU.flatMap((m) => [m.href, ...m.items.map(([h]) => h)]), ...FOOTER.flatMap(([, l]) => l.map(([h]) => h)), ...LEGAL.map(([h]) => h), ...PAGES.map(([h]) => h)];
+  const links = [...MENU.flatMap((m) => [m.href, ...m.big.map(([h]) => h), ...m.small.flatMap(([, l]) => l.map(([h]) => h))]), ...SECTIONS.flatMap((x) => [x.href, ...x.links.map(([h]) => h)]), ...FOOTER.flatMap(([, l]) => l.map(([h]) => h)), ...[LEGAL, PAGES, QUICK].flatMap((l) => l.map(([h]) => h)), ...STATIC.map((p) => p.h), ...QUESTIONS.map((p) => p.h)].filter((h) => h.startsWith("/"));
   for (const l of links) { const p = l.split(/[?#]/)[0]; assert.ok(pages.some((x) => new RegExp(`^${x.replace(/\[[^\]]+\]/g, "[^/]+")}$`).test(p)), l); }
+  // And every page that does not need a login can be found in the search.
+  const hidden = /^\/(portal|account|login|signin|reset-password)|\/new$|\/(checkout|order)|\[/;
+  for (const p of pages.filter((x) => !hidden.test(x))) assert.ok(STATIC.some((e) => e.h === p), `${p} is not in lib/pages.ts`);
+  for (const s of SERVICES) assert.ok(MENU.some((m) => m.big.some(([h]) => h === `/services/${s.slug}`)), s.slug);
 });
 
 test("the owl reads everyday English words as English", () => {
   for (const q of ["who won the match", "is it too short", "can I share it", "what age", "do you chat"]) assert.equal(wordsOf(q).lang, "en", q);
   assert.equal(wordsOf("kya kaam krte ho aap").lang, "hinglish");
+});
+
+test("each page knows its part of the site", () => {
+  assert.equal(sectionOf("/")?.name, undefined); assert.equal(sectionOf("/merch"), undefined);
+  for (const [p, name, top, on] of [["/products/codeorbit", "CodeOrbit", "/products", "/products/codeorbit"], ["/projects/codeorbit", "Bellorzy Labs", "/labs", "/projects"], ["/events/origin", "Bellorzy Events", "/events", undefined], ["/services/campus", "Bellorzy Services", "/services", "/services/campus"], ["/team/join", "Bellorzy", "/about", "/team/join"], ["/ambassador", "Bellorzy Community", "/community", "/ambassador"], ["/contact", "Bellorzy", "/about", "/contact"]] as const) {
+    const s = sectionOf(p)!; assert.equal(s.name, name, p); assert.equal(topOf(p), top, p); assert.equal(activeIn(s, p), on, p);
+  }
+});
+test("the search finds the right page first", () => {
+  const all = [...STATIC, ...QUESTIONS];
+  for (const [q, h] of [["codeorbit", "/products/codeorbit"], ["workshops", "/events/workshops"], ["price", "/services/enquiry"], ["join", "/community/join"], ["github", "/labs/open-source"], ["who is the founder", "/team"], ["how do I contact you", "/contact"], ["ambassador", "/ambassador"], ["instagram", "/links"], ["jobs", "/team/join"], ["let's cook", "/company/story"]]) assert.equal(find(all, q)[0]?.h, h, q);
+  assert.deepEqual(find(all, "xyzzy"), []); assert.deepEqual(find(all, "  "), []);
 });

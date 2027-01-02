@@ -10,8 +10,8 @@ export const COMMUNITY_FAQ: [string, string][] = [
 /** Five ways to be part of it, from the easiest to the biggest. */
 export const WAYS: { title: string; text: string; href: string; go: string }[] = [
   { title: "Join the community", text: "For everyone. Free, on WhatsApp, with no form to fill in.", href: "/join", go: "Join on WhatsApp" },
-  { title: "Contribute to open source", text: "For builders. Pick a small issue in CodeOrbit and send a change.", href: "/labs#contribute", go: "Start contributing" },
+  { title: "Contribute to open source", text: "For builders. Pick a small issue in CodeOrbit and send a change.", href: "/labs/open-source", go: "Start contributing" },
   { title: "Become a campus ambassador", text: "For organisers. Run Bellorzy events at your own college.", href: "/ambassador", go: "See what it takes" },
-  { title: "Join the team", text: "For people who want to take charge of something. You apply, and we read every application.", href: "/team#join", go: "Apply for the team" },
+  { title: "Join the team", text: "For people who want to take charge of something. You apply, and we read every application.", href: "/team/join", go: "Apply for the team" },
 ];
 export const FOUNDRY_NOTE = "The Foundry is the small group that leads Bellorzy. There is no form for it. People who do good work in the team, or as ambassadors, can be invited.";

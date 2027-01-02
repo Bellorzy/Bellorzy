@@ -2,6 +2,7 @@ import Faq from "@/components/Faq";
 import Go from "@/components/Go";
 import JsonLd from "@/components/JsonLd";
 import Page from "@/components/Page";
+import Rows from "@/components/Rows";
 import EventPhoto from "@/components/EventPhoto";
 import { getEvents, getStats } from "@/lib/data";
 import { COMMUNITY_FAQ, FOUNDRY_NOTE, WAYS } from "@/lib/faq";
@@ -12,20 +13,12 @@ export const metadata = seo("/community", "Community", "A free community for stu
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
 export const revalidate = 300;
 
-const DO: [string, string, string, string][] = [
-  ["Learn by building", "Workshops where you finish something before you leave.", "/events", "See events"],
-  ["Enter hackathons", "Find teammates, and get help before and after.", "/events", "See where we have been"],
-  ["Build in the open", "Make your first open-source contribution with us.", "/labs", "Visit Labs"],
-  ["Show your work", "Put your project on the site, with your name on it.", "/projects/new", "Add a project"],
-  ["Write about it", "Share what you learned. An editor helps you publish it.", "/articles/new", "Write an article"],
-  ["Get honest feedback", "Lost a hackathon? Send us the project and we will say what to improve.", "/services/mentors", "How feedback works"],
-];
 
 export default async function CommunityPage() {
   const [stats, events] = await Promise.all([getStats(), getEvents()]);
   const next = events.find((e) => e.status === "upcoming"), [crowd] = photosOf("corporate-glitch-26");
   return (
-    <Page title="Find your people. Build something together." lead="A free community for students who want to make things. Any college in India, any year, any branch." action={<Go className="x-btn" href="/join">Join on WhatsApp</Go>}>
+    <Page title="Find your people. Build something together." lead="A free community for students who want to make things. Any college in India, any year, any branch." action={<Go className="x-btn" href="/community/join">Join Bellorzy</Go>}>
       <JsonLd data={{ "@graph": [crumbs(["Community", "/community"])] }} />
       <section>
         <div className="wrap">
@@ -42,9 +35,12 @@ export default async function CommunityPage() {
       </section>
       <section className="mist">
         <div className="wrap">
-          <h2>What you can do here</h2>
-          <ul className="s-do">{DO.map(([t, d, href, go]) => <li key={t}><Go href={href}><h3>{t}</h3><p>{d}</p><span>{go}</span></Go></li>)}</ul>
-          <p className="s-gap x-muted">{next ? <>Next up: <Go className="x-inline" href={`/events/${next.id}`}>{next.title}</Go>, {next.dateLabel}.</> : "Our next event is in the works. Dates go to the community first."}</p>
+          <h2>Find your place in it</h2>
+          <Rows items={[
+            { title: "Learn and build", text: next ? `Next up: ${next.title}, ${next.dateLabel}.` : "Workshops and hackathons. Dates go to the community first.", href: "/events", go: "Explore events" },
+            { title: "Take an opportunity", text: "Contribute, write, speak, organise. Each one is open now.", href: "/community/opportunities", go: "See member opportunities" },
+            { title: "Start it at your college", text: "Run Bellorzy events on your own campus.", href: "/ambassador", go: "Become a campus ambassador" },
+          ]} />
         </div>
       </section>
       <section id="join">
@@ -52,7 +48,7 @@ export default async function CommunityPage() {
           <div>
             <h2>Four ways to be part of it</h2>
             <p className="lead">Start with the first. The others are there when you want more.</p>
-            <p className="s-gap x-muted">{FOUNDRY_NOTE} <Go className="x-inline" href="/team">Meet them</Go></p>
+            <p className="s-gap x-muted">{FOUNDRY_NOTE} <Go className="x-inline" href="/team">Meet The Foundry</Go></p>
           </div>
           <ol className="x-steps">{WAYS.map((w) => <li key={w.title}><h3>{w.title}</h3><p>{w.text}</p><Go className="x-link" href={w.href}>{w.go}</Go></li>)}</ol>
         </div>
@@ -63,7 +59,6 @@ export default async function CommunityPage() {
           <Faq items={COMMUNITY_FAQ} />
         </div>
       </section>
-      <section><div className="wrap is-slim s-end"><h2>Come and build with us</h2><Go className="x-btn" href="/join">Join on WhatsApp</Go></div></section>
     </Page>
   );
 }

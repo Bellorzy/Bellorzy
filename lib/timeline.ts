@@ -5,7 +5,7 @@ import { COVERS, photosOf } from "./photos";
 export type Moment = { when: string; on: string; title: string; text: string; href?: string; pic?: string; alt?: string; tile?: boolean };
 const MILESTONES: Moment[] = [
   { when: "2026", on: "2026-01-01", title: "Where it all began", text: "Let’s Cook starts, for students who want to build." },
-  { when: "7 November 2026", on: "2026-11-07", title: "Our first open-source project", text: "CodeOrbit, a free study tracker for people learning to code.", href: "/projects/codeorbit", pic: "/assets/projects/codeorbit-800.webp" },
+  { when: "7 November 2026", on: "2026-11-07", title: "Our first open-source project", text: "CodeOrbit, a free study tracker for people learning to code.", href: "/products/codeorbit", pic: "/assets/projects/codeorbit-home-800.webp" },
   { when: "December 2026", on: "2026-12-15", title: "A new identity. A bigger vision.", text: "Let’s Cook becomes Bellorzy.", pic: "/submark.svg", tile: true },
 ];
 /** Nicer words for some events on the Company page. Without them an event uses its own title and summary. */
@@ -21,5 +21,5 @@ const long = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", m
 
 export const timeline = (events: EventItem[]): Moment[] => [
   ...[...MILESTONES, ...events.filter((e) => e.status === "past" && e.startsOn).map((e): Moment => ({ when: long(e.startsOn!), on: e.startsOn!, title: e.title, text: e.summary, href: `/events/${e.id}`, pic: eventPic(e), ...TOLD[e.id] }))].sort((a, b) => a.on.localeCompare(b.on)),
-  { when: "Next", on: "9", title: "The road ahead", text: "More services, more open source, then products of our own.", href: "/#going" },
+  { when: "Next", on: "9", title: "The road ahead", text: "More services, more open source, then products of our own.", href: "/company/vision" },
 ];

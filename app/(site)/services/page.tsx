@@ -23,7 +23,7 @@ const FAQ: [string, string][] = [
 export default async function ServicesPage() {
   const past = (await getEvents()).filter((e) => e.status === "past").sort((a, b) => (b.startsOn ?? "").localeCompare(a.startsOn ?? ""));
   return (
-    <Page title="Work with Bellorzy" lead="We help colleges, communities and event organisers create practical technology experiences." action={<Go className="x-btn" href="/partner">Send an enquiry</Go>}>
+    <Page title="Services" lead="We help colleges, communities and event organisers create practical technology experiences." action={<Go className="x-btn" href="/services/enquiry">Request a quotation</Go>}>
       <JsonLd data={{ "@graph": [crumbs(["Services", "/services"])] }} />
       <section aria-labelledby="what">
         <div className="wrap">
@@ -39,7 +39,7 @@ export default async function ServicesPage() {
                     <h3>{s.name}</h3>
                     <p>{s.lead}</p>
                     <ul>{s.gain.map((g) => <li key={g}>{g}</li>)}</ul>
-                    <Go className="button" href={`/services/${s.slug}`}>About {s.name[0].toLowerCase() + s.name.slice(1)}</Go>
+                    <p><Go className="x-link" href={`/services/${s.slug}`}>Discover {s.name[0].toLowerCase() + s.name.slice(1)}</Go></p>
                   </div>
                 </li>
               );
@@ -51,11 +51,11 @@ export default async function ServicesPage() {
         <div className="wrap split"><h2>How we work</h2><ol className="x-steps">{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol></div>
       </section>
       <section>
-        <div className="wrap"><h2>What we have done so far</h2><Proof events={past.slice(0, 3)} /><Go className="x-link" href="/events#past">All past events</Go></div>
+        <div className="wrap"><h2>What we have done so far</h2><Proof events={past.slice(0, 3)} /><Go className="x-link" href="/services/case-studies">See our previous work</Go></div>
       </section>
       <section className="mist">
         <div className="wrap split">
-          <div><h2>Before you write</h2><Go className="x-btn s-cta" href="/partner">Send an enquiry</Go></div>
+          <div><h2>Before you write</h2><Go className="x-btn s-cta" href="/services/enquiry">Request a quotation</Go></div>
           <Faq items={FAQ} />
         </div>
       </section>

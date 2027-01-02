@@ -1,13 +1,17 @@
-import Page from "@/components/Page";
-import { EventRows } from "@/components/site/EventRows";
-import { HostForm } from "@/components/site/HostForm";
+import EventPhoto from "@/components/EventPhoto";
 import Faq from "@/components/Faq";
 import Go from "@/components/Go";
+import JsonLd from "@/components/JsonLd";
+import Page from "@/components/Page";
+import Rows from "@/components/Rows";
+import NextEvents from "@/components/site/NextEvents";
+import { EventRows } from "@/components/site/EventRows";
 import { getEvents } from "@/lib/data";
-import { seo } from "@/lib/seo";
-import { SERVICES } from "@/lib/services";
+import { isHackathon, pastOf, upcomingOf } from "@/lib/events";
+import { photosOf } from "@/lib/photos";
+import { crumbs, seo } from "@/lib/seo";
 
-export const metadata = seo("/events", "Workshops and hackathons", "Upcoming events, recaps of Bellorzy’s own workshops, and the hackathons we partner on.");
+export const metadata = seo("/events", "Workshops and hackathons", "Bellorzy’s own workshops, the hackathons we partner on, and what comes next.");
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
 export const revalidate = 300;
 
@@ -19,44 +23,24 @@ const FAQ: [string, string][] = [
 ];
 
 export default async function EventsPage() {
-  const events = await getEvents();
-  const upcoming = events.filter((e) => e.status === "upcoming").sort((a, b) => (a.startsOn ?? "9").localeCompare(b.startsOn ?? "9"));
-  const past = events.filter((e) => e.status === "past").sort((a, b) => (b.startsOn ?? "").localeCompare(a.startsOn ?? ""));
+  const events = await getEvents(), past = pastOf(events), [crowd] = photosOf("corporate-glitch-26");
+  const shops = past.filter((e) => !isHackathon(e)).length, hacks = past.filter(isHackathon).length;
   return (
     <Page title="Events" lead="Our own workshops, and the hackathons we partner on. Most of them start from zero.">
-      {upcoming.map((e, i) => (
-        <section className="x-next" id={i === 0 ? "upcoming" : undefined} key={e.id}>
-          <div className="wrap split">
-            <div>
-              <p>Next up</p>
-              <h2>{e.title}</h2>
-            </div>
-            <div>
-              <p className="lead">{e.description || e.summary}</p>
-              <dl><div><dt>When</dt><dd>{e.dateLabel}</dd></div><div><dt>Where</dt><dd>{e.location || "To be announced"}</dd></div><div><dt>Registration</dt><dd>{e.link ? "Open" : "Not open yet"}</dd></div></dl>
-              <div className="x-btn-row">{e.link && <a className="x-btn" href={e.link} target="_blank" rel="noreferrer">Register</a>}<Go href={`/events/${e.id}`} className={e.link ? "x-btn x-ghost" : "x-btn"}>See details</Go></div>
-            </div>
-          </div>
-        </section>
-      ))}
-      {upcoming.length === 0 && (
-        <section className="x-next" id="upcoming">
-          <div className="wrap split">
-            <h2>Upcoming events</h2>
-            <div><p className="lead">Our next event is in the works. Join our community to hear about registrations first.</p><Go className="x-btn s-cta" href="/join">Get event updates</Go></div>
-          </div>
-        </section>
-      )}
-      <section className="light" id="past"><div className="wrap"><h2>Past events</h2><EventRows events={past} /></div></section>
-      <section className="mist" id="host">
-        <div className="wrap split">
-          <div>
-            <h2>Host one with us</h2>
-            <dl className="x-offers">{SERVICES.map((o) => <div key={o.slug}><dt><Go href={`/services/${o.slug}`}>{o.name}</Go></dt><dd>{o.short}</dd></div>)}</dl>
-          </div>
-          <HostForm />
+      <JsonLd data={{ "@graph": [crumbs(["Events", "/events"])] }} />
+      <NextEvents events={upcomingOf(events)} />
+      <section>
+        <div className="wrap">
+          <h2>Two kinds of event</h2>
+          <Rows items={[
+            { title: "Workshops", text: "We teach. You build something and take it home.", href: "/events/workshops", go: "Explore our workshops", note: shops ? `${shops} so far` : undefined },
+            { title: "Hackathons", text: "Others organise. We bring teams, and help them from sign-up to demo.", href: "/events/hackathons", go: "Explore hackathons", note: hacks ? `${hacks} so far` : undefined },
+          ]} />
         </div>
       </section>
+      <section className="n-photo" aria-label="At an event"><EventPhoto photo={crowd} sizes="100vw" /><p>Corporate Glitch’26, at Paytm in Noida. We were a community partner.</p></section>
+      <section id="past"><div className="wrap"><h2>Latest events</h2><EventRows events={past.slice(0, 3)} /><Go className="x-link" href="/events/past">See all past events</Go></div></section>
+      <section className="mist" id="host"><div className="wrap is-slim n-two"><div><h2>Bring one to your college</h2><p>Tell us the topic, the date and how many students.</p><Go className="x-link" href="/events/host">Host an event with us</Go></div><div><h2>Running a hackathon?</h2><p>We can bring students who build.</p><Go className="x-link" href="/services/partners">Discover event partnerships</Go></div></div></section>
       <section><div className="wrap split"><h2>Common questions</h2><Faq items={FAQ} /></div></section>
     </Page>
   );

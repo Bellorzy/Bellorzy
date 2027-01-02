@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
       // Short links from the website plan. Temporary, because where they go can change.
       { source: "/join", destination: site.actionHref, permanent: false },
       ...SHORT.map(([source, destination]) => ({ source, destination, permanent: false })),
+      // The enquiry form moved to its own page. A link that already chose what to ask for keeps its choice.
+      { source: "/partner", has: [{ type: "query", key: "type" }], destination: "/services/enquiry", permanent: false },
       { source: "/admin", destination: "/portal", permanent: false },
       { source: "/admin/:path*", destination: "/portal/:path*", permanent: false },
     ];
