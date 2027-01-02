@@ -24,7 +24,10 @@ export async function POST(req: Request) {
     const p = catalogue.get(i.productId);
     if (!p) return json({ ok: false, error: "Something in your cart is no longer sold. Remove it and try again." }, 400);
     if (p.sizes.length && (!i.size || !p.sizes.includes(i.size))) return json({ ok: false, error: `Pick a size for ${p.name}.` }, 400);
-    if (p.stock !== null && p.stock < i.qty) return json({ ok: false, error: `Only ${p.stock} left of ${p.name}.` }, 400);
+    if (p.colors.length && (!i.color || !p.colors.some((c) => c.name === i.color))) return json({ ok: false, error: `Pick a colour for ${p.name}.` }, 400);
+    // Two sizes of one product come out of the same stock.
+    const wanted = d.items.filter((x) => x.productId === p.id).reduce((n, x) => n + x.qty, 0);
+    if (p.stock !== null && p.stock < wanted) return json({ ok: false, error: `Only ${p.stock} left of ${p.name}.` }, 400);
     items.push({ productId: p.id, name: p.name, size: i.size, color: i.color, qty: i.qty, pricePaise: p.pricePaise });
   }
   const amountPaise = items.reduce((n, i) => n + i.qty * i.pricePaise, 0);

@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Page from "@/components/Page";
 import { SocialIcon } from "@/components/site/Icon";
-import { PAGES, site } from "@/lib/site";
+import { PAGES } from "@/lib/menu";
+import { seo } from "@/lib/seo";
+import { site } from "@/lib/site";
 import { SOCIAL } from "@/lib/social";
 
-export const metadata: Metadata = { title: "Links", description: "Every Bellorzy link in one place." };
+export const metadata = seo("/links", "Links", "Every Bellorzy link in one place.");
 
 export default function LinksPage() {
   return (

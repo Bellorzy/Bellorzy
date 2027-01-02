@@ -12,6 +12,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
     "team:sync": "tsx scripts/team-sync.ts",
+    "test": "node --import tsx --test scripts/tests/*.test.ts",
     "owl:test": "tsx scripts/owl/must.ts && tsx scripts/owl/test.ts",
     "owl:tune": "tsx scripts/owl/tune.ts",
     "owl:exam": "tsx scripts/owl/test.ts exam",

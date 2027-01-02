@@ -3,7 +3,7 @@ import Page from "@/components/Page";
 import { ProjectForm } from "@/components/site/ProjectForm";
 import { requireSiteUser } from "@/lib/user-auth";
 
-export const metadata: Metadata = { title: "Add your project" };
+export const metadata: Metadata = { title: "Add your project", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function NewProject() {

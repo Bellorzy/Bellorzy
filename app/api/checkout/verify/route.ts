@@ -7,6 +7,7 @@ import { simulatePayments, verifyPaymentSignature } from "@/lib/razorpay";
 /** Called by the browser after Razorpay Checkout succeeds. The signature proves Razorpay sent it. */
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Record<string, string>;
+  if (!/^[0-9a-f-]{36}$/i.test(String(b.orderId ?? ""))) return json({ ok: false, error: "Order not found." }, 404);
   const db = await getDb();
   const [o] = await db.select().from(schema.orders).where(eq(schema.orders.id, String(b.orderId ?? ""))).limit(1);
   if (!o) return json({ ok: false, error: "Order not found." }, 404);

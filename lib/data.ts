@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getDb, schema } from "./db";
 import { seedArticle, seedEvents, seedProducts, seedProjects, seedStats, seedTeam } from "./seed-data";
 import type { Taught } from "./owl/book";
+import { statusOn } from "./event-time";
 import { newest } from "./portraits";
 import type { EventItem, Product, SiteStats, TeamMember } from "./types";
 
@@ -26,7 +27,7 @@ async function safely<T>(label: string, read: () => Promise<T | null>, fallback:
 const orSeed = <T,>(rows: T[]): T[] | null => (rows.length || process.env.DATABASE_URL ? rows : null);
 
 const toEvent = (r: typeof schema.events.$inferSelect): EventItem => ({
-  id: r.id, title: r.title, kind: r.kind === "partner" ? "partner" : "own", status: r.status === "upcoming" ? "upcoming" : "past",
+  id: r.id, title: r.title, kind: r.kind === "partner" ? "partner" : "own", status: statusOn(r),
   dateLabel: r.dateLabel, startsOn: r.startsOn, location: r.location, format: r.format, summary: r.summary,
   description: r.description, facts: r.facts, link: r.link, posterUrl: r.posterUrl,
 });

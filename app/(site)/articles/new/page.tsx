@@ -3,7 +3,7 @@ import Page from "@/components/Page";
 import { ArticleEditor } from "@/components/site/ArticleEditor";
 import { requireSiteUser } from "@/lib/user-auth";
 
-export const metadata: Metadata = { title: "Write an article" };
+export const metadata: Metadata = { title: "Write an article", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function NewArticle() {

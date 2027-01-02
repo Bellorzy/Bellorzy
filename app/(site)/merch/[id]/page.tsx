@@ -1,7 +1,9 @@
 import Page from "@/components/Page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { abs, crumbs, seo } from "@/lib/seo";
 import { site } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
 import { getProduct, getProducts } from "@/lib/data";
 import { AddToCart } from "@/components/site/Shop";
 
@@ -9,7 +11,7 @@ const rs = (p: number) => "₹" + (p / 100).toLocaleString("en-IN");
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const p = await getProduct((await params).id);
-  return p ? { title: p.name, description: p.description } : {};
+  return p ? seo(`/merch/${p.id}`, p.name, p.description) : {};
 }
 
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
@@ -23,6 +25,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   if (!p) notFound();
   return (
     <Page>
+    <JsonLd data={{ "@graph": [crumbs(["Merch", "/merch"], [p.name, `/merch/${p.id}`]), { "@type": "Product", name: p.name, description: p.description, image: p.images.map(abs), brand: { "@type": "Brand", name: "Bellorzy" }, offers: { "@type": "Offer", price: p.pricePaise / 100, priceCurrency: "INR", availability: `https://schema.org/${p.stock === 0 ? "OutOfStock" : "InStock"}`, url: abs(`/merch/${p.id}`) } }] }} />
     <section className="wrap x-pdp-wrap">
       <div className="x-pdp">
         <div className="x-prod-img">{p.images[0] && <img src={p.images[0]} alt={p.name} />}</div>

@@ -79,3 +79,31 @@ export function ArticleArt() {
     </svg>
   );
 }
+
+/** Someone speaking, and the people listening. */
+export function SpeakerArt() {
+  return (
+    <svg viewBox="0 0 640 360" aria-hidden="true">
+      <circle cx="168" cy="112" r="38" fill={EMBER} /><path d="M102 262v-28a66 66 0 0 1 132 0v28z" fill={EMBER} />
+      <rect x="92" y="212" width="152" height="94" rx="10" fill={INK} /><path d="M206 212l20-34" stroke={INK} strokeWidth="7" strokeLinecap="round" /><circle cx="230" cy="170" r="11" fill={INK} />
+      <g fill="none" strokeWidth="9" strokeLinecap="round"><path d="M268 138a52 52 0 0 1 0 64" stroke={AZURE} /><path d="M298 116a88 88 0 0 1 0 108" stroke={BLUE} /><path d="M328 96a122 122 0 0 1 0 148" stroke={INK} /></g>
+      {[[424, 150, AZURE], [512, 150, INK], [600, 150, BLUE], [380, 244, INK], [468, 244, BLUE], [556, 244, AZURE]].map(([x, y, c]) => <g key={`${x}${y}`} fill={c as string}><circle cx={x as number} cy={(y as number) - 24} r="20" /><path d={`M${(x as number) - 34} ${(y as number) + 40}v-6a34 34 0 0 1 68 0v6z`} /></g>)}
+      <rect x="46" y="306" width="560" height="10" rx="5" fill={INK} />
+    </svg>
+  );
+}
+
+/** Two people over one screen, with a note and a tick on the work. */
+export function MentorArt() {
+  return (
+    <svg viewBox="0 0 640 360" aria-hidden="true">
+      <rect x="196" y="58" width="248" height="164" rx="14" fill={INK} /><path d="M292 222h56l10 44h-76z" fill={INK} />
+      <rect x="224" y="90" width="104" height="10" rx="5" fill={AZURE} /><rect x="224" y="116" width="74" height="10" rx="5" fill="#5a6aa3" /><rect x="224" y="142" width="92" height="10" rx="5" fill="#5a6aa3" /><rect x="224" y="168" width="58" height="10" rx="5" fill={EMBER} />
+      <circle cx="386" cy="134" r="34" fill={AZURE} /><path d="M370 135l12 12 21-25" fill="none" stroke={WHITE} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+      <g fill={BLUE}><circle cx="118" cy="184" r="32" /><path d="M62 306v-22a56 56 0 0 1 112 0v22z" /></g><g fill={EMBER}><circle cx="522" cy="184" r="32" /><path d="M466 306v-22a56 56 0 0 1 112 0v22z" /></g>
+      <path d="M478 66h92a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10h-44l-16 18v-18h-32a10 10 0 0 1-10-10V76a10 10 0 0 1 10-10z" fill={WHITE} /><path d="M492 88h64M492 106h38" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+      <rect x="36" y="306" width="568" height="10" rx="5" fill={INK} />
+    </svg>
+  );
+}
+export const SERVICE_ART = { workshop: WorkshopArt, partnership: PartnershipArt, speaker: SpeakerArt, mentor: MentorArt };

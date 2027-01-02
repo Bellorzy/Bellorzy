@@ -24,7 +24,7 @@ export function Shop({ products }: { products: Product[] }) {
         {shown.map((p) => (
           <a href={`/merch/${p.id}`} className="x-prod" key={p.id}>
             <div className="x-prod-img">{p.images[0] && <img src={p.images[0]} alt={p.name} loading="lazy" />}</div>
-            <div className="x-prod-row"><h3>{p.name}</h3><span className="x-price">{rupees(p.pricePaise)}</span></div>
+            <div className="x-prod-row"><h2>{p.name}</h2><span className="x-price">{rupees(p.pricePaise)}</span></div>
             <div className="x-prod-row">
               <span className="x-muted" style={{ fontSize: 14 }}>{p.stock === 0 ? "Sold out" : p.sizes.length ? p.sizes.join(", ") : "One size"}</span>
               <span className="x-swatches">{p.colors.map((c) => <i key={c.name} style={{ background: c.hex }} title={c.name} />)}</span>

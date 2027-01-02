@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import Page from "@/components/Page";
 import { AmbassadorForm } from "@/components/site/AmbassadorForm";
 
-export const metadata: Metadata = { title: "Campus ambassadors", description: "Start a Bellorzy chapter at your college. How to apply, what you do and what you get." };
+export const metadata = seo("/ambassador", "Campus ambassadors", "Start a Bellorzy chapter at your college. How to apply, what you do and what you get.");
 
 const steps = [
   ["Apply", "Fill in the form below. Five minutes, no CV needed."],

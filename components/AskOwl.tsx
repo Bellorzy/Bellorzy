@@ -260,7 +260,7 @@ export default function AskOwl({ facts, taught }: { facts: Omit<OwlFacts, "team"
       <div className="o-top">
         <h2>Ask the Owl</h2>
         <p>
-          {ready ? <>It has learned from {n} questions. <button type="button" onClick={() => { turn.current++; show({ is: "how", q: "How I learn" }, ["owl_work"], "is-glad"); }}>How it learns</button></>
+          {ready ? <>It learned from {n} example questions. <button type="button" onClick={() => { turn.current++; show({ is: "how", q: "How I learn" }, ["owl_work"], "is-glad"); }}>How it learns</button></>
             : state.pass ? <>Learning from {n} example questions. It gets {Math.round(state.right * 100)}% of them right so far.</>
             : state.started ? <>Loading what I know.</> : <>Each star is a question it learns from.</>}
         </p>

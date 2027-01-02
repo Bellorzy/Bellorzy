@@ -34,6 +34,11 @@ Use 88% for chat Hinglish, not the 94% in the table. Those questions are in `pra
 The exam on the fixed version: single 471 of 501 (94.0%), two in one 40 of 49 (81.6%), follow-ups 35 of 39 (89.7%), other subjects turned down 72 of 80 (90.0%).
 Three of its questions ("mujhe join karna hai" and two greetings) now read the same as a lesson.
 
+## 2 January 2027
+
+Checked the 3,819 most common English words of three letters or more. 19 were read as Hinglish, such as "won" and "short". 16 are fixed.
+The exam again: single 473 of 501 (94.4%), two in one 39 of 49 (79.6%), follow-ups 35 of 39 (89.7%), other subjects turned down 72 of 80 (90.0%).
+
 ## Speed
 
 Measured on the test machine in Chrome. Not on a real phone.

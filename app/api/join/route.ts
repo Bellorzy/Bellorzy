@@ -7,9 +7,10 @@ import { tellAdminsOfForm } from "@/lib/notify";
 import { applicationSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
-  if (rateLimited(req, "join")) return json({ ok: false, error: "Too many tries — please wait a few minutes." }, 429);
   const parsed = applicationSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return invalid(parsed.error);
+  // Counted after the check, so someone fixing a mistake is never locked out.
+  if (rateLimited(req, "join")) return json({ ok: false, error: "Too many tries — please wait a few minutes." }, 429);
   const { website, ...data } = parsed.data;
   if (website) return json({ ok: true }); // honeypot filled: pretend success, store nothing
   try {

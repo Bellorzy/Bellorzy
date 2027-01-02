@@ -1,13 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { PARTNERS } from "@/lib/partners";
 
-/** Community partners, in the order they slide past. Files live in public/assets/partners. */
-const PARTNERS = [
-  { name: "Builders Hub", file: "builders-hub", width: 799, height: 560 },
-  { name: "Insights", file: "insights", width: 959, height: 560 },
-  { name: "Hack4Tech", file: "hack4tech", width: 707, height: 440 },
-];
 
 /** A strip of partner logos that slides on its own. One set fills the strip, so nobody sees the same logo twice side by side. */
 export default function Partners() {
