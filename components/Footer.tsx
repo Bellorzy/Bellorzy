@@ -12,10 +12,14 @@ export default function Footer() {
     <footer className="footer">
       <div className="foot">
         <nav className="foot-cols" aria-label="Footer">
-          {FOOTER.map(([title, links]) => (
-            <div key={title}>
-              <h2>{title}</h2>
-              <ul>{links.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
+          {FOOTER.map((column) => (
+            <div key={column[0].href}>
+              {column.map(({ title, href, links }) => (
+                <section key={href}>
+                  <h2><Go href={href}>{title}</Go></h2>
+                  {links.length > 0 && <ul>{links.map(([to, label]) => <li key={to}><Go href={to}>{label}</Go></li>)}</ul>}
+                </section>
+              ))}
             </div>
           ))}
         </nav>

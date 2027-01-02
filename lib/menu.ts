@@ -42,12 +42,15 @@ export const activeIn = (s: Section, path: string) => s.links.filter(([h]) => !h
 /** Which item in the top bar a page belongs to. */
 export const topOf = (path: string) => { const s = sectionOf(path); return s && MENU.find((m) => s.href === m.href || s.href.startsWith(`${m.href}/`))?.href; };
 
-export const FOOTER: [string, Links][] = [
-  ["Products", [["/products", "All products"], ["/products/codeorbit", "CodeOrbit"], ["/merch", "Merch"]]],
-  ["Services", [["/services", "All services"], ["/services/campus", "Campus workshops"], ["/services/partners", "Event partnerships"], ["/services/speakers", "Speaker sessions"], ["/services/mentors", "Judges and mentors"], ["/services/case-studies", "Previous work"], ["/services/enquiry", "Request a quotation"]]],
-  ["Innovation", [["/labs", "Bellorzy Labs"], ["/labs/open-source", "Open source"], ["/projects", "Projects"], ["/labs/contributors", "Contributors"], ["/labs/build-in-pairs", "Build in pairs"]]],
-  ["Community", [["/community", "Explore community"], ["/events", "Events"], ["/community/opportunities", "Opportunities"], ["/ambassador", "Campus ambassadors"], ["/articles", "Articles"], ["/community/join", "Join Bellorzy"], ["/guidelines", "Guidelines"]]],
-  ["Company", [["/about", "About Bellorzy"], ["/company/story", "Our story"], ["/company/vision", "Our vision"], ["/company/impact", "Our impact"], ["/team", "The Foundry"], ["/team/join", "Join our team"], ["/partner", "Partner with us"]]],
+/** The footer, in four columns. Each title is a link to the front page of that part, so a part with nothing under it can stand alone. */
+export const FOOTER: { title: string; href: string; links: Links }[][] = [
+  [{ title: "About us", href: "/about", links: [["/company/story", "Our story"], ["/company/vision", "Our vision"], ["/company/impact", "Our impact"], ["/team", "The Foundry"], ["/team/join", "Join our team"], ["/partner", "Partner with us"], ["/contact", "Contact us"]] }],
+  [{ title: "Services", href: "/services", links: [["/services/campus", "Campus workshops"], ["/services/partners", "Event partnerships"], ["/services/speakers", "Speaker sessions"], ["/services/mentors", "Judges and mentors"], ["/services/case-studies", "Previous work"], ["/services/enquiry", "Request a quotation"]] },
+   { title: "Articles", href: "/articles", links: [] }],
+  [{ title: "Products", href: "/products", links: [["/products/codeorbit", "CodeOrbit"], ["/merch", "Merch"]] },
+   { title: "Labs", href: "/labs", links: [["/projects", "Projects"], ["/labs/open-source", "Open source"], ["/labs/build-in-pairs", "Build in pairs"], ["/labs/contributors", "Contributors"]] }],
+  [{ title: "Community", href: "/community", links: [["/community/join", "Join Bellorzy"], ["/community/opportunities", "Opportunities"], ["/ambassador", "Campus ambassadors"], ["/guidelines", "Guidelines"]] },
+   { title: "Events", href: "/events", links: [["/events/upcoming", "Upcoming events"], ["/events/past", "Past events"], ["/events/host", "Host an event"]] }],
 ];
 /** The small links at the bottom of every page. */
 export const LEGAL: Links = [["/privacy", "Privacy"], ["/terms", "Terms"], ["/accessibility", "Accessibility"], ["/contact", "Contact"], ["/portal", "Team portal"]];

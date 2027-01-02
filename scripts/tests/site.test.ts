@@ -52,7 +52,7 @@ test("every link in the menus has a page", () => {
   const pages: string[] = [];
   const walk = (dir: string, at: string) => { for (const n of readdirSync(dir)) { const p = `${dir}/${n}`; if (statSync(p).isDirectory()) walk(p, n.startsWith("(") ? at : `${at}/${n}`); else if (n === "page.tsx") pages.push(at || "/"); } };
   walk("app", "");
-  const links = [...MENU.flatMap((m) => [m.href, ...m.big.map(([h]) => h), ...m.small.flatMap(([, l]) => l.map(([h]) => h))]), ...SECTIONS.flatMap((x) => [x.href, ...x.links.map(([h]) => h)]), ...FOOTER.flatMap(([, l]) => l.map(([h]) => h)), ...[LEGAL, PAGES, QUICK].flatMap((l) => l.map(([h]) => h)), ...STATIC.map((p) => p.h), ...QUESTIONS.map((p) => p.h)].filter((h) => h.startsWith("/"));
+  const links = [...MENU.flatMap((m) => [m.href, ...m.big.map(([h]) => h), ...m.small.flatMap(([, l]) => l.map(([h]) => h))]), ...SECTIONS.flatMap((x) => [x.href, ...x.links.map(([h]) => h)]), ...FOOTER.flat().flatMap((x) => [x.href, ...x.links.map(([h]) => h)]), ...[LEGAL, PAGES, QUICK].flatMap((l) => l.map(([h]) => h)), ...STATIC.map((p) => p.h), ...QUESTIONS.map((p) => p.h)].filter((h) => h.startsWith("/"));
   for (const l of links) { const p = l.split(/[?#]/)[0]; assert.ok(pages.some((x) => new RegExp(`^${x.replace(/\[[^\]]+\]/g, "[^/]+")}$`).test(p)), l); }
   // And every page that does not need a login can be found in the search.
   const hidden = /^\/(portal|account|login|signin|reset-password)|\/new$|\/(checkout|order)|\[/;
