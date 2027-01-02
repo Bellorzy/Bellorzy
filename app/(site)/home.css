@@ -254,7 +254,7 @@ h2 { font-size: clamp(32px, 3.6vw, 50px); }
 .h-cards small { margin-top: auto; color: var(--slate); font-size: 16px; }
 .h-cards span { margin-top: 10px; }
 
-.footer { border-top: 1px solid var(--line); background: #fff; font-size: 15px; }
+.footer { background: #fff; font-size: 15px; }
 .foot { max-width: 1240px; margin: 0 auto; padding: clamp(40px, 4vw, 56px) var(--gutter) 20px; }
 .footer a { text-decoration: none; text-underline-offset: 5px; }
 .footer a:hover { text-decoration: underline; }
@@ -263,15 +263,16 @@ h2 { font-size: clamp(32px, 3.6vw, 50px); }
 .footer h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.018em; line-height: 1.25; }
 .foot-cols h2 + ul { margin-top: 12px; }
 .foot-cols li a { display: inline-block; padding: 7px 0; color: var(--midnight); font-size: 16px; font-weight: 500; line-height: 1.4; }
-.foot-brand { display: flex; align-items: center; gap: 6px 20px; margin-top: clamp(32px, 3.5vw, 48px); padding: 14px 0; border-block: 1px solid var(--line); }
-.foot-brand > a { flex: none; line-height: 0; }
-.foot-brand > p { white-space: nowrap; }
-.foot-brand > p { color: var(--slate); }
-.foot-social { display: flex; gap: 2px; margin: 0 -12px 0 auto; }
-.foot-social a { display: grid; place-items: center; width: 44px; height: 44px; }
-.foot-social svg { width: 19px; height: 19px; fill: var(--slate); }
-.foot-social a:hover svg { fill: var(--midnight); }
-.foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 32px; padding-top: 12px; color: var(--slate); }
+/* The brand band. Midnight, with the night blue the owl wears when the lights are off. */
+.foot-band { background: linear-gradient(90deg, var(--midnight) 8%, #1b2b66 38%, var(--midnight) 64%); color: #fff; }
+.foot-band > div { display: flex; align-items: center; gap: 14px 28px; max-width: 1240px; min-height: 104px; margin: 0 auto; padding: 20px var(--gutter); }
+.foot-band a { display: grid; place-items: center; line-height: 0; }
+.foot-band p { color: #c5d0f0; font-size: 16px; white-space: nowrap; }
+.foot-band ul { display: flex; gap: 14px; margin-left: auto; }
+.foot-band li a { width: 48px; height: 48px; border: 1.5px solid #fff; border-radius: 50%; transition: background-color 0.2s, color 0.2s; }
+.foot-band li a:hover { background: #fff; color: var(--midnight); }
+.foot-band svg { width: 20px; height: 20px; fill: currentColor; }
+.foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 32px; margin-top: clamp(32px, 3.5vw, 48px); padding-top: 12px; border-top: 1px solid var(--line); color: var(--slate); }
 .foot-end ul { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .foot-end a { display: inline-block; padding: 8px 0; }
 
@@ -284,8 +285,8 @@ h2 { font-size: clamp(32px, 3.6vw, 50px); }
   .foot-cols > div { gap: 30px; padding: 0 8px 4px 16px; }
   .footer h2 { font-size: 21px; }
   .foot-cols li a { padding: 9px 0; }
-  .foot-brand { flex-wrap: wrap; }
-  .foot-social { margin: 0 0 0 -13px; width: 100%; }
+  .foot-band > div { flex-wrap: wrap; padding-block: 26px; }
+  .foot-band ul { width: 100%; margin: 0; }
   .split, .h-pair, .h-event, .h-join, .h-cards { grid-template-columns: 1fr; }
   .h-partners-track { width: 440%; }
   .h-paths { gap: 12px; }
