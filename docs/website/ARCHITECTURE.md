@@ -21,7 +21,7 @@
 /about                     /company/story  /company/vision  /company/impact
 /team                      /team/join
 /contact  /partner
-/merch  /merch/[id]  /privacy  /terms  /accessibility
+/merch  /merch/[id]  /privacy  /cookies  /terms  /accessibility
 ```
 
 `*` needs sign-in, like `/account` and `/portal`.
