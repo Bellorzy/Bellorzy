@@ -31,7 +31,7 @@ const LIT: Record<string, string> = { students: "is-ember", learn: "is-azure", b
 
 /** One line each. The owl on this page has the longer answers. */
 const WHY = [
-  ["Why we evolved", "Let’s Cook helped students learn and build together. We needed a name that could grow with that."],
+  ["Why we evolved", "Let’s Cook helped students learn and build together. By the end of 2026 we were also teaching, partnering and making software."],
   ["Why the owl", "An owl notices what others overlook. So do people who build useful things."],
   ["See the Unseen", "Every useful idea starts with someone who saw what others missed."],
 ];
@@ -111,7 +111,7 @@ export default async function AboutPage() {
           <Sight />
           <div>
             <h2>Why Bellorzy?</h2>
-            <p className="lead">We started as Let’s Cook. Then we outgrew the name.</p>
+            <p className="lead">We started as Let’s Cook. We needed a name that could grow with us.</p>
             {WHY.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}
             <p className="c-ambition">Our ambition: from a student community in India to a global technology company.</p>
             <Go className="x-link" href="/company/vision">Explore our vision</Go>

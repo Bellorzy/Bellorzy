@@ -297,7 +297,7 @@ export default function AskOwl({ facts, taught }: { facts: Omit<OwlFacts, "team"
                 <li><b>What it learns from</b>{n} example questions about {size.topics} topics, in English, Hindi and Hinglish.</li>
                 <li><b>Where it learns</b>On your device. {state.cached ? "It learned on an earlier visit, so this time it only loaded what it knew." : "It did that just now, and your browser keeps the result for next time."}</li>
                 <li><b>How it answers</b>It finds the topics closest to your question, then shows the answer saved for them. It never writes its own.</li>
-                <li><b>How good it is</b>It got {EXAM.right}% right on a test of {EXAM.questions} questions it had never seen. That test was made together with the owl, so real questions may be harder.</li>
+                <li><b>How good it is</b>It got {EXAM.right}% right the first time it took a test of {EXAM.questions} questions. That test was made together with the owl, so real questions may be harder.</li>
                 <li><b>When it isn’t sure</b>It asks you, or says so. It turned down {EXAM.outside}% of the test questions that were not about Bellorzy.</li>
                 <li><b>Your questions</b>They stay on your device, unless you press the button to send one to the team.</li>
                 <li><b>The stars</b>Each star is an example question, near others about the same subject. It is a map of what it knows, not a picture of how it thinks.</li>

@@ -86,19 +86,19 @@ export default async function Home() {
         {/* Services: words and links */}
         <section aria-labelledby="services">
           <div className="wrap is-left">
-            <div className="n-top"><h2 id="services">Bellorzy Services</h2><p className="lead">Practical learning for your campus, and students who build for your event.</p></div>
+            <div className="n-top"><h2 id="services">Bellorzy Services</h2><p className="lead">Hands-on technology workshops, speaker sessions and event partnerships for colleges and organisations.</p></div>
             <Rows items={SERVICES.map((x) => ({ title: x.name, text: x.short, href: `/services/${x.slug}`, go: `Discover ${x.name[0].toLowerCase()}${x.name.slice(1)}` }))} />
             <p className="n-links"><Go className="x-link" href="/services">Discover all our services</Go><Go className="x-link" href="/services/case-studies">See our previous work</Go></p>
           </div>
         </section>
 
         {/* Labs: something we made, answering for itself */}
-        <section className="mist" aria-labelledby="labs">
+        <section className="mist is-sky" aria-labelledby="labs">
           <div className="wrap is-left split is-even">
             <div>
               <h2 id="labs">Bellorzy Labs</h2>
-              <p className="lead">Where we experiment, build and release software in the open. This owl, for example, runs in your browser and was written by us. Out of {EXAM.questions} test questions, it got {EXAM.right}% right.</p>
-              <p className="n-links"><Go className="x-link" href="/labs">Explore Bellorzy Labs</Go><Go className="x-link" href="/labs/open-source">Contribute to our code</Go></p>
+              <p className="lead">Where we build and release software in the open. We wrote this owl ourselves. On its first test, it got {EXAM.right}% of {EXAM.questions} questions right.</p>
+              <p className="n-links"><Go className="x-link" href="/labs">Explore Bellorzy Labs</Go><Go className="x-link" href="/labs/ask-the-owl">See how we test the owl</Go></p>
             </div>
             <div className="n-talk" role="group" aria-label="A real answer from Ask the Owl">
               <p>I can’t code, can I join?</p>
@@ -114,17 +114,17 @@ export default async function Home() {
           <div className="wrap is-left split">
             <div>
               <h2 id="events">Bellorzy Events</h2>
-              {next ? <p className="lead">Next up: {next.title}, {next.dateLabel}. {next.summary}</p> : <p className="lead">Workshops that start from zero, and hackathons with people who have your back. The next one is being planned.</p>}
+              {next ? <p className="lead">Next up: {next.title}, {next.dateLabel}. {next.summary}</p> : <p className="lead">Workshops that start from zero, and hackathons with a team behind you. The next one is being planned.</p>}
               {next ? <p className="s-cta"><Go className="button" href={`/events/${next.id}`}>{next.link ? "Register" : "See the details"}</Go></p> : <p className="s-cta"><Go className="x-link" href="/join">Get event updates on WhatsApp</Go></p>}
             </div>
-            <div><EventRows events={past.slice(0, 3)} /><Go className="x-link" href="/events">Explore all events</Go></div>
+            <div><EventRows events={past.slice(0, 2)} /><Go className="x-link" href="/events">Explore all events</Go></div>
           </div>
         </section>
 
         {/* Community: one sentence */}
-        <section className="mist" aria-labelledby="community">
+        <section className="mist is-warm" aria-labelledby="community">
           <div className="wrap n-people-say">
-            <h2 id="community" className="n-say">{stats.community}+ students who would rather build something than only read about it.</h2>
+            <h2 id="community" className="n-say">Join {stats.community}+ students learning, building and sharing ideas.</h2>
             <p className="lead">Any college in India, any year. It is free, and you don’t need to code.</p>
             <div className="actions"><Go className="button" href="/community/join">Join Bellorzy</Go></div>
             <p className="n-links"><Go className="x-link" href="/community">Explore our community</Go><Go className="x-link" href="/ambassador">Become a campus ambassador</Go></p>
@@ -167,8 +167,8 @@ export default async function Home() {
           <div className="wrap is-left n-side">
             <div>
               <h2 id="about">About Bellorzy</h2>
-              <p className="lead">We are students. In 2026 we called ourselves Let’s Cook. Then we outgrew the name.</p>
-              <p className="n-links is-down"><Go className="x-link" href="/company/story">Read our story</Go><Go className="x-link" href="/team">Meet The Foundry</Go><Go className="x-link" href="/company/vision">Explore our vision</Go><Go className="x-link" href="/partner">Partner with Bellorzy</Go></p>
+              <p className="lead">Bellorzy began as Let’s Cook, a <span style={{ whiteSpace: "nowrap" }}>student-led</span> initiative in India. Today, we’re building technology, creating learning experiences and exploring new possibilities.</p>
+              <p className="n-links is-down"><Go className="x-link" href="/company/story">Read our story</Go><Go className="x-link" href="/team">Meet The Foundry</Go><Go className="x-link" href="/company/vision">Explore our vision</Go></p>
             </div>
             <figure><EventPhoto photo={sign} sizes="(max-width: 1000px) 92vw, 680px" /><figcaption>Our team at Corporate Glitch’26.</figcaption></figure>
           </div>

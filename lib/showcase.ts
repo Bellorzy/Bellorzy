@@ -1,6 +1,8 @@
 /** What the site says about our own projects beyond the database: facts read from each project's repository. Update them when a new version ships. */
 export type Showcase = {
   status: string;
+  /** How many automatic tests there are. Count them with `npm test` in the project. */
+  tests: number;
   about: string;
   image: { name: string; alt: string };
   live: string;
@@ -27,14 +29,20 @@ export type Showcase = {
   files: string;
   checks: [string, string][];
   next: string[];
+  /** What it can’t do yet. Say it before people find out. */
+  limits: [string, string][];
   docs: [href: string, name: string, what: string][];
   /** People thanked in the changelog who are not in the team. */
   thanks: { name: string; url: string; for: string }[];
 };
 
+/** CodeOrbit facts that are used more than once. Checked in its repository on 2 January 2027. */
+const ORBIT = { version: "0.2.0", tests: 101 };
+
 const SHOWCASE: Record<string, Showcase> = {
   codeorbit: {
-    status: "Live, version 0.2.0",
+    status: `Live, version ${ORBIT.version}`,
+    tests: ORBIT.tests,
     about: "A free study tracker for people learning to code. Add your skills, log your hours and watch each skill grow as a planet. It works offline, and your data never leaves your browser.",
     image: { name: "codeorbit-home", alt: "CodeOrbit's home screen with sample data: 6.5 of 12 hours studied this week, and skills shown as planets in orbit" },
     live: "https://bellorzy.github.io/CodeOrbit/",
@@ -76,8 +84,9 @@ const SHOWCASE: Record<string, Showcase> = {
       ["Do I need an account?", "No. Open it and start."],
       ["Can you see my data?", "No. There is no server behind it. Your data stays in your own browser."],
       ["Can I use it on my phone?", "Yes, and you can add it to your home screen. Your phone and your laptop keep separate data. To move it, save a backup on one and restore it on the other."],
+      ["Does it work without internet?", "Yes, after you have opened it once online. Nothing is uploaded when you come back online, because nothing ever leaves your device."],
       ["I cleared my browser. Can I get my data back?", "Only from a backup file you saved earlier. Without one it is gone, because it only ever lived in that browser."],
-      ["Why is it version 0.2.0?", "It is still early. Until version 1.0, features and the way data is saved may change."],
+      [`Why is it version ${ORBIT.version}?`, "It is still early. Until version 1.0, features and the way data is saved may change."],
       ["I found a bug. Where do I tell you?", "On GitHub, or write to us from the contact page."],
     ],
     parts: [
@@ -96,21 +105,27 @@ const SHOWCASE: Record<string, Showcase> = {
     utils.js        dates, days in a row, the score
     charts.js       draws the charts
     skills.js ...   one file for each screen
-  tests/            about 90 automatic tests`,
+  tests/            ${ORBIT.tests} automatic tests`,
     checks: [
-      ["Tests in four time zones", "Dates are easy to get wrong, so about 90 tests run in four time zones on every pull request."],
+      ["Tests in four time zones", "Dates are easy to get wrong, so the same tests run in four time zones on every pull request."],
       ["The same style everywhere", "ESLint and Prettier check each change. The live app only updates when they pass."],
       ["Someone else reads it", "Every change is reviewed by another person before it goes in."],
     ],
     next: ["Better support for keyboards and screen readers", "Tests that click through the app", "Safe upgrades for data saved by older versions", "Reports you can export", "Bringing in activity from GitHub"],
+    limits: [
+      ["No sync", "Each device keeps its own data. You move it with a backup file."],
+      ["One copy of your data", "It lives in the browser. Clear the browser without a backup, and it is gone."],
+      ["Tests cover the logic, not the clicks", "Dates, scores and saving are tested. Using the app in a real browser is still checked by hand."],
+    ],
     docs: [
       ["https://github.com/Bellorzy/CodeOrbit/blob/main/CONTRIBUTING.md", "Contributing guide", "From fork to pull request"],
       ["https://github.com/Bellorzy/CodeOrbit/blob/main/docs/ARCHITECTURE.md", "Architecture", "The data format and the overall design"],
       ["https://github.com/Bellorzy/CodeOrbit/blob/main/docs/DECISIONS.md", "Decisions", "Why things are built this way, and what we gave up"],
+      ["https://github.com/Bellorzy/CodeOrbit/blob/main/CHANGELOG.md", "Changelog", "What changed in each version, and what is waiting for the next one"],
       ["https://github.com/Bellorzy/CodeOrbit/blob/main/SECURITY.md", "Security", "How to report a security problem in private"],
     ],
     thanks: [{ name: "@bfs2021", url: "https://github.com/bfs2021", for: "Fixed “Your best day”, which showed the wrong weekday in some time zones." }],
-    releases: [{ version: "0.2.0", on: "November 2026", text: "A calmer design, offline use, a review of your week and reminders to back up." }],
+    releases: [{ version: ORBIT.version, on: "8 November 2026", text: "A calmer design, offline use, a review of your week and reminders to back up." }],
   },
 };
 

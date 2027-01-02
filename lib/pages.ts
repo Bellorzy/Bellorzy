@@ -18,6 +18,7 @@ export const STATIC: Entry[] = [
   { h: "/projects", t: "Projects", d: "Official projects, and projects by our members.", c: "Labs", k: "community software" },
   { h: "/labs/open-source", t: "Open source", d: "Our code, its licence and how to send your first change.", c: "Labs", k: "contribute github pull request git issue mit" },
   { h: "/labs/build-in-pairs", t: "Build in pairs", d: "Two people, one small useful thing, and credit for both.", c: "Labs", k: "partner teammate project" },
+  { h: "/labs/ask-the-owl", t: "How we test the owl", d: "How it works, what it scored and where it fails.", c: "Labs", k: "evaluation methodology accuracy benchmark ai chatbot" },
   { h: "/labs/contributors", t: "Contributors", d: "The people whose work is in our software.", c: "Labs", k: "developers authors credits" },
   { h: "/events", t: "Events", d: "Our workshops, and the hackathons we partner on.", c: "Events", k: "register calendar" },
   { h: "/events/upcoming", t: "Upcoming events", d: "What you can still join, and how we announce the next one.", c: "Events", k: "next register date when" },
@@ -46,8 +47,9 @@ export const STATIC: Entry[] = [
   { h: "/terms", t: "Terms of use", d: "The rules for using this site.", c: "Company", k: "legal conditions" },
   { h: "/accessibility", t: "Accessibility", d: "How we make the site work for everyone.", c: "Company", k: "screen reader keyboard" },
 ];
-/** Questions people can find. They open the page that answers them. */
+/** Parts of pages that people look for by name, and questions. They open the page that answers them. */
 export const QUESTIONS: Entry[] = [
+  { t: "Ask the Owl", d: "Ask anything about Bellorzy, in English, Hindi or Hinglish.", h: "/about#ask-the-owl", c: "Company", k: "owl chat chatbot ai question help assistant" },
   ...COMMUNITY_FAQ.map(([t, d]) => ({ t, d, h: "/community/join", c: "Question" })),
   ...showcaseOf("codeorbit")!.faq.map(([t, d]) => ({ t: `CodeOrbit: ${t}`, d, h: "/products/codeorbit#questions", c: "Question" })),
 ];

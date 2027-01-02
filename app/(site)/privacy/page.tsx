@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 export const metadata = seo("/privacy", "Privacy policy", "What we collect, why, and how to have it deleted.");
 
-const TEXT = `Bellorzy is a tech community run by students in India. This page covers bellorzy.vercel.app and the website address that replaces it.
+const TEXT = `Bellorzy is a tech community run by students in India. This page covers ${new URL(site.url).host} and the website address that replaces it.
 
 ## What we collect
 

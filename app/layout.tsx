@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 import "./globals.css";
 
 const onest = localFont({ src: "./Onest-Variable.woff2", weight: "100 900", variable: "--font-onest" });
-const description = "Explore Bellorzy’s open-source software, technology workshops, hackathons, articles and opportunities to learn, build and collaborate.";
+const description = "Discover Bellorzy’s software, open-source projects, technology workshops, articles and opportunities to learn and build.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

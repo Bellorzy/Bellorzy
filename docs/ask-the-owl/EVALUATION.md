@@ -39,6 +39,12 @@ Three of its questions ("mujhe join karna hai" and two greetings) now read the s
 Checked the 3,819 most common English words of three letters or more. 19 were read as Hinglish, such as "won" and "short". 16 are fixed.
 The exam again: single 473 of 501 (94.4%), two in one 39 of 49 (79.6%), follow-ups 35 of 39 (89.7%), other subjects turned down 72 of 80 (90.0%).
 
+## Audit, 2 January 2027 (evening)
+
+- The website paired 92% with 501 questions. Wrong: 92.0% was the first run, on 502. Today's 501 gives 94.4%. The website now says 92% of 502, and /labs/ask-the-owl shows both.
+- Overlap: 22 of the 501 also appear in the practice set or the lessons now. Without them: 452 of 479 (94.4%). `npm run owl:exam` prints this.
+- The exam was run again on the same code and gave the same numbers.
+
 ## Speed
 
 Measured on the test machine in Chrome. Not on a real phone.

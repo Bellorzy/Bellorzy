@@ -23,9 +23,9 @@ export default async function LabsPage() {
         <section aria-labelledby="featured">
           <div className="wrap n-side">
             <div>
-              <p className="h-status">{s.status}</p>
+              <p className="h-status">{s.status}, released {s.releases[0].on}</p>
               <h2 id="featured">{lead.title}</h2>
-              <p className="lead">A study tracker with no framework, no server and no account. About 90 tests check it in four time zones.</p>
+              <p className="lead">A study tracker with no framework, no server and no account. {s.tests} tests check it in four time zones.</p>
               <p><Go className="x-link" href={`/projects/${lead.slug}`}>See how {lead.title} is built</Go></p>
               <p><Go className="x-link" href={`/products/${lead.slug}`}>Use {lead.title}</Go></p>
             </div>
@@ -37,13 +37,14 @@ export default async function LabsPage() {
         <div className="wrap split is-even">
           <div>
             <h2 id="owl">An owl that runs in your browser</h2>
-            <p className="lead">Ask the Owl answers questions about Bellorzy in English, Hindi and Hinglish. We wrote it ourselves. It uses no AI company, and your words stay on your device unless you choose to send them.</p>
+            <p className="lead">Ask the Owl answers questions about Bellorzy in English, Hindi and Hinglish. We wrote it ourselves. It sends nothing to an AI company, and your words stay on your device unless you choose to send them.</p>
             <p className="s-cta"><Go className="x-link" href="/about#ask-the-owl">Ask the Owl something</Go></p>
+            <p><Go className="x-link" href="/labs/ask-the-owl">View evaluation methodology</Go></p>
           </div>
           <div className="n-talk" role="group" aria-label="An example">
             <p>kya kaam krte ho aap?</p>
             <p>Hum students ko seekhi hui cheezon se kuch banane mein madad karte hain.</p>
-            <small>A real answer. Out of {EXAM.questions} questions we kept aside for testing, it got {EXAM.right}% right.</small>
+            <small>A real answer. On its first test, it got {EXAM.right}% of {EXAM.questions} questions right.</small>
           </div>
         </div>
       </section>
