@@ -9,7 +9,7 @@
 /products                  /products/codeorbit                    for people who use it
 /services                  /campus  /partners  /speakers  /mentors
                            /case-studies   /enquiry               the one place for every enquiry
-/labs                      /open-source  /build-in-pairs  /contributors
+/labs                      /open-source  /build-in-pairs  /contributors  /ask-the-owl
 /projects                  /projects/codeorbit                    for people who build it
                            /projects/new *
 /events                    /upcoming  /past  /workshops  /hackathons  /host
@@ -52,6 +52,8 @@ Every old page still opens. `#past`, `#host`, `#join`, `#story` and the others s
 - To add a product: add it to `lib/showcase.ts`, make its page under `app/(site)/products/`, then add it to both lists.
 - Search runs in the browser over a list of public pages (`/api/search`, about 10 KB, fetched on first use). Nothing typed is sent anywhere.
 - CodeOrbit's two pages read the same facts from `lib/showcase.ts`. Its screenshots are the real app with its own sample data.
+- Section backgrounds are soft blue, sky and orange, in turn. They are set once, in `app/(site)/home.css` under `.mist`.
+- Merch pages say "You can't order online yet" until both Razorpay keys are set. Nothing else has to change.
 - No new packages and no database change.
 
 ## Tests
@@ -59,10 +61,10 @@ Every old page still opens. `#past`, `#host`, `#join`, `#story` and the others s
 | Check | Result |
 | --- | --- |
 | Build, types | Pass |
-| Unit tests | 11 of 11 |
+| Unit tests | 12 of 12 |
 | Menus, search, keyboard, forms, old links, Owl, phone | 65 of 65 checks |
-| Links | 53 pages, none broken |
-| Accessibility, automatic (axe), 49 pages, 2 sizes | 0 problems |
+| Links | 55 pages, none broken |
+| Accessibility, automatic (axe), 51 pages, 2 sizes | 0 problems |
 | 12 widths from 320 to 1920, 42 pages | Nothing cut off or overlapping |
 | Lighthouse, 8 pages | Phone 97 to 100, laptop 100. Accessibility, best practices and search 100 |
 | The briefs' Owl questions | 72 of 72 |

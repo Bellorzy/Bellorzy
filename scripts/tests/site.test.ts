@@ -71,8 +71,11 @@ test("each page knows its part of the site", () => {
     const s = sectionOf(p)!; assert.equal(s.name, name, p); assert.equal(topOf(p), top, p); assert.equal(activeIn(s, p), on, p);
   }
 });
+test("questions never come before pages in the search", () => {
+  for (const q of ["codeorbit", "join", "phone", "account", "free"]) { const kinds = find([...STATIC, ...QUESTIONS], q).map((e) => e.c === "Question"); assert.deepEqual(kinds, [...kinds].sort((a, b) => Number(a) - Number(b)), q); }
+});
 test("the search finds the right page first", () => {
   const all = [...STATIC, ...QUESTIONS];
-  for (const [q, h] of [["codeorbit", "/products/codeorbit"], ["workshops", "/events/workshops"], ["price", "/services/enquiry"], ["join", "/community/join"], ["github", "/labs/open-source"], ["who is the founder", "/team"], ["how do I contact you", "/contact"], ["ambassador", "/ambassador"], ["instagram", "/links"], ["jobs", "/team/join"], ["let's cook", "/company/story"]]) assert.equal(find(all, q)[0]?.h, h, q);
-  assert.deepEqual(find(all, "xyzzy"), []); assert.deepEqual(find(all, "  "), []);
+  for (const [q, h] of [["codeorbit", "/products/codeorbit"], ["workshops", "/events/workshops"], ["price", "/services/enquiry"], ["join", "/community/join"], ["github", "/labs/open-source"], ["who is the founder", "/team"], ["how do I contact you", "/contact"], ["ambassador", "/ambassador"], ["instagram", "/links"], ["jobs", "/team/join"], ["let's cook", "/company/story"], ["hackathon", "/events/hackathons"], ["code orbit", "/products/codeorbit"], ["owl", "/about#ask-the-owl"], ["contact", "/contact"], ["partnership", "/services/partners"], ["mentors", "/services/mentors"], ["projects", "/projects"], ["bellorzy labs", "/labs"], ["foundry", "/team"], ["hakathon", "/events/hackathons"], ["codeorbt", "/products/codeorbit"], ["ambasador", "/ambassador"]]) assert.equal(find(all, q)[0]?.h, h, q);
+  assert.deepEqual(find(all, "xyzzy"), []); assert.deepEqual(find(all, "pizza recipe"), []); assert.deepEqual(find(all, "  "), []);
 });

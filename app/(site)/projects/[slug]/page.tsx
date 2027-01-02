@@ -45,6 +45,7 @@ export default async function ProjectPage({ params }: Props) {
           <div><ul className="s-ticks n-flat">{show.next.map((x) => <li key={x}>{x}</li>)}</ul><div className="x-btn-row s-gap"><a className="x-btn" href={show.issues} target="_blank" rel="noreferrer">Pick a good first issue</a><Go className="x-link" href="/labs/open-source">How to contribute</Go></div></div>
         </div>
       </section>
+      <section><div className="wrap is-close"><h2>What it can’t do yet</h2><dl className="n-cols">{show.limits.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>
       <section className="mist"><div className="wrap split"><h2>Read more</h2><dl className="n-specs">{show.docs.map(([h, t, d]) => <div key={h}><dt><Go className="x-inline" href={h}>{t}</Go></dt><dd>{d}</dd></div>)}</dl></div></section>
       <section>
         <div className="wrap split">

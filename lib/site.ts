@@ -1,8 +1,9 @@
 export const site = {
   /** Set SITE_URL on the host. The fallback is the address we have today, never a domain we don't own yet. */
   url: (process.env.SITE_URL || "https://bellorzy.vercel.app").replace(/\/+$/, ""),
-  email: "foundry@letscook.co.in", // change after bellorzy.com email is ready
-  about: "Bellorzy is a student-founded technology organisation bringing together practical learning, open-source development and innovation.",
+  /** Our one public address today. Change it here and every page follows. Never put an address here that nobody reads. */
+  email: "foundry@letscook.co.in",
+  about: "Bellorzy is a student-founded technology organisation bringing together software development, practical learning and open-source innovation.",
   // The community link. Change these two lines if it moves.
   actionLabel: "Join on WhatsApp",
   actionHref: "https://chat.whatsapp.com/Gogg1uWXakiEPFmmtQrTHL",

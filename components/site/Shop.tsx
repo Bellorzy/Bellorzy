@@ -6,7 +6,7 @@ import { rupees, useCart } from "./Cart";
 
 const CATS = [["all", "All"], ["tshirts", "T-shirts"], ["hoodies", "Hoodies"], ["accessories", "Accessories"], ["stickers", "Stickers"]] as const;
 
-export function Shop({ products }: { products: Product[] }) {
+export function Shop({ products, open = true }: { products: Product[]; open?: boolean }) {
   const [cat, setCat] = useState<string>("all");
   const shown = products.filter((p) => cat === "all" || p.category === cat);
   if (products.length === 0) return <p className="lead">The shop isn&apos;t open yet. Check back soon.</p>;
@@ -18,7 +18,7 @@ export function Shop({ products }: { products: Product[] }) {
             <button key={k} className="x-chip" aria-pressed={cat === k} onClick={() => setCat(k)}>{l} <small>{k === "all" ? products.length : products.filter((p) => p.category === k).length}</small></button>
           ))}
         </div>
-        <span className="x-muted" style={{ fontSize: 14 }}>Free shipping across India</span>
+        <span className="x-muted" style={{ fontSize: 14 }}>{open ? "Free shipping across India" : "You can’t order online yet"}</span>
       </div>
       <div className="x-grid-3" style={{ rowGap: 40 }}>
         {shown.map((p) => (

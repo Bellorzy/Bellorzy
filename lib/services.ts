@@ -33,7 +33,7 @@ const PRICE: [string, string] = ["What does it cost?", "We don’t have a fixed 
 
 export const SERVICES: Service[] = [
   {
-    slug: "campus", name: "Campus workshops", short: "Practical sessions where every student builds something.", kind: "workshop", ask: "Plan a workshop", art: "workshop",
+    slug: "campus", name: "Campus workshops", short: "Hands-on sessions where students build something.", kind: "workshop", ask: "Plan a workshop", art: "workshop",
     lead: "Hands-on sessions for your students. Everyone builds something during the session, not after it.",
     who: "Colleges, departments and student clubs",
     bring: [["People to teach it", "Members of the Foundry and our community lead the session and help students who get stuck."], ["The material", "We prepare the steps, the examples and the exercise."], ["A beginner-first plan", "We start from zero, so nobody needs to know how to code already."]],
@@ -48,7 +48,7 @@ export const SERVICES: Service[] = [
     proof: ["artifact", "origin"],
   },
   {
-    slug: "partners", name: "Event partnerships", short: "We bring teams to your hackathon and help them on the day.", kind: "community-partnership", ask: "Discuss a partnership", art: "partnership",
+    slug: "partners", name: "Event partnerships", short: "We bring teams to your hackathon, and help on the day.", kind: "community-partnership", ask: "Discuss a partnership", art: "partnership",
     lead: "You run the event. We tell students about it, bring teams, and help them take part.",
     who: "Hackathon organisers, communities and companies",
     bring: [["Promotion", "We share your event with our community."], ["Teams", "We help students find teammates and sign up."], ["Help on the day", "When we can travel, our members are there to help teams."]],
