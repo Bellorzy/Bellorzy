@@ -1,57 +1,72 @@
-import Featured from "@/components/Featured";
 import Go from "@/components/Go";
 import JsonLd from "@/components/JsonLd";
 import Page from "@/components/Page";
+import Rows from "@/components/Rows";
+import Shot from "@/components/Shot";
 import { getProjects } from "@/lib/data";
+import { EXAM } from "@/lib/owl/knowledge/results";
 import { crumbs, seo } from "@/lib/seo";
 import { showcaseOf } from "@/lib/showcase";
-import { SOCIAL } from "@/lib/social";
 
-export const metadata = seo("/labs", "Labs: open-source software", "Bellorzy Labs is where we experiment, build and release open-source software. Try CodeOrbit, or make your first contribution.");
+export const metadata = seo("/labs", "Labs: open-source software", "Bellorzy Labs is where we experiment, build and release open-source software. See what we are building and how.");
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
 export const revalidate = 300;
 
-const HOW = [["Start with a real problem", "Something students deal with every week."], ["Make it small", "A first version that works beats a big plan."], ["Build in the open", "The code, the issues and the decisions are on GitHub for anyone to read."], ["Check before it ships", "Someone else reviews each change, and tests run before the live app is updated."]];
-const FIRST = [["Pick a good first issue", "Each one says what to change and when it is done."], ["Fork the project", "You get your own copy to work on. CodeOrbit needs nothing installed to run."], ["Make the change", "On a new branch. Ask in the issue if you get stuck."], ["Open a pull request", "We review it, you fix what is left, and your name is in the history for good."]];
+const HOW = [["Start with a real problem", "Something students deal with every week."], ["Make it small", "A first version that works beats a big plan."], ["Build in the open", "The code, the issues and the decisions are there for anyone to read."], ["Check before it ships", "Someone else reviews each change, and tests run before the live app is updated."]];
 
 export default async function LabsPage() {
-  const all = await getProjects();
-  const official = all.filter((p) => p.official), ours = all.filter((p) => !p.official);
-  const lead = official.find((p) => showcaseOf(p.slug)), show = showcaseOf(lead?.slug), others = official.filter((p) => p !== lead);
+  const all = await getProjects(), ours = all.filter((p) => !p.official), lead = all.find((p) => p.official && showcaseOf(p.slug)), s = showcaseOf(lead?.slug);
   return (
-    <Page title="Bellorzy Labs" lead="Where we experiment, build and release software that solves real problems." action={<Go className="x-btn" href="#contribute">Start contributing</Go>}>
+    <Page title="Bellorzy Labs" lead="Where we experiment, build and release software in the open.">
       <JsonLd data={{ "@graph": [crumbs(["Labs", "/labs"])] }} />
-      {lead && show && (
-        <section aria-labelledby="live">
-          <div className="wrap">
-            <h2 id="live">Live now</h2>
-            <Featured title={lead.title} repo={lead.repoUrl} s={show} more={<Go className="h-go" href={`/projects/${lead.slug}`}>More about {lead.title}</Go>} />
-            {others.length > 0 && <ul className="x-projects s-gap">{others.map((p) => <li key={p.id}><Go href={`/projects/${p.slug}`}><h3>{p.title}</h3><p>{p.tagline}</p></Go></li>)}</ul>}
+      {lead && s && (
+        <section aria-labelledby="featured">
+          <div className="wrap n-side">
+            <div>
+              <p className="h-status">{s.status}</p>
+              <h2 id="featured">{lead.title}</h2>
+              <p className="lead">A study tracker with no framework, no server and no account. About 90 tests check it in four time zones.</p>
+              <p><Go className="x-link" href={`/projects/${lead.slug}`}>See how {lead.title} is built</Go></p>
+              <p><Go className="x-link" href={`/products/${lead.slug}`}>Use {lead.title}</Go></p>
+            </div>
+            <Shot name={s.image.name} alt={s.image.alt} sizes="(max-width: 1000px) 92vw, 720px" />
           </div>
         </section>
       )}
-      <section className="mist"><div className="wrap split"><h2>How we build</h2><dl className="ways">{HOW.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>
-      <section id="contribute">
-        <div className="wrap split">
+      <section className="mist" aria-labelledby="owl">
+        <div className="wrap split is-even">
           <div>
-            <h2>Your first contribution</h2>
-            <p className="lead">You don’t need to be an expert. Small fixes count.</p>
-            <div className="x-btn-row s-gap">
-              {show && <a className="x-btn" href={show.issues} target="_blank" rel="noreferrer">See good first issues</a>}
-              <a className="x-btn x-ghost" href={SOCIAL.find((s) => s.k === "github")!.u} target="_blank" rel="noreferrer">All our code</a>
-            </div>
+            <h2 id="owl">An owl that runs in your browser</h2>
+            <p className="lead">Ask the Owl answers questions about Bellorzy in English, Hindi and Hinglish. We wrote it ourselves. It uses no AI company, and your words stay on your device unless you choose to send them.</p>
+            <p className="s-cta"><Go className="x-link" href="/about#ask-the-owl">Ask the Owl something</Go></p>
           </div>
-          <ol className="x-steps">{FIRST.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
+          <div className="n-talk" role="group" aria-label="An example">
+            <p>kya kaam krte ho aap?</p>
+            <p>Hum students ko seekhi hui cheezon se kuch banane mein madad karte hain.</p>
+            <small>A real answer. Out of {EXAM.questions} questions we kept aside for testing, it got {EXAM.right}% right.</small>
+          </div>
         </div>
       </section>
-      <section className="mist">
+      <section>
         <div className="wrap">
-          <h2>Two kinds of project</h2>
-          <div className="s-two">
-            <div><h3>Official projects</h3><p>Made, reviewed or looked after by Bellorzy. {lead ? `${lead.title} is the first.` : ""}</p>{lead && <Go className="x-link" href={`/projects/${lead.slug}`}>See {lead.title}</Go>}</div>
-            <div><h3>Community projects</h3><p>Made by members, and theirs to keep. We check each one before it goes on the site. {ours.length === 0 && "There are none yet, so yours could be the first."}</p><Go className="x-link" href={ours.length ? "/projects" : "/projects/new"}>{ours.length ? "See community projects" : "Add your project"}</Go></div>
-            <div><h3>Build in pairs</h3><p>Two people finish one small, useful thing. Each writes down what they did, so both can show it later.</p><Go className="x-link" href="/projects/new">Add a project you built together</Go></div>
-          </div>
+          <h2>Explore Labs</h2>
+          <Rows items={[
+            { title: "Projects", text: ours.length ? "Official software, and projects by our members." : "Official software, and a place for projects by our members.", href: "/projects", go: "See all projects" },
+            { title: "Open source", text: "Where the code is, what the licence allows and how to send your first change.", href: "/labs/open-source", go: "Start contributing" },
+            { title: "Build in pairs", text: "Two people, one small useful thing, and credit for both.", href: "/labs/build-in-pairs", go: "See how it works" },
+            { title: "Contributors", text: "The people whose work is in our software.", href: "/labs/contributors", go: "Meet the contributors" },
+          ]} />
+        </div>
+      </section>
+      <section className="mist"><div className="wrap split"><h2>How we build</h2><dl className="ways">{HOW.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>
+      <section>
+        <div className="wrap">
+          <h2>Product, project or experiment?</h2>
+          <dl className="n-cols">
+            <div><dt>A product</dt><dd>Ready for anyone to use. <Go className="x-inline" href="/products">Our products</Go></dd></div>
+            <div><dt>An official project</dt><dd>Software that Labs looks after. Its code and its plans are public.</dd></div>
+            <div><dt>A community project</dt><dd>Made by a member, and theirs to keep. We only check it before it goes on the site.</dd></div>
+          </dl>
         </div>
       </section>
     </Page>

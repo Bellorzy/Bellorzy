@@ -1,5 +1,4 @@
 import { FOOTER, LEGAL } from "@/lib/menu";
-import { site } from "@/lib/site";
 import { SOCIAL } from "@/lib/social";
 import Go from "./Go";
 import { SocialIcon } from "./site/Icon";
@@ -7,31 +6,37 @@ import { SocialIcon } from "./site/Icon";
 /** The servers run on UTC, so a new year would reach India five and a half hours late. */
 const yearInIndia = () => new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
 
+/** The brand, then a directory of the whole site, then the small print. */
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="wrap foot">
-        <div className="foot-brand">
-          <img src="/logo-midnight.svg" alt="Bellorzy" width="180" height="45" loading="lazy" />
-          <p>{site.about} It began as Let’s Cook.</p>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+      <div className="foot-band">
+        <div>
+          <Go href="/" aria-label="Bellorzy home"><img src="/logo-white.svg" alt="" width="168" height="42" loading="lazy" /></Go>
+          <p>See the Unseen</p>
+          <ul>
+            {SOCIAL.filter((s) => s.k !== "mail").map((s) => (
+              <li key={s.k}><a href={s.u} target="_blank" rel="noreferrer" aria-label={`Bellorzy on ${s.n}`}><SocialIcon name={s.k} /></a></li>
+            ))}
+          </ul>
         </div>
+      </div>
+      <div className="foot">
         <nav className="foot-cols" aria-label="Footer">
-          {FOOTER.map(([title, links]) => (
-            <div key={title}>
-              <h2>{title}</h2>
-              <ul>{links.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
+          {FOOTER.map((column) => (
+            <div key={column[0].href}>
+              {column.map(({ title, href, links }) => (
+                <section key={href}>
+                  <h2><Go href={href}>{title}</Go></h2>
+                  {links.length > 0 && <ul>{links.map(([to, label]) => <li key={to}><Go href={to}>{label}</Go></li>)}</ul>}
+                </section>
+              ))}
             </div>
           ))}
         </nav>
         <div className="foot-end">
           <p>© {yearInIndia()} Bellorzy</p>
-          <ul className="foot-legal">{LEGAL.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
-          <ul className="foot-social">
-            {SOCIAL.filter((s) => s.k !== "mail").map((s) => (
-              <li key={s.k}><a href={s.u} target="_blank" rel="noreferrer" aria-label={s.n}><SocialIcon name={s.k} /></a></li>
-            ))}
-          </ul>
+          <ul>{LEGAL.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
         </div>
       </div>
     </footer>

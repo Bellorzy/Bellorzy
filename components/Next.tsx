@@ -2,13 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Go from "./Go";
+import { STAGES as STEPS } from "@/lib/stages";
 
-const STEPS = [
-  { name: "Community", when: "Running", text: "Where people learn, work together and find opportunities. Everyone starts here.", go: "Join the community", href: "/community" },
-  { name: "Services", when: "Starting now", text: "Practical workshops for colleges, and teams for your hackathon.", go: "See our services", href: "/services" },
-  { name: "Labs", when: "Active", text: "Where we experiment, build and release software. CodeOrbit is live.", go: "Visit Labs", href: "/labs" },
-  { name: "Products", when: "Next", text: "Tools of our own, for real problems. We have not picked the first one yet.", go: "Tell us what to build", href: "/partner?type=general#enquiry" },
-];
 
 const N = 96;
 const INK = "#0a1230", AZURE = "#1fa2ff", BLUE = "#2b55ff", EMBER = "#ff7a47";

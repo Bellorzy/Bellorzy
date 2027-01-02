@@ -27,7 +27,7 @@ export default async function ServicePage({ params }: Props) {
   const all = await getEvents(), proof = s.proof.flatMap((id) => all.find((e) => e.id === id && e.status === "past") ?? []);
   const Art = SERVICE_ART[s.art];
   return (
-    <Page title={s.name} lead={s.lead} action={<a className="x-btn" href="#enquiry">{s.ask}</a>}>
+    <Page quiet title={s.name} lead={s.lead} action={<a className="x-btn" href="#enquiry">{s.ask}</a>}>
       <JsonLd data={{ "@graph": [crumbs(["Services", "/services"], [s.name, `/services/${s.slug}`])] }} />
       <section>
         <div className="wrap split is-even">

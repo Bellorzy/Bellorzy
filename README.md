@@ -30,6 +30,7 @@ For Google, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The portal uses t
 - First content (events, team, merch, numbers): `lib/seed-data.ts`. Later, edit most of it in the portal.
 - Pages: `app/(site)/`. Portal: `app/portal/`. Forms and payments: `app/api/`
 - Services, enquiry kinds and menu: `lib/services.ts`, `lib/enquiry.ts`, `lib/menu.ts`
+- A new page also goes in `lib/pages.ts`, for the search and the sitemap. See `docs/website/ARCHITECTURE.md`
 - Homepage styles: `app/(site)/home.css`. Other pages: `app/(site)/site.css`
 - Ask the Owl: `lib/owl/`. Start with `docs/ask-the-owl/MAINTENANCE.md`
 - Database tables: `lib/db/schema.ts`

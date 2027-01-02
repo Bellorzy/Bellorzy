@@ -11,4 +11,4 @@ export const site = {
 };
 
 /** Short addresses that open part of another page. */
-export const SHORT = [["/host", "/events#host"], ["/contact", "/partner?type=general#enquiry"]] as const;
+export const SHORT = [["/host", "/events/host"], ["/labs/projects", "/projects"], ["/company", "/about"]] as const;

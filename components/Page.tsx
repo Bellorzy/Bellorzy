@@ -1,23 +1,28 @@
 import Footer from "./Footer";
 import Header from "./Header";
 import Owl from "./Owl";
+import SectionBar from "./SectionBar";
 
-/** Every page except the homepage. `title` adds the big heading with the owl looking over its edge. */
-export default function Page({ title, lead, action, children }: {
-  title?: string; lead?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode;
+/**
+ * Every page except the homepage. `title` adds the big heading. The owl looks over its edge on the front page of each part of the site;
+ * `quiet` leaves it out, for the pages below that one.
+ */
+export default function Page({ title, lead, action, quiet, children }: {
+  title?: string; lead?: React.ReactNode; action?: React.ReactNode; quiet?: boolean; children: React.ReactNode;
 }) {
   return (
     <div className="page">
       <Header />
+      <SectionBar />
       <main id="main">
         {title && (
-          <section className="head">
+          <section className={`head${quiet ? " is-quiet" : ""}`}>
             <div className="wrap">
               <h1>{title}</h1>
               {lead && <p>{lead}</p>}
               {action}
             </div>
-            <Owl className="head-owl" />
+            {!quiet && <Owl className="head-owl" />}
           </section>
         )}
         {children}

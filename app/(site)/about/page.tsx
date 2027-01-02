@@ -9,6 +9,7 @@ import Page from "@/components/Page";
 import Sight from "@/components/Sight";
 import { SocialIcon } from "@/components/site/Icon";
 import { getArticles, getEvents, getProjects, getStats, getTaught, getTeam } from "@/lib/data";
+import { impactOf } from "@/lib/impact";
 import { photosOf } from "@/lib/photos";
 import { profilesOf } from "@/lib/people";
 import { frameOf } from "@/lib/portraits";
@@ -45,18 +46,8 @@ const BELIEFS = [
 
 export default async function AboutPage() {
   const [stats, events, team, projects, lessons, articles] = await Promise.all([getStats(), getEvents(), getTeam(), getProjects(), getTaught(), getArticles()]);
-  const past = events.filter((e) => e.status === "past");
-  const taught = past.filter((e) => e.kind === "own").length;
-  const partnered = past.filter((e) => e.kind === "partner").length;
-  const open = projects.filter((p) => p.official).length;
   const [crowd] = photosOf("corporate-glitch-26");
-  // To add a number later (colleges, contributors, students mentored), add a line. A number that is 0 is not shown.
-  const metrics = ([
-    [stats.community, "Community member", "Community members", "+"],
-    [taught, "Workshop conducted", "Workshops conducted"],
-    [partnered, "Hackathon partnership", "Hackathon partnerships"],
-    [open, "Live open-source application", "Live open-source applications"],
-  ] as [number, string, string, string?][]).filter(([n]) => n > 0);
+  const metrics = impactOf(stats, events, projects);
 
   return (
     <Page>
@@ -97,6 +88,7 @@ export default async function AboutPage() {
           <div>
             <h2>Our story</h2>
             <p className="lead">A short one, so far.</p>
+            <Go className="x-link" href="/company/story">Read our story</Go>
           </div>
           <Journey>
             {timeline(events).map((s) => (
@@ -122,7 +114,7 @@ export default async function AboutPage() {
             <p className="lead">We started as Let’s Cook. Then we outgrew the name.</p>
             {WHY.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}
             <p className="c-ambition">Our ambition: from a student community in India to a global technology company.</p>
-            <Go className="x-link" href="/#going">Explore our vision</Go>
+            <Go className="x-link" href="/company/vision">Explore our vision</Go>
           </div>
         </div>
       </section>
@@ -132,9 +124,9 @@ export default async function AboutPage() {
         <div className="wrap c-tight">
           <h2>Our impact</h2>
           <dl className="c-stats">
-            {metrics.map(([n, one, many, more]) => <div key={many}><dt>{n === 1 ? one : many}</dt><dd>{n}{more}</dd></div>)}
+            {metrics.map((m) => <div key={m.name}><dt>{m.name}</dt><dd>{m.n}{m.more}</dd></div>)}
           </dl>
-          <p className="c-note">Events are counted from our <Go href="/events#past">events page</Go>. Community size is our own count.</p>
+          <p className="c-note">Events are counted from our <Go href="/events/past">events page</Go>. Community size is our own count. <Go href="/company/impact">Explore our impact</Go></p>
         </div>
       </section>
 
@@ -149,7 +141,7 @@ export default async function AboutPage() {
       {/* 6. Leadership. It comes before the owl, because people look for people first. */}
       <section id="foundry">
         <div className="wrap c-tight">
-          <div className="c-row"><h2>The Foundry</h2><Go className="x-link" href="/team">Meet the team</Go></div>
+          <div className="c-row"><h2>The Foundry</h2><Go className="x-link" href="/team">Meet The Foundry</Go></div>
           <p className="lead">The people who lead Bellorzy.</p>
           <ul className="c-team">
             {team.map((m) => {
@@ -187,7 +179,7 @@ export default async function AboutPage() {
         <div className="wrap">
           <h2>Be part of it</h2>
           <ul className="c-links">
-            <li><Go href="/team#join"><h3>Join the team</h3><p>Technology, design, events or strategy.</p><span>Apply</span></Go></li>
+            <li><Go href="/team/join"><h3>Join the team</h3><p>Technology, design, events or strategy.</p><span>Apply</span></Go></li>
             <li><Go href="/ambassador"><h3>Start a chapter</h3><p>Bring Bellorzy to your college.</p><span>Become an ambassador</span></Go></li>
             <li><Go href="/partner"><h3>Work with us</h3><p>Workshops, events and partnerships.</p><span>Partner with us</span></Go></li>
           </ul>

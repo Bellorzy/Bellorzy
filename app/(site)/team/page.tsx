@@ -1,16 +1,13 @@
 import Image from "next/image";
 import Page from "@/components/Page";
-import { JoinForm } from "@/components/site/JoinForm";
 import Go from "@/components/Go";
 import { SocialIcon } from "@/components/site/Icon";
 import { getTeam } from "@/lib/data";
 import { profilesOf } from "@/lib/people";
 import { seo } from "@/lib/seo";
 
-const WORK = [["Tech", "Build and look after our software and this website."], ["Design", "Posters, covers, screens and anything people see."], ["PR & media", "Tell people what we do, in words, photos and video."], ["Events", "Plan workshops and help on the day."], ["Strategy", "Decide what is worth doing next, and who to do it with."], ["Chapter lead", "Start Bellorzy at your own college."]];
-const STEPS = [["Send the form", "A few lines are enough. You don’t need a CV."], ["We read it", "A person from the team does, every time."], ["We write back", "With a next step if there is a place for you, and an honest no if there isn’t."]];
 
-export const metadata = seo("/team", "The Foundry", "The students who lead Bellorzy, and how to join the team.");
+export const metadata = seo("/team", "The Foundry", "The students who lead Bellorzy, and what each of them looks after.");
 // Served ready-made and refreshed every 5 minutes, or at once when the team saves a change in the portal.
 export const revalidate = 300;
 
@@ -32,21 +29,10 @@ export default async function TeamPage() {
           </ul>
         </div>
       </section>
-      <section>
-        <div className="wrap is-close">
-          <h2>Where you could help</h2>
-          <dl className="x-perks">{WORK.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-        </div>
-      </section>
       <section className="mist" id="join">
-        <div className="wrap split">
-          <div>
-            <h2>Help us run it</h2>
-            <p className="lead">We want people who will own something: a workshop series, our social media, or a chapter at your college.</p>
-            <ol className="x-steps s-gap">{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
-            <p className="s-gap x-muted">It is volunteer work, open to students from any college. This is for helping to run Bellorzy. To learn and meet people, <Go className="x-inline" href="/community">join the community</Go>. It has no form.</p>
-          </div>
-          <JoinForm />
+        <div className="wrap is-slim n-two">
+          <div><h2>Work with us</h2><p>We are looking for people in technology, design, media and events.</p><Go className="x-link" href="/team/join">Join the team</Go></div>
+          <div><h2>How we got here</h2><p>From a small group called Let’s Cook to Bellorzy.</p><Go className="x-link" href="/company/story">Read our story</Go></div>
         </div>
       </section>
     </Page>
