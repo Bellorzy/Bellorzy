@@ -35,8 +35,11 @@ export default function Footer() {
           ))}
         </nav>
         <div className="foot-end">
-          <p>© {yearInIndia()} Bellorzy</p>
           <ul>{LEGAL.map(([href, label]) => <li key={href}><Go href={href}>{label}</Go></li>)}</ul>
+          <div>
+            <p>Bellorzy is a student-founded technology organisation, open to students from any college.</p>
+            <p>© {yearInIndia()} Bellorzy. All rights reserved.</p>
+          </div>
         </div>
       </div>
     </footer>
