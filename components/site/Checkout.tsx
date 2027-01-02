@@ -40,6 +40,7 @@ export function Checkout({ user }: { user: { name: string; email: string } | nul
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    if (busy) return;
     setBusy(true); setErr(null); setFields({});
     const res = await fetch("/api/checkout", {
       method: "POST", headers: { "content-type": "application/json" },

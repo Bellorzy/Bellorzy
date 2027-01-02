@@ -1,4 +1,5 @@
-import { FOOTER, LEGAL, site } from "@/lib/site";
+import { FOOTER, LEGAL } from "@/lib/menu";
+import { site } from "@/lib/site";
 import { SOCIAL } from "@/lib/social";
 import Go from "./Go";
 import { SocialIcon } from "./site/Icon";
@@ -12,7 +13,7 @@ export default function Footer() {
       <div className="wrap foot">
         <div className="foot-brand">
           <img src="/logo-midnight.svg" alt="Bellorzy" width="180" height="45" loading="lazy" />
-          <p>Bellorzy is a student-founded technology organisation bringing together learning, open-source development and innovation. Originally founded as Let’s Cook.</p>
+          <p>{site.about} It began as Let’s Cook.</p>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </div>
         <nav className="foot-cols" aria-label="Footer">

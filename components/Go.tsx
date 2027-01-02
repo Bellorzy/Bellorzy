@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { PENDING } from "@/lib/site";
 
-const waits = (href: string) => PENDING.some(([from]) => href === from || href.startsWith(`${from}/`) || href.startsWith(`${from}?`));
-
-/** A link inside the site. Pages that are not built yet are redirects, and those need a full page load to land on the right section. */
-export default function Go({ href, children, ...rest }: { href: string; children: React.ReactNode; className?: string; onClick?: () => void; "aria-current"?: "page" }) {
-  return waits(href) ? <a href={href} {...rest}>{children}</a> : <Link href={href} {...rest}>{children}</Link>;
+type Props = { href: string; children: React.ReactNode; className?: string; onClick?: () => void; "aria-current"?: "page"; "aria-label"?: string };
+/** A link. Inside the site it opens without a reload. WhatsApp (/join) and other websites open in a new tab. */
+export default function Go({ href, children, ...rest }: Props) {
+  if (href === "/join" || /^https?:/.test(href)) return <a href={href} target="_blank" rel="noreferrer" {...rest}>{children}</a>;
+  if (/^(mailto:|#)/.test(href)) return <a href={href} {...rest}>{children}</a>;
+  return <Link href={href} {...rest}>{children}</Link>;
 }

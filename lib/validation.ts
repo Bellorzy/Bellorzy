@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { KINDS } from "./enquiry";
 import { ROLES } from "./roles";
 
 export { ROLES };
@@ -28,12 +29,11 @@ export const lessonSchema = z.object({
   link: z.string().trim().max(300).refine((v) => !v || /^\/(?!\/)/.test(v) || /^https:\/\/[^\s]+\.[^\s]+/.test(v)).default(""),
 }).refine((l) => l.asks.length > 0 && (l.topic || (l.label.length > 1 && l.answer.length > 1 && l.asks.length > 2)));
 
-export const EVENT_TYPES = ["Workshop", "Hackathon", "Speaker session", "Community partnership", "Other"] as const;
 export const eventRequestSchema = z.object({
-  organisation: z.string().trim().min(2, "Who is hosting?").max(120),
-  name, email, phone: z.string().trim().max(20).optional().default(""),
-  eventType: z.enum(EVENT_TYPES),
-  preferredDate: optional(60), audience: optional(60),
+  organisation: z.string().trim().min(2, "Which college, club or company?").max(120),
+  name, email, phone: z.union([z.literal(""), phone]).optional().default(""),
+  kind: z.enum(KINDS),
+  preferredDate: optional(60), audience: optional(60), place: optional(120), links: optional(300),
   details: z.string().trim().min(20, "Tell us a bit more (20+ characters)").max(3000),
   website: z.string().optional(),
 });

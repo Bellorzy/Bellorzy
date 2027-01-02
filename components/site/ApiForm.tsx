@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type FormEvent } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from "react";
 
 type State = { status: "idle" | "sending" | "done" | "error"; error?: string; fields?: Record<string, string>; data?: Record<string, unknown> };
 const Errs = createContext<Record<string, string>>({});
@@ -14,9 +14,17 @@ export function ApiForm({ endpoint, children, submit = "Send", done, className, 
   className?: string; arrays?: string[]; onDone?: (d: Record<string, unknown>) => void;
 }) {
   const [s, set] = useState<State>({ status: "idle" });
+  const busy = useRef(false), form = useRef<HTMLFormElement>(null), thanks = useRef<HTMLDivElement>(null);
+  // Take people to what happened: the first answer to fix, or the thank-you note.
+  useEffect(() => {
+    if (s.status === "error") form.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus();
+    if (s.status === "done") thanks.current?.focus();
+  }, [s]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy.current) return; // A double click sends once.
+    busy.current = true;
     const fd = new FormData(e.currentTarget);
     const body: Record<string, unknown> = {};
     for (const k of new Set(fd.keys())) {
@@ -31,16 +39,18 @@ export function ApiForm({ endpoint, children, submit = "Send", done, className, 
       if (res.ok) { set({ status: "done", data: out }); onDone?.(out); }
       else set({ status: "error", error: out.error ?? "Something went wrong. Try again.", fields: out.fields });
     } catch {
-      set({ status: "error", error: "You seem to be offline. Try again." });
+      set({ status: "error", error: "You seem to be offline. Your answers are still here, so try again." });
+    } finally {
+      busy.current = false;
     }
   }
 
   if (s.status === "done")
-    return <div className={`x-form x-form-done ${className ?? ""}`} role="status">{typeof done === "function" ? done(s.data ?? {}) : done}</div>;
+    return <div ref={thanks} tabIndex={-1} className={`x-form x-form-done ${className ?? ""}`} role="status">{typeof done === "function" ? done(s.data ?? {}) : done}</div>;
 
   return (
     <Errs.Provider value={s.fields ?? {}}>
-      <form className={`x-form ${className ?? ""}`} onSubmit={onSubmit} noValidate>
+      <form ref={form} className={`x-form ${className ?? ""}`} onSubmit={onSubmit} noValidate>
         {children}
         <label className="x-hp" aria-hidden="true">Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
         {s.status === "error" && <p className="x-form-msg x-err" role="alert">{s.error}</p>}

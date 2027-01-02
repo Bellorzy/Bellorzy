@@ -23,7 +23,7 @@ export type OwlFacts = { members: number; events: OwlEvent[]; team: OwlPerson[];
 export type Asked = { topic: string; event?: string; person?: string; role?: string };
 export type Size = { lessons: number; topics: number };
 
-const WHATSAPP: Link = { text: "Join on WhatsApp", href: site.actionHref }, HOST: Link = { text: "Tell us what you need", href: "/events#host" }, MAIL: Link = { text: site.email, href: `mailto:${site.email}` };
+const WHATSAPP: Link = { text: "Join on WhatsApp", href: site.actionHref }, HOST: Link = { text: "See our services", href: "/services" }, MAIL: Link = { text: site.email, href: `mailto:${site.email}` };
 const TEAM: Link = { text: "Meet the team", href: "/team" }, EVENTS: Link = { text: "All events", href: "/events" };
 const social = (k: string) => SOCIAL.find((s) => s.k === k)!.u;
 
@@ -59,7 +59,7 @@ const HINGLISH: Record<string, string[]> = {
 };
 
 /** Where each group's facts come from, for whoever checks them next. `npm run owl:facts` prints the full list. */
-export const SOURCE: Record<Group, string> = { bellorzy: "/about", story: "/about#story", people: "database: team", community: "/ambassador, /guidelines, WhatsApp", events: "database: events, lib/recaps.ts", services: "/events#host", labs: "lib/showcase.ts, GitHub", projects: "/projects", articles: "/articles", chances: "/team#join, /ambassador", partners: "database: events", future: "/#going", owl: "docs/ask-the-owl" };
+export const SOURCE: Record<Group, string> = { bellorzy: "/about", story: "/about#story", people: "database: team", community: "/ambassador, /guidelines, WhatsApp", events: "database: events, lib/recaps.ts", services: "lib/services.ts", labs: "lib/showcase.ts, GitHub", projects: "/projects", articles: "/articles", chances: "/team#join, /ambassador", partners: "database: events", future: "/#going", owl: "docs/ask-the-owl" };
 export const VERIFIED = "2027-01-01";
 /** Answers that change with time. They are built from live data, never written by hand. */
 export const LIVE = ["next_event", "past_events", "last_event", "register", "event_mode", "size", "articles", "foundry", "team", "role", "person"];
@@ -90,7 +90,7 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
   const names = (list: string[]) => list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
 
   switch (a.topic) {
-    case "about": return { say: ["We help students turn what they learn into things they build.", "We run workshops, partner with hackathons and make open-source software."], more: [`We started in 2026 as Let’s Cook. More than ${f.members} people are in our community now.`], go: [{ text: "What we do", href: "/about" }] };
+    case "about": return { say: ["We help students turn what they learn into things they build.", "We are not a college club. We run workshops, partner with hackathons and make open-source software."], more: [`We started in 2026 as Let’s Cook. More than ${f.members} people are in our community now.`], go: [{ text: "What we do", href: "/about" }] };
     case "name": return { say: ["It is a name we made up, so it has no dictionary meaning.", "We picked it when Let’s Cook grew beyond events."], go: [{ text: "Why Bellorzy?", href: "/about#why-bellorzy" }] };
     case "owl": return { say: ["Because an owl is curious, and it notices what others miss."], go: [{ text: "Why Bellorzy?", href: "/about#why-bellorzy" }] };
     case "tagline": return { say: ["See what others miss: a problem nobody is working on, or a skill you didn’t know you had."], go: [{ text: "Why Bellorzy?", href: "/about#why-bellorzy" }] };
@@ -115,7 +115,7 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
     case "campus": return { say: ["Yes. You can join from any college in India, in any year or branch."], go: [WHATSAPP] };
     case "nontech": return { say: ["Yes. We need people in design, media, events and strategy, not only code."], go: [{ text: "See the team roles", href: "/team#join" }, WHATSAPP] };
     case "year": return { say: ["Students from any year can join.", "If you are under 18, please ask a parent or guardian first."], go: [WHATSAPP] };
-    case "benefits": return { say: ["You hear about events first, and you meet people to build with.", "You can also show your project, write an article, or get feedback after a hackathon."], go: [WHATSAPP] };
+    case "benefits": return { say: ["You hear about events first, and you meet people to build with.", "You can also show your project, write an article, or get feedback after a hackathon."], go: [WHATSAPP, { text: "About the community", href: "/community" }] };
     case "rules": return { say: ["Be kind, be honest, give credit, and don’t spam."], go: [{ text: "Read the guidelines", href: "/guidelines" }] };
     case "report": return { say: ["Email the team and say what happened. A person will read it.", "If someone is in danger, call your local emergency number first."], go: [MAIL, { text: "Guidelines", href: "/guidelines" }] };
 
@@ -135,21 +135,21 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
     case "event_mode": return next ? { say: [`${next.title}: ${next.where || "the place isn’t announced yet"}.`, next.when], go: soon.go } : { say: ["Our next event hasn’t been announced, so I can’t say yet.", past.filter((e) => e.own).every((e) => /^online/i.test(e.where)) ? "Our own events so far were all online." : "Each event page says where it is."], go: [WHATSAPP] };
 
     case "services": return { say: ["Campus workshops, hackathon partnerships, speakers, judges and mentors.", "We don’t offer technology services yet."], go: [HOST] };
-    case "host": return { say: ["Yes, we can run a workshop at your college.", "Tell us the topic, the date and how many students."], go: [{ text: "Ask for a workshop", href: "/events#host" }] };
-    case "price": return { say: ["We don’t publish a standard price for campus workshops yet.", "Share what you need, and our team will send a quotation."], go: [{ text: "Request a quotation", href: "/events#host" }] };
-    case "workshop_topics": return { say: ["Git and GitHub, web development, and AI tools.", "If you need another topic, ask us."], go: [HOST] };
-    case "workshops": return { say: ["Hands-on and made for beginners. You build something during the session."], pics: shots(past.filter((e) => e.own)), go: [{ text: "Past events", href: "/events#past" }, { text: "Host one with us", href: "/events#host" }] };
-    case "speaker": return { say: ["Yes. We can send speakers, judges and mentors to your event."], go: [HOST] };
-    case "tech": return { say: ["Not yet. We don’t build websites or apps for clients today."], go: [{ text: "See what we build", href: "/projects" }] };
-    case "mentors": return { say: ["Yes. After a hackathon, send us your project and we will give you feedback, even if you lost.", "We don’t have a full mentorship programme yet."], go: [{ text: "Ask for feedback", href: `mailto:${site.email}` }] };
+    case "host": return { say: ["Yes, we can run a workshop at your college.", "Tell us the topic, the date and how many students."], go: [{ text: "Ask for a workshop", href: "/services/campus#enquiry" }] };
+    case "price": return { say: ["We don’t publish a standard price for campus workshops yet.", "Share what you need, and our team will send a quotation."], go: [{ text: "Request a quotation", href: "/services/campus#enquiry" }] };
+    case "workshop_topics": return { say: ["Git and GitHub, web development, and AI tools.", "If you need another topic, ask us."], go: [{ text: "Campus workshops", href: "/services/campus" }] };
+    case "workshops": return { say: ["Hands-on and made for beginners. You build something during the session."], pics: shots(past.filter((e) => e.own)), go: [{ text: "Past events", href: "/events#past" }, { text: "Host one with us", href: "/services/campus" }] };
+    case "speaker": return { say: ["Yes. We can send speakers, judges and mentors to your event."], go: [{ text: "Invite a speaker", href: "/services/speakers" }, { text: "Ask for judges or mentors", href: "/services/mentors" }] };
+    case "tech": return { say: ["Not yet. We don’t build websites or apps for clients today."], go: [{ text: "See what we build", href: "/labs" }] };
+    case "mentors": return { say: ["Yes. After a hackathon, send us your project and we will give you feedback, even if you lost.", "We don’t have a full mentorship programme yet."], go: [{ text: "Ask for feedback", href: "/services/mentors#enquiry" }] };
 
-    case "labs": return { say: ["Labs is where we build software in the open.", "CodeOrbit is live. It is our first one."], pics: [{ src: "/assets/projects/codeorbit-800.webp", name: "CodeOrbit", href: "/projects/codeorbit" }], go: [{ text: "See our projects", href: "/projects" }] };
+    case "labs": return { say: ["Labs is where we build software in the open.", "CodeOrbit is live. It is our first one."], pics: [{ src: "/assets/projects/codeorbit-800.webp", name: "CodeOrbit", href: "/projects/codeorbit" }], go: [{ text: "Visit Labs", href: "/labs" }] };
     case "products": return { say: ["We don’t have a commercial product yet.", "CodeOrbit is live, but it is free and open source. Our merch shop isn’t open yet."], go: [{ text: "See CodeOrbit", href: "/projects/codeorbit" }] };
     case "codeorbit": return { say: [orbit.about.split(". ").slice(0, 2).join(". ") + "."], more: [orbit.about.split(". ").slice(2).join(". "), `${orbit.status}. Built with ${names(orbit.stack)}.`], pics: [{ src: "/assets/projects/codeorbit-800.webp", name: "CodeOrbit", href: "/projects/codeorbit" }], go: [openOrbit, { text: "About the project", href: "/projects/codeorbit" }] };
     case "orbit_free": return { say: ["Yes, CodeOrbit is free and open source. You don’t need an account."], go: [openOrbit] };
     case "stack": return { say: [`${names(orbit.stack)}. The licence is MIT.`], go: [{ text: "See the code", href: "https://github.com/Bellorzy/CodeOrbit" }] };
     case "orbit_who": return { say: [`${names(orbit.contributors)}.`, "Anyone can add to it, including you."], go: [{ text: "About the project", href: "/projects/codeorbit" }] };
-    case "contribute": return { say: ["Pick an easy issue on GitHub, fork the project, and send a pull request.", "Beginners are welcome."], go: [{ text: "Easy first issues", href: orbit.issues }, { text: "About CodeOrbit", href: "/projects/codeorbit" }] };
+    case "contribute": return { say: ["Pick an easy issue on GitHub, fork the project, and send a pull request.", "Beginners are welcome."], go: [{ text: "Easy first issues", href: orbit.issues }, { text: "How to contribute", href: "/labs#contribute" }] };
     case "github": return { say: ["All our open-source code is on GitHub."], go: [{ text: "Open our GitHub", href: social("github") }] };
     case "projects": return { say: [f.projects === 1 ? "There is one project in the gallery so far, and it is ours. Yours could be next." : `There are ${f.projects} projects in the gallery.`], go: [{ text: "Open the gallery", href: "/projects" }] };
     case "submit": return { say: ["Yes. Log in with Google and add your project. We check it before it goes live."], go: [{ text: "Add a project", href: "/projects/new" }] };
@@ -163,12 +163,12 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
     case "ambassador": return { say: ["Apply on the ambassador page. Then there is a 15-minute call, onboarding, and your first event.", "Any college, year or branch is fine, and you don’t need to code."], go: [{ text: "Apply to be an ambassador", href: "/ambassador#apply" }] };
     case "amb_work": return { say: ["You run Bellorzy events at your college and tell students about us.", "It takes about 2 to 4 hours a week, and you can pause for exams."], go: [{ text: "About ambassadors", href: "/ambassador" }] };
     case "amb_perks": return { say: ["A certificate after one term, and real experience running events.", "It is volunteer work, so it isn’t paid."], go: [{ text: "See everything you get", href: "/ambassador" }] };
-    case "compare": return { say: ["The community is for everyone: join on WhatsApp, learn and meet people.", "The team runs Bellorzy: you apply, and you take charge of something."], go: [WHATSAPP, { text: "Apply for the team", href: "/team#join" }] };
+    case "compare": return { say: ["The community is for everyone: join on WhatsApp, learn and meet people.", "The team runs Bellorzy: you apply, and you take charge of something."], go: [{ text: "Ways to be part of it", href: "/community#join" }, { text: "Apply for the team", href: "/team#join" }] };
     case "jobs": return { say: ["We don’t have paid jobs or internships right now.", "Working with our team or as an ambassador is volunteer work."], go: [{ text: "Join the team", href: "/team#join" }] };
 
-    case "partner": return { say: ["Yes, we can be your community partner. We tell our members and help bring teams to you."], go: [{ text: "Send us the details", href: "/events#host" }] };
+    case "partner": return { say: ["Yes, we can be your community partner. We tell our members and help bring teams to you."], go: [{ text: "Send us the details", href: "/services/partners#enquiry" }] };
     case "sponsor": return { say: ["We don’t have sponsorship packages yet, but we would like to hear from you."], go: [MAIL] };
-    case "company": return { say: ["Tell us what you have in mind: an event, a workshop, or something new."], go: [{ text: "Send us the details", href: "/events#host" }, MAIL] };
+    case "company": return { say: ["Tell us what you have in mind: an event, a workshop, or something new."], go: [{ text: "Send us the details", href: "/partner?type=general#enquiry" }, MAIL] };
     case "partners_list": return { say: [`We were the community partner for ${names(past.filter((e) => !e.own).map((e) => e.title))}.`, `The organisers were ${names(past.filter((e) => !e.own).flatMap((e) => recapOf(e.id)?.host?.split(",")[0] ?? []))}.`], go: [{ text: "Past events", href: "/events#past" }] };
     case "vision": return { say: ["To grow from a student community in India into a global technology company.", "We are not there yet."], go: [{ text: "Where we are going", href: "/#going" }] };
     case "future": return { say: ["Community first. Then services, then Labs, then products of our own."], go: [{ text: "Where we are going", href: "/#going" }] };
@@ -179,7 +179,7 @@ function reply(a: Asked, f: OwlFacts, size: Size): Answer {
     case "owl_limits": return { say: ["Ask me anything about Bellorzy: joining, events, workshops, projects or our people.", "I don’t know about other things, and I can be wrong."] };
     case "owl_stars": return { say: ["Each star is a question I learned from. Stars about the same subject sit together.", "It is a map of what I know."] };
     case "owl_net": return { say: ["No, I don’t search the internet.", "Our events, people and projects come from this website, so those stay up to date."] };
-    case "contact": return { say: ["Email us. A person from the team reads every message."], go: [MAIL] };
+    case "contact": return { say: ["Email us. A person from the team reads every message."], go: [MAIL, { text: "Use the form", href: "/partner?type=general#enquiry" }] };
     case "social": return { say: ["We are on Instagram, LinkedIn, X and GitHub."], go: SOCIAL.filter((s) => ["instagram", "linkedin", "x"].includes(s.k)).map((s) => ({ text: { instagram: "Instagram", linkedin: "LinkedIn", x: "X" }[s.k]!, href: s.u })) };
     case "policies": return { say: ["Here they are. We wrote them to be easy to read."], go: [{ text: "Privacy", href: "/privacy" }, { text: "Terms", href: "/terms" }, { text: "Accessibility", href: "/accessibility" }] };
 

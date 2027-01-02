@@ -1,7 +1,7 @@
 import type { Showcase } from "@/lib/showcase";
 
 /** A project shown properly: a real screenshot, what it is built with, who built it and where to try it. */
-export default function Featured({ title, repo, s, more }: { title: string; repo: string | null; s: Showcase; more?: React.ReactNode }) {
+export default function Featured({ title, repo, s, more }: { title?: string; repo: string | null; s: Showcase; more?: React.ReactNode }) {
   const src = `/assets/projects/${s.image.name}`;
   return (
     <div className="h-featured">
@@ -10,7 +10,7 @@ export default function Featured({ title, repo, s, more }: { title: string; repo
       </a>
       <div>
         <p className="h-status">{s.status}</p>
-        <h3>{title}</h3>
+        {title && <h3>{title}</h3>}
         <p>{s.about}</p>
         <dl>
           <div><dt>Built with</dt><dd>{s.stack.join(", ")}</dd></div>

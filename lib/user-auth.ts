@@ -138,4 +138,5 @@ export async function signOutUser() {
 }
 
 /** Only allow same-site relative redirects after sign-in. */
-export const safeNext = (n: string | null | undefined) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/");
+/** Only a path on this site. Browsers read a backslash as a slash, so "/\\evil.com" would leave the site. */
+export const safeNext = (n: string | null | undefined) => (n && /^\/(?![/\\])/.test(n) && !/[\\\s\u0000-\u001f]/.test(n) ? n : "/");

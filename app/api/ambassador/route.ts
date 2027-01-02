@@ -7,9 +7,10 @@ import { tellAdminsOfForm } from "@/lib/notify";
 import { ambassadorSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
-  if (rateLimited(req, "ambassador", 4)) return json({ ok: false, error: "Too many attempts — please wait a few minutes." }, 429);
   const parsed = ambassadorSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return invalid(parsed.error);
+  // Counted after the check, so someone fixing a mistake is never locked out.
+  if (rateLimited(req, "ambassador", 4)) return json({ ok: false, error: "Too many attempts — please wait a few minutes." }, 429);
   const { website, ...d } = parsed.data;
   if (website) return json({ ok: true });
   try {

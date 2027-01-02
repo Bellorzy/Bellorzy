@@ -8,8 +8,8 @@ export function EventRows({ events }: { events: EventItem[] }) {
         <li key={e.id}>
           <Link href={`/events/${e.id}`}>
             <span className="x-date">{e.dateLabel}</span>
-            <span><h3>{e.title}</h3><p>{e.summary}</p></span>
-            <span className="x-place">{e.location}{e.kind === "partner" && <small>We were community partner</small>}</span>
+            <div><h3>{e.title}</h3><p>{e.summary}</p></div>
+            <div className="x-place">{e.location}<small>{e.kind === "partner" ? "We were community partner" : "Organised by us"}</small></div>
           </Link>
         </li>
       ))}

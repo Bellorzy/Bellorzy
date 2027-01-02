@@ -9,7 +9,7 @@ export default function Page({ title, lead, action, children }: {
   return (
     <div className="page">
       <Header />
-      <main>
+      <main id="main">
         {title && (
           <section className="head">
             <div className="wrap">

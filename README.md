@@ -6,7 +6,7 @@ Needs Node.js 20.9 or newer.
     npm run db:seed
     npm run dev
 
-Then open http://localhost:3000
+Then open http://localhost:3000. Run the tests with `npm test`.
 
 Without `DATABASE_URL`, the site uses its own local database in `.data/`. Stop `npm run dev` before you run
 `db:seed` or `team:sync`, because only one program can open that database at a time.
@@ -29,6 +29,7 @@ For Google, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The portal uses t
 - Social links: `lib/social.ts`
 - First content (events, team, merch, numbers): `lib/seed-data.ts`. Later, edit most of it in the portal.
 - Pages: `app/(site)/`. Portal: `app/portal/`. Forms and payments: `app/api/`
+- Services, enquiry kinds and menu: `lib/services.ts`, `lib/enquiry.ts`, `lib/menu.ts`
 - Homepage styles: `app/(site)/home.css`. Other pages: `app/(site)/site.css`
 - Ask the Owl: `lib/owl/`. Start with `docs/ask-the-owl/MAINTENANCE.md`
 - Database tables: `lib/db/schema.ts`

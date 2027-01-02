@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Go from "./Go";
 import Owl from "./Owl";
+import { site } from "@/lib/site";
 
 /** White, with the owl as the only colour. The corner button, or a click on the owl, turns the lights off. */
 export default function Hero() {
@@ -16,9 +17,9 @@ export default function Hero() {
   return (
     <section className={`hero ${night ? "is-night" : ""}`}>
       <h1>See the Unseen</h1>
-      <p>Join a workshop, build a project or bring Bellorzy to your campus.</p>
+      <p>Discover new skills, build real technology and explore what’s possible with Bellorzy.</p>
       <div className="actions">
-        <Go className="button" href="/events">Explore events</Go>
+        <Go className="button" href={site.hero.href}>{site.hero.text}</Go>
         <Go className="button is-line" href="/services">Work with us</Go>
       </div>
       {/* Mouse shortcut for the lights button below, so it is hidden from keyboards and screen readers. */}

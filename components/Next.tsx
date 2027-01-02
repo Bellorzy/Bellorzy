@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Go from "./Go";
 
 const STEPS = [
-  { name: "Community", when: "Running", text: "Workshops, hackathon teams and people to build with. Everyone starts here.", go: "Join the community", href: "/community" },
-  { name: "Services", when: "Starting now", text: "We teach on campuses, and help organisers fill their hackathons.", go: "See our services", href: "/services" },
-  { name: "Labs", when: "In progress", text: "Members build in the open. CodeOrbit is our first open-source project.", go: "Visit Labs", href: "/labs" },
-  { name: "Products", when: "Next", text: "Tools of our own, for problems students really have. We have not picked the first one yet.", go: "Tell us what to build", href: "/join" },
+  { name: "Community", when: "Running", text: "Where people learn, work together and find opportunities. Everyone starts here.", go: "Join the community", href: "/community" },
+  { name: "Services", when: "Starting now", text: "Practical workshops for colleges, and teams for your hackathon.", go: "See our services", href: "/services" },
+  { name: "Labs", when: "Active", text: "Where we experiment, build and release software. CodeOrbit is live.", go: "Visit Labs", href: "/labs" },
+  { name: "Products", when: "Next", text: "Tools of our own, for real problems. We have not picked the first one yet.", go: "Tell us what to build", href: "/partner?type=general#enquiry" },
 ];
 
 const N = 96;
@@ -130,7 +130,7 @@ export default function Next() {
             <div id={`next-${i}`} className="h-next-more" inert={i !== step}>
               <div>
                 <p>{s.text}</p>
-                {s.href === "/join" ? <a className="h-go" href={s.href} target="_blank" rel="noreferrer">{s.go}</a> : <Go className="h-go" href={s.href}>{s.go}</Go>}
+                <Go className="h-go" href={s.href}>{s.go}</Go>
               </div>
             </div>
           </li>

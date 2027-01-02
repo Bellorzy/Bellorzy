@@ -24,7 +24,7 @@ const RECAPS: Record<string, Recap> = {
   },
   "ravenx-2026": {
     host: "Hack4Tech, with Bellorzy as community partner",
-    parts: [["What we did", "We were the community partner, under a signed agreement, for this all-girls hackathon at GLA University."]],
+    parts: [["What we did", "We were the community partner, under a signed agreement. We told our community about the event."], ["The event", "An all-girls hackathon at GLA University. Hack4Tech planned it and ran it."]],
   },
 };
 

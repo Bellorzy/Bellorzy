@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import Page from "@/components/Page";
 import { Markdown } from "@/components/site/Markdown";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Community guidelines", description: "How we treat each other at events, online and in our projects." };
+export const metadata = seo("/guidelines", "Community guidelines", "How we treat each other at events, online and in our projects.");
 
 const TEXT = `Last updated: 1 January 2027.
 
